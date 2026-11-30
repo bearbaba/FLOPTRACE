@@ -1,6 +1,6 @@
 // FLOPTRACE opt-in Testnet direct session. Keys/signing remain in the wallet extension.
 // No backend custody, repeated transaction submissions or fake vouchers.
-import * as sdk from '@flop-labs/sdk';
+import * as sdk from '@flop-labs/sdk/browser';
 const RPC='wss://testnet.flop.network';
 const GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const INDEX='https://flop.tensormesh.app';
