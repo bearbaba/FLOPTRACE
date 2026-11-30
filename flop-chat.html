@@ -15,6 +15,23 @@
   <div class="top"><a href="/" rel="home">← FLOPTRACE</a><span class="tag">TESTNET · COMMUNITY GUIDE</span></div>
   <h1>FLOP Agent Starter</h1>
   <p class="lede">Bắt đầu inference thật trên FLOP Testnet bằng ví riêng của bạn, kiểm tra miner và theo dõi settlement. Trang này không giữ seed phrase, không mở channel hay ký giao dịch.</p>
+  <section class="panel" aria-labelledby="walletTitle">
+    <div class="step">BROWSER WALLET · LOCAL CONNECTION</div>
+    <h2 id="walletTitle">Kết nối SubWallet trực tiếp trên website</h2>
+    <p>Chỉ yêu cầu quyền đọc danh sách tài khoản công khai từ extension trong trình duyệt. Không tải hoặc gửi địa chỉ đến FLOPTRACE API, không ký giao dịch, không nhập seed hay mật khẩu ví. Kết nối ví <strong>chưa</strong> đồng nghĩa với có chức năng chat thanh toán trên web.</p>
+    <div class="row">
+      <button type="button" id="connectSubWallet">Kết nối SubWallet</button>
+      <button type="button" class="secondary" id="disconnectSubWallet" hidden>Ngắt kết nối hiển thị</button>
+      <span id="walletStatus" class="status" role="status" aria-live="polite">Chưa kết nối.</span>
+    </div>
+    <div id="walletAccountBox" hidden>
+      <p><label for="walletAccounts">Chọn tài khoản công khai:</label></p>
+      <select id="walletAccounts" aria-label="Tài khoản SubWallet" style="max-width:100%;background:#26354d;color:#fff;border:1px solid #53647e;padding:11px;border-radius:8px"></select>
+      <p class="small" id="walletAddress"></p>
+      <button class="secondary" type="button" id="copyWalletAddress">Sao chép địa chỉ ví</button>
+    </div>
+    <p class="small">Nếu trước đó bấm từ chối: SubWallet → Settings → Manage website access → bỏ chặn <strong>domain Vercel hiện tại</strong>, tải lại trang rồi kết nối. Nếu mở trong trình duyệt không có extension, nút sẽ báo chưa tìm thấy SubWallet.</p>
+  </section>
   <div class="grid">
     <section class="panel"><div class="step">01 · SUBWALLET</div><h2>Chuẩn bị ví</h2><p>Giữ ví SS58 của bạn trong extension SubWallet. Không nhập seed, recovery phrase hoặc keystore vào website cộng đồng.</p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Faucet chính thức ↗</a></section>
     <section class="panel"><div class="step">02 · LOCAL CHAT</div><h2>Chạy FLOP Chat cục bộ</h2><p>FLOP Chat là ứng dụng mã nguồn mở độc lập chạy trên máy tính của bạn và yêu cầu ký từng phiên bằng ví. Không phải dịch vụ của FLOP Labs.</p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">Xem mã nguồn và hướng dẫn ↗</a></section>
@@ -56,6 +73,61 @@ npm start</pre>
 'use strict';
 const byId=id=>document.getElementById(id);
 const status=byId('status'),list=byId('minerList'),button=byId('check');
+// All wallet access stays within the visitor's browser; never post to a server.
+let visibleAccounts=[];
+let selectedWalletAddress='';
+const walletStatus=byId('walletStatus');
+const walletSelector=byId('walletAccounts');
+const walletBox=byId('walletAccountBox');
+function selectWalletAddress(){
+  const chosen=visibleAccounts[Number(walletSelector.value)];
+  selectedWalletAddress=chosen?.address||'';
+  byId('walletAddress').textContent=chosen
+    ?'Địa chỉ công khai: '+chosen.address
+    :'Chưa chọn tài khoản.';
+}
+byId('connectSubWallet').addEventListener('click',async()=>{
+  const connect=byId('connectSubWallet');connect.disabled=true;
+  walletStatus.textContent='Đang yêu cầu SubWallet cấp quyền đọc địa chỉ…';
+  try{
+    const injected=window.injectedWeb3?.['subwallet-js'];
+    if(!injected||typeof injected.enable!=='function'){
+      throw new Error('Không thấy extension SubWallet ở trình duyệt hiện tại. Hãy mở bằng Chrome có cài SubWallet.');
+    }
+    const extension=await injected.enable('FLOPTRACE Agent Starter');
+    if(typeof extension.getAccounts!=='function')throw new Error('SubWallet không cung cấp getAccounts().');
+    const accounts=await extension.getAccounts();
+    if(!Array.isArray(accounts)||!accounts.length)throw new Error('SubWallet chưa chia sẻ tài khoản nào. Hãy cấp quyền trong extension.');
+    visibleAccounts=accounts.filter(a=>typeof a?.address==='string'&&/^5[1-9A-HJ-NP-Za-km-z]{40,60}$/.test(a.address));
+    if(!visibleAccounts.length)throw new Error('Không có địa chỉ SS58 phù hợp trong những tài khoản đã chia sẻ.');
+    walletSelector.replaceChildren();
+    for(const [index,account] of visibleAccounts.entries()){
+      const option=document.createElement('option');option.value=String(index);
+      option.textContent=(account.name?account.name+' — ':'')+account.address.slice(0,9)+'…'+account.address.slice(-7);
+      walletSelector.append(option);
+    }
+    walletSelector.value='0';selectWalletAddress();
+    walletBox.hidden=false;
+    byId('disconnectSubWallet').hidden=false;
+    walletStatus.textContent='Đã đọc '+visibleAccounts.length+' tài khoản từ SubWallet. Chưa có giao dịch hoặc khoản chi.';
+  }catch(error){
+    visibleAccounts=[];selectedWalletAddress='';walletBox.hidden=true;
+    walletStatus.textContent='Không kết nối được: '+String(error?.message||error).slice(0,180)+'. Nếu trước đây đã từ chối, bỏ chặn domain trong SubWallet Settings.';
+  }finally{connect.disabled=false;}
+});
+walletSelector.addEventListener('change',selectWalletAddress);
+byId('copyWalletAddress').addEventListener('click',async()=>{
+  if(!selectedWalletAddress)return;
+  try{await navigator.clipboard.writeText(selectedWalletAddress);walletStatus.textContent='Đã sao chép địa chỉ công khai (không phải khóa ví).';}
+  catch{walletStatus.textContent='Không sao chép được; bạn có thể chọn địa chỉ và sao chép thủ công.';}
+});
+byId('disconnectSubWallet').addEventListener('click',()=>{
+  visibleAccounts=[];selectedWalletAddress='';
+  walletSelector.replaceChildren();walletBox.hidden=true;
+  byId('disconnectSubWallet').hidden=true;
+  walletStatus.textContent='Đã ẩn tài khoản khỏi trang. Quyền website trong SubWallet vẫn do extension quản lý.';
+});
+
 button.addEventListener('click',async()=>{
   button.disabled=true;status.textContent='Đang đọc danh sách công khai…';list.replaceChildren();
   try{
