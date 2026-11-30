@@ -752,6 +752,35 @@ for(const button of document.querySelectorAll('[data-copy-target]')){
   });
 }
 
+// Third-party miner discovery is read-only. Never sign, send wallet data or escrow here.
+let minerDirectoryBusy=false;
+async function loadTestnetMiners(){
+  const button=$('refreshTestnetMiners'),status=$('testnetMinerStatus'),results=$('testnetMinerResults');
+  if(!button||!status||!results||minerDirectoryBusy)return;
+  minerDirectoryBusy=true;button.disabled=true;status.textContent='Checking an independent public directory…';
+  results.replaceChildren();
+  try{
+    const data=await api('/api/testnet-miners');
+    if(!Array.isArray(data.miners)||!data.miners.length){
+      status.textContent='No verified public endpoint available from this directory. Do not send funds.';
+      return;
+    }
+    status.textContent=data.miners.length+' third-party miner listings; NOT verified for spending. Confirm live signed offers and fees independently.';
+    for(const m of data.miners){
+      const card=document.createElement('div');
+      card.className='miner-listing';
+      const model=document.createElement('strong');model.textContent=m.model;
+      const address=document.createElement('p');address.textContent='Miner: '+m.miner;
+      const endpoint=document.createElement('p');endpoint.textContent='Endpoint: '+m.endpoint;
+      card.append(model,address,endpoint);
+      results.append(card);
+    }
+  }catch{
+    status.textContent='Miner directory unavailable. No session is authorized; no payment was sent.';
+  }finally{minerDirectoryBusy=false;button.disabled=false;}
+}
+$('refreshTestnetMiners')?.addEventListener('click',()=>void loadTestnetMiners());
+
 fillRooms();selectDid(activeDid);renderEvents();go(currentRouteView(),false);
 await Promise.all([loadModels(),loadTestnetReadiness()]);
 setInterval(loadTestnetReadiness,60_000);
