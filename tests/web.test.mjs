@@ -391,3 +391,22 @@ test('Agent Starter supports browser-only SubWallet account selection without si
   assert.doesNotMatch(page,/\.signRaw\(|\.signPayload\(|\.signAndSend\(|privateKey\s*=|seed\s*=|localStorage\.setItem/);
   assert.doesNotMatch(page,/fetch\(['"]\/api\/wallet|fetch\(['"]\/api\/sign/);
 });
+
+test('Agent Starter draft composer supports local prompt templates, budgets and safe CORS diagnostics',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const {Script}=await import('node:vm');
+  const script=page.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1];
+  assert.ok(script,'Agent Starter inline script exists');
+  assert.doesNotThrow(()=>new Script(script),'Agent Starter inline JS parses');
+  for(const id of ['agentWorkbench','agentPromptTemplate','agentComposer','agentEscrow','agentMiner','checkCors','copyToLocalChat','draftStatus']){
+    assert.match(page,new RegExp('id="'+id+'"'));
+  }
+  assert.match(page,/AGENT WORKBENCH · DRAFT MODE/);
+  assert.match(page,/sessionPlan\(\)/);
+  assert.match(page,/publicMinerCandidates/);
+  assert.match(page,/fetch\(m\.endpoint\+'\/session\/info'/);
+  assert.match(page,/method:'GET',mode:'cors',credentials:'omit'/);
+  assert.match(page,/http:\/\/127\.0\.0\.1:8788/);
+  assert.match(page,/Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web/);
+  assert.doesNotMatch(page,/runDirectSession\(|signAndSend\(|\.signPayload\(|\.signRaw\(/);
+});
