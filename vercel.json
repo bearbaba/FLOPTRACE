@@ -8,5 +8,7 @@
       "source": "/devnet/",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
 }
