@@ -476,3 +476,12 @@ test('Windows launcher guide shows exact local-running signal and browser troubl
   assert.match(html,/Đừng đóng cửa sổ/);
   assert.doesNotMatch(html,/bearbaba|1998|khaiptk/i);
 });
+
+test('Beginner guide invites readers to follow the community updates account',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  assert.match(html,/href="https:\/\/x\.com\/Bearcrypto2021"/);
+  assert.match(html,/Follow @Bearcrypto2021 trên X/);
+  assert.match(html,/tin FLOP Testnet, hướng dẫn mới/);
+  assert.match(html,/rel="noopener noreferrer"/);
+  assert.doesNotMatch(html,/khaiptk|1998|bearbaba/i);
+});
