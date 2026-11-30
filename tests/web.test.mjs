@@ -347,7 +347,7 @@ test('Testnet miner directory is read-only and filters untrusted entries',async(
     assert.deepEqual(response.body.miners,[{miner,model:'qwen/qwen3-8b',endpoint:'https://flop.leccaventures.com'}]);
     assert.equal(fetched.length,1);
     assert.equal(fetched[0].options.method,'GET');
-    assert.equal(fetched[0].url,'https://edge-01.f.tensormesh.app/api/miners');
+    assert.equal(fetched[0].url,'https://flop.tensormesh.app/api/miners');
     const blocked=res();await minersHandler(req('POST'),blocked);
     assert.equal(blocked.code,405);
     assert.equal(fetched.length,1);
