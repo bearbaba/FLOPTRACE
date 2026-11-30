@@ -140,3 +140,17 @@ FLOP announced voucher accounting from **Testnet block 448,897** on 30 November 
 FLOPTRACE remains a browser-local identity and community workbench, **not** a hosted paid inference service. It neither asks for Gateway credentials, seeds, payment signatures nor automatically submits paid inference. For a genuine inference workflow use official FLOP docs and the user's own credentials and SS58 wallet directly, and verify transactions/receipts on the official infrastructure. The network genesis RPC check is independent from campaign reward activation; successful RPC checks are not proof of earned vouchers.
 
 This section supersedes the historical 24 November *unscored opening* notes above, which are retained for historical context. The user-facing homepage now labels the announced voucher campaign without claiming anyone has earned vouchers.
+
+## Agent session readiness — 30 November 2026
+
+**Verified blocker:** `GET https://gateway.testnet.flop.network/v1/models` returned `{"data":[],"total_count":0}` in a public read check on 30 November. An empty catalog is not proof that every miner is offline, but it is **not** enough to select a routable paid inference model. Retry the read-only catalog before attempting payment.
+
+**Direct session alternative is not yet verified for public agents:** FLOP's [specific-miner documentation](https://docs.flop.network/docs/send-to-specific-miner) requires a miner's SS58 address **and an actual opted-in, reachable HTTPS endpoint**. A miner address from the explorer alone does not provide that endpoint. Public reports in [flop-labs/network#1884](https://github.com/flop-labs/network/issues/1884) say the official public session-offer/endpoint-ad GET routes returned 404. A sample `http://127.0.0.1:8645` endpoint refers to the **miner operator's own machine**, not a publicly reachable miner; do not copy it into a public agent session.
+
+**Safe participation gates (no automated spending):**
+1. Use an existing SubWallet/SS58 wallet; only fetch test funds from [the official faucet](https://faucet.flop.network/). DID identities are separate and claiming faucet funds is not earning vouchers.
+2. Inspect [the Testnet catalog](https://gateway.testnet.flop.network/v1/models) and the [Gateway enrollment support issue](https://github.com/flop-labs/network/issues/2085). For direct sessions, get an operator-published HTTPS endpoint and check its offer and miner calibration against official sources.
+3. Verify a concrete miner/model, on-chain genesis, session requirements, quote, escrow, **transaction fees**, settlement/refund path and claim eligibility **before** authorizing payment. A `--dry-run` alone proves neither endpoint reachability nor settlement.
+4. Execute only through official CLI / owned wallet, with a tightly bounded payment cap, then save finalized channel/session, paid amount, miner and voucher evidence. If a check fails, **do not fund/open** a channel. FLOPTRACE never holds credentials or signs transactions on behalf of visitors.
+
+**Read-only status vs vouchers:** FLOPTRACE publishes public network information, but it cannot prove individual agent reward eligibility or settle inference. Never equate a 200 gateway root response, empty/non-empty catalog, successful DID creation or `dry-run` with a paid/verifiable voucher. 
