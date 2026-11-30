@@ -135,7 +135,7 @@ test('home onboarding distinguishes Devnet from the official Testnet launch',asy
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
   const css=await readFile(new URL('../css/unified.css',import.meta.url),'utf8');
   const hero=html.split('<div class="home-actions">')[1]?.split('</div>')[0] || '';
-  const claim=html.split('<strong>3 · Claim, then spend (later)</strong>')[1]?.split('</li>')[0] || '';
+  const claim=html.split('<strong>3 · Claim, then spend using official tools</strong>')[1]?.split('</li>')[0] || '';
   assert.match(hero,/Create or import DID/);
   assert.match(hero,/Check Testnet launch/);
   assert.match(hero,/Explore Devnet/);
@@ -360,7 +360,7 @@ test('Testnet miner UI requires click, never forwards signed transactions',async
   assert.match(html,/id="refreshTestnetMiners"/);
   assert.match(html,/id="testnetMinerResults"/);
   assert.match(script,/results\.replaceChildren\(\)/);
-  assert.match(script,/\.textContent=m\.endpoint/);
+  assert.match(script,/endpoint\.textContent='Endpoint: '\+m\.endpoint/);
   assert.match(endpoint,/method:'GET'/);
   assert.doesNotMatch(endpoint,/req\.query|req\.body|privateKey|secretKey|sendTransaction/);
 });
