@@ -430,3 +430,25 @@ test('Agent Chat wallet popover follows account reference with honest unknown ba
   assert.doesNotMatch(page,/walletCardVoucher'\)\.textContent=['"]2\.95/);
   assert.doesNotMatch(page,/signAndSend\(|signPayload\(|signRaw\(|localStorage\.setItem/);
 });
+
+test('FLOP Chat Windows guide installs locally without Git Bash or wallet custody',async()=>{
+  const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
+  const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const chat=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  assert.match(home,/href="\/flop-setup\.html"/);
+  assert.match(chat,/href="\/flop-setup\.html"/);
+  assert.match(setup,/href="\/flop-chat-local\.cmd"/);
+  assert.match(setup,/git clone https:\/\/github\.com\/frederik-maker\/flop-chat/);
+  assert.match(setup,/npm\.cmd ci/);
+  assert.match(setup,/npm\.cmd start/);
+  assert.match(setup,/http:\/\/127\.0\.0\.1:8788/);
+  assert.match(setup,/https:\/\/nodejs\.org\/en\/download/);
+  assert.match(setup,/https:\/\/git-scm\.com\/downloads\/win/);
+  assert.match(launcher,/set "APP_DIR=%USERPROFILE%\\flop-chat"/);
+  assert.match(launcher,/git\.exe clone --depth 1 https:\/\/github\.com\/frederik-maker\/flop-chat\.git/);
+  assert.match(launcher,/call npm\.cmd ci/);
+  assert.match(launcher,/call npm\.cmd start/);
+  assert.match(launcher,/const\s+GENESIS|No.*seed phrase|Never type your seed phrase/i);
+  assert.doesNotMatch(launcher,/https?:\/\/[^ \r\n"]*\s+.*(seed|private.key)/i);
+});
