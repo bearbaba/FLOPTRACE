@@ -32,6 +32,43 @@
     </div>
     <p class="small">Nếu trước đó bấm từ chối: SubWallet → Settings → Manage website access → bỏ chặn <strong>domain Vercel hiện tại</strong>, tải lại trang rồi kết nối. Nếu mở trong trình duyệt không có extension, nút sẽ báo chưa tìm thấy SubWallet.</p>
   </section>
+  <section class="panel" aria-labelledby="workbenchTitle" id="agentWorkbench">
+    <div class="step">AGENT WORKBENCH · DRAFT MODE</div>
+    <h2 id="workbenchTitle">Chat với Agent · Chuẩn bị yêu cầu inference</h2>
+    <p>Soạn prompt có sẵn, chọn miner và giới hạn Test FLOP. <strong>Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web.</strong> Chưa có bất kỳ chữ ký, channel hoặc voucher nào được tạo ở đây.</p>
+    <p class="small" id="chatWalletState" role="status">Ví: chưa kết nối; có thể soạn prompt mà không cần ví.</p>
+    <div class="grid" style="margin:12px 0">
+      <div>
+        <label for="agentPromptTemplate"><strong>Chủ đề Agent</strong></label>
+        <select id="agentPromptTemplate" style="display:block;width:100%;margin-top:6px;background:#26354d;color:white;border:1px solid #53647e;padding:12px;border-radius:8px">
+          <option value="security">AI security checklist</option>
+          <option value="technical">Phân tích hợp đồng / technical audit</option>
+          <option value="privacy">Quyền riêng tư và dữ liệu</option>
+          <option value="research">Nghiên cứu FLOP Network</option>
+          <option value="custom">Tự soạn prompt</option>
+        </select>
+      </div>
+      <div>
+        <label for="agentEscrow"><strong>Ngân sách tối đa dự kiến (Test FLOP)</strong></label>
+        <input id="agentEscrow" type="number" value="2.00" min="0.90" max="10" step="0.05" inputmode="decimal" style="display:block;width:100%;margin-top:6px;background:#26354d;color:white;border:1px solid #53647e;padding:12px;border-radius:8px">
+        <p class="small">Chỉ để lập kế hoạch. Giá tối thiểu thay đổi theo miner, cần chừa phí on-chain.</p>
+      </div>
+    </div>
+    <label for="agentComposer"><strong>Prompt của bạn</strong></label>
+    <textarea id="agentComposer" rows="6" maxlength="4000" style="display:block;width:100%;margin:6px 0 12px;background:#10192e;color:white;border:1px solid #53647e;padding:12px;border-radius:10px;font:inherit;resize:vertical" aria-describedby="agentComposerHelp"></textarea>
+    <p id="agentComposerHelp" class="small">Các prompt mẫu chỉ là nội dung soạn sẵn; chưa phải hội thoại đã trả phí hoặc phản hồi AI.</p>
+    <div class="row">
+      <label for="agentMiner"><strong>Miner công khai:</strong></label>
+      <select id="agentMiner" disabled style="max-width:100%;background:#26354d;color:white;border:1px solid #53647e;padding:10px;border-radius:8px"><option>Nhấn Kiểm tra miner bên dưới</option></select>
+      <button type="button" id="checkCors" class="secondary" disabled>Kiểm tra CORS miner</button>
+    </div>
+    <p class="small" id="corsStatus" role="status">Chưa kiểm tra CORS; worker miner có thể từ chối trình duyệt.</p>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="copyToLocalChat">Sao chép prompt và mở FLOP Chat cục bộ</button>
+      <button type="button" class="secondary" id="copySessionPlan">Sao chép kế hoạch</button>
+    </div>
+    <p id="draftStatus" class="small" role="status">Gửi inference trực tiếp trên FLOPTRACE chưa được kích hoạt vì đường ký/settlement browser chưa xác minh. Bạn vẫn ký trong SubWallet qua FLOP Chat cục bộ.</p>
+  </section>
   <div class="grid">
     <section class="panel"><div class="step">01 · SUBWALLET</div><h2>Chuẩn bị ví</h2><p>Giữ ví SS58 của bạn trong extension SubWallet. Không nhập seed, recovery phrase hoặc keystore vào website cộng đồng.</p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Faucet chính thức ↗</a></section>
     <section class="panel"><div class="step">02 · LOCAL CHAT</div><h2>Chạy FLOP Chat cục bộ</h2><p>FLOP Chat là ứng dụng mã nguồn mở độc lập chạy trên máy tính của bạn và yêu cầu ký từng phiên bằng ví. Không phải dịch vụ của FLOP Labs.</p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">Xem mã nguồn và hướng dẫn ↗</a></section>
@@ -73,6 +110,86 @@ npm start</pre>
 'use strict';
 const byId=id=>document.getElementById(id);
 const status=byId('status'),list=byId('minerList'),button=byId('check');
+// Templates are examples only. No synthetic AI answers or voucher receipts.
+const agentTemplates={
+  security:'Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts and duplicate payment prevention. Give 8 concise actionable recommendations.',
+  technical:'Review a hypothetical smart contract escrow workflow. Identify 5 plausible security failures, describe an evidence-based way to test each, and propose mitigations. Clearly separate assumptions from facts.',
+  privacy:'Explain how to minimize sensitive data exposure when using decentralized AI inference. Cover client-side keys, signed authorization, request contents, logging and secure receipt handling.',
+  research:'Explain FLOP Network as a decentralized AI inference marketplace. Distinguish confirmed mechanics from uncertain claims. Describe the roles of agent, miner and validator and how a paid session settles.'
+};
+const templateSelect=byId('agentPromptTemplate');
+const promptBox=byId('agentComposer');
+const escrowBox=byId('agentEscrow');
+const minerSelect=byId('agentMiner');
+const draftStatus=byId('draftStatus');
+const corsStatus=byId('corsStatus');
+let publicMinerCandidates=[];
+promptBox.value=agentTemplates.security;
+templateSelect.addEventListener('change',()=>{
+  const prompt=agentTemplates[templateSelect.value];
+  if(prompt)promptBox.value=prompt;
+  else promptBox.focus();
+});
+promptBox.addEventListener('input',()=>{templateSelect.value='custom';});
+function syncDraftWallet(){
+  byId('chatWalletState').textContent=selectedWalletAddress
+    ?'Ví đang chọn (chỉ đọc): '+selectedWalletAddress
+    :'Ví: chưa kết nối; có thể soạn prompt mà không cần ví.';
+}
+function activePublicMiner(){
+  const index=Number(minerSelect.value);
+  if(!Number.isInteger(index)||index<0)return null;
+  return publicMinerCandidates[index]||null;
+}
+function sessionPlan(){
+  const maxFlop=Number(escrowBox.value);
+  const content=promptBox.value.trim();
+  if(!content||content.length>4000)throw Error('Prompt cần có nội dung và tối đa 4.000 ký tự.');
+  if(!Number.isFinite(maxFlop)||maxFlop<0.9||maxFlop>10)throw Error('Giới hạn kế hoạch phải từ 0,9 đến 10 Test FLOP. Kiểm tra số dư và phí trước khi ký.');
+  const miner=activePublicMiner();
+  return {content,maxFlop,miner};
+}
+byId('copySessionPlan').addEventListener('click',async()=>{
+  try{
+    const s=sessionPlan();
+    const details=[
+      'FLOP Testnet — session plan (NOT SENT, NO PAYMENT)',
+      'Wallet: '+(selectedWalletAddress||'(select wallet in extension)'),
+      'Public miner: '+(s.miner?.miner||'(not selected)'),
+      'HTTPS endpoint: '+(s.miner?.endpoint||'(not selected)'),
+      'Model: '+(s.miner?.model||'(not selected)'),
+      'Maximum planned escrow: '+s.maxFlop.toFixed(2)+' Test FLOP, plus fees',
+      'Prompt:',s.content,
+      'Verify official miner identity and signed offer, actual minimum escrow, gas, settlement and refunds before approving in SubWallet.'
+    ];
+    await navigator.clipboard.writeText(details.join('\n'));
+    draftStatus.textContent='Đã sao chép kế hoạch — chưa gửi giao dịch.';
+  }catch(e){draftStatus.textContent='Chưa sao chép: '+String(e.message||e);}
+});
+byId('copyToLocalChat').addEventListener('click',async()=>{
+  try{
+    const s=sessionPlan();
+    await navigator.clipboard.writeText(s.content);
+    draftStatus.textContent='Đã sao chép prompt. FLOP Chat cục bộ sẽ mở; dán prompt, chọn miner và giới hạn FLOP, ký thủ công trong SubWallet.';
+    window.open('http://127.0.0.1:8788','_blank','noopener,noreferrer');
+  }catch(e){draftStatus.textContent='Không thể tiếp tục: '+String(e.message||e);}
+});
+byId('checkCors').addEventListener('click',async()=>{
+  const m=activePublicMiner();if(!m)return;
+  const checkButton=byId('checkCors');checkButton.disabled=true;
+  corsStatus.textContent='Đang thử đọc GET /session/info từ trình duyệt…';
+  try{
+    const response=await fetch(m.endpoint+'/session/info',{
+      method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',
+      signal:AbortSignal.timeout(6500)
+    });
+    corsStatus.textContent='Đọc được phản hồi HTTP '+response.status+' từ trình duyệt. Đây CHỈ là thử GET; chưa chứng minh POST, preflight, signed offer hoặc settlement hoạt động.';
+  }catch{
+    corsStatus.textContent='GET /session/info chưa truy cập được từ trình duyệt (CORS, kết nối hoặc timeout). Không mở thanh toán trên web.';
+  }finally{checkButton.disabled=false;}
+});
+minerSelect.addEventListener('change',()=>{corsStatus.textContent='Đã đổi miner. Chưa kiểm tra CORS hoặc signed offer.';});
+
 // All wallet access stays within the visitor's browser; never post to a server.
 let visibleAccounts=[];
 let selectedWalletAddress='';
@@ -82,6 +199,7 @@ const walletBox=byId('walletAccountBox');
 function selectWalletAddress(){
   const chosen=visibleAccounts[Number(walletSelector.value)];
   selectedWalletAddress=chosen?.address||'';
+  syncDraftWallet();
   byId('walletAddress').textContent=chosen
     ?'Địa chỉ công khai: '+chosen.address
     :'Chưa chọn tài khoản.';
@@ -123,6 +241,7 @@ byId('copyWalletAddress').addEventListener('click',async()=>{
 });
 byId('disconnectSubWallet').addEventListener('click',()=>{
   visibleAccounts=[];selectedWalletAddress='';
+  syncDraftWallet();
   walletSelector.replaceChildren();walletBox.hidden=true;
   byId('disconnectSubWallet').hidden=true;
   walletStatus.textContent='Đã ẩn tài khoản khỏi trang. Quyền website trong SubWallet vẫn do extension quản lý.';
@@ -134,9 +253,18 @@ button.addEventListener('click',async()=>{
     const response=await fetch('/api/testnet-miners',{method:'GET',credentials:'omit',cache:'no-store'});
     if(!response.ok)throw Error('Không truy cập được nguồn miner.');
     const data=await response.json();
+    publicMinerCandidates=[];minerSelect.replaceChildren();minerSelect.disabled=true;byId('checkCors').disabled=true;
     if(!Array.isArray(data.miners)||data.miners.length===0){
       status.textContent='Chưa lấy được miner hợp lệ từ nguồn này.';return;
     }
+    publicMinerCandidates=data.miners.slice(0,25);
+    for(const [i,m] of publicMinerCandidates.entries()){
+      const option=document.createElement('option');option.value=String(i);
+      option.textContent=m.model+' · '+m.miner.slice(0,9)+'…'+m.miner.slice(-6);
+      minerSelect.append(option);
+    }
+    minerSelect.disabled=false;byId('checkCors').disabled=false;
+    corsStatus.textContent='Danh sách công khai đã tải; không có bằng chứng CORS hoặc signed offer.';
     status.textContent='Đọc được '+data.miners.length+' miner (chưa xác minh readiness, signed offer hoặc giá).';
     for(const m of data.miners){
       const item=document.createElement('div');item.className='miner';
@@ -145,7 +273,8 @@ button.addEventListener('click',async()=>{
       const endpoint=document.createElement('p');endpoint.textContent='Endpoint: '+m.endpoint;
       item.append(model,address,endpoint);list.append(item);
     }
-  }catch{status.textContent='Không thể xác minh directory lúc này. Đừng gửi FLOP vì danh sách lỗi.';}
+  }catch{publicMinerCandidates=[];minerSelect.replaceChildren();minerSelect.disabled=true;byId('checkCors').disabled=true;
+    status.textContent='Không thể xác minh directory lúc này. Đừng gửi FLOP vì danh sách lỗi.';}
   finally{button.disabled=false;}
 });
 for(const [id,src] of [['copyInstall','install'],['copyPrompt','prompt']]){
