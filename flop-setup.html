@@ -16,6 +16,7 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 .note{background:#fff8e8;border-left:3px solid #d7a04c;border-radius:7px;padding:13px;color:#715426;font-size:13px}
 .small{font-size:13px;color:#728198}nav{display:flex;justify-content:space-between;gap:12px}nav a{text-decoration:none;font-weight:700;font-size:14px}
 @media(max-width:750px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+.subhead{font-size:15px;margin:22px 0 8px;color:#203757}.card ol{padding-left:22px}.card li{margin:7px 0}.success{background:#edf9f1;border-left:3px solid #2d9360;border-radius:7px;padding:13px;color:#21583b;font-size:13px;margin:13px 0}.card code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -25,15 +26,47 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 <p class="intro">Không cần Git Bash, máy chủ VPS hoặc đưa seed phrase lên website. FLOP Chat là ứng dụng mã nguồn mở <strong>độc lập với FLOP Labs và FLOPTRACE</strong>, chạy cục bộ trên Windows tại <code>127.0.0.1:8788</code>.</p>
 <div class="grid">
 <div>
-<section class="card"><h2><span class="step">1</span>Cài Node.js và Git</h2>
-<p>Tải từ trang chính thức, cài đặt theo trình hướng dẫn mặc định. Chỉ cần làm một lần trên mỗi máy.</p>
-<a class="button" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Tải Node.js 22+ ↗</a>
-<a class="button alt" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Tải Git for Windows ↗</a>
-<p>Mở <strong>PowerShell</strong> bằng cách nhấn <code>Win + R</code>, nhập <code>powershell</code> rồi Enter. Kiểm tra:</p>
+<section class="card" id="setup-step-1"><h2><span class="step">1</span>Cài Node.js và Git: làm một lần</h2>
+<p><strong>Bạn dùng Windows 10/11 và PowerShell là đủ.</strong> Git Bash KHÔNG bắt buộc mở. Chúng ta chỉ cần chương trình <code>git.exe</code> để lệnh <code>git clone</code> ở bước 2 chạy được trong PowerShell.</p>
+<h3 class="subhead">1A · Cài Node.js</h3>
+<ol>
+<li>Bấm <strong>Tải Node.js</strong> bên dưới. Trên trang chính thức, chọn phiên bản <strong>LTS dành cho Windows</strong>, từ <strong>22 trở lên</strong>.</li>
+<li>Chọn bộ cài <strong>Windows Installer (.msi)</strong> phù hợp máy bạn (thường là x64), tải về rồi mở tệp <code>.msi</code> vừa tải.</li>
+<li>Chọn <strong>Next → đồng ý điều khoản → Next</strong>. Giữ các tùy chọn mặc định, đặc biệt là thêm Node.js vào <strong>PATH</strong>, sau đó <strong>Install → Finish</strong>.</li>
+<li>Chưa cần nhập lệnh gì trong cửa sổ cài đặt. Cài xong mới chuyển sang phần kiểm tra bên dưới.</li>
+</ol>
+<a class="button" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Tải Node.js LTS cho Windows ↗</a>
+<h3 class="subhead">1B · Cài Git for Windows</h3>
+<ol>
+<li>Bấm <strong>Tải Git for Windows</strong>. Chọn <strong>Git for Windows/x64 Setup</strong> (file <code>.exe</code>, không phải bản Portable).</li>
+<li>Mở tệp <code>.exe</code>, chọn <strong>Next</strong> qua các bước và giữ tùy chọn mặc định để dùng được Git từ <strong>Command Prompt/PowerShell</strong>.</li>
+<li>Chọn <strong>Install → Finish</strong>. Bộ cài có thể đi kèm <em>Git Bash</em>, nhưng <strong>không cần mở Git Bash</strong>. Toàn bộ lệnh ở hướng dẫn này dùng PowerShell.</li>
+</ol>
+<a class="button alt" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Tải Git for Windows (không cần mở Git Bash) ↗</a>
+<div class="note"><strong>Tóm lại:</strong> Node.js chạy ứng dụng; <strong>npm</strong> đi kèm Node.js để cài thư viện; <strong>Git</strong> dùng để tải mã nguồn bằng <code>git clone</code>. <strong>PowerShell</strong> đã có sẵn trên Windows. Git Bash chỉ là một cửa sổ dòng lệnh khác, không bắt buộc.</div>
+<h3 class="subhead">1C · Kiểm tra đã cài thành công hay chưa</h3>
+<ol>
+<li><strong>Đóng các cửa sổ PowerShell/CMD cũ</strong> nếu bạn đã mở chúng trước lúc cài Node.js hoặc Git. Điều này giúp Windows cập nhật đường dẫn lệnh (PATH).</li>
+<li>Nhấn <strong>Win + R</strong>, gõ <code>powershell</code>, nhấn <strong>Enter</strong>. Một cửa sổ PowerShell hiện ra.</li>
+<li><strong>Chạy từng dòng một</strong>: sao chép một dòng, dán vào PowerShell, nhấn Enter, đợi hiện kết quả rồi làm dòng tiếp theo.</li>
+</ol>
 <pre>node -v
 npm.cmd -v
 git --version</pre>
-<p class="small">Nếu không nhận lệnh, đóng rồi mở lại PowerShell sau khi cài đặt.</p></section>
+<p><strong>Ví dụ kết quả thành công</strong> (số phiên bản máy bạn có thể khác):</p>
+<pre>v24.x.x
+11.x.x
+git version 2.x.x.windows.1</pre>
+<div class="success"><strong>✅ Đạt yêu cầu:</strong> Cả ba lệnh đều hiện <strong>số phiên bản</strong>, không báo lỗi. Node.js phải từ <strong>v22</strong> trở lên. Khi đó <strong>không cần đóng PowerShell</strong> nữa — tiếp tục ngay bước 2 trong cửa sổ này.</div>
+<h3 class="subhead">Nếu kiểm tra chưa thành công</h3>
+<ul>
+<li><strong><code>node</code> không được nhận diện:</strong> đóng PowerShell, mở lại và thử <code>node -v</code>. Nếu vẫn lỗi, cài lại Node.js bản Windows Installer và bảo đảm tùy chọn PATH được bật.</li>
+<li><strong><code>npm</code> báo lỗi về chính sách chạy script (<code>npm.ps1</code>):</strong> dùng đúng lệnh <code>npm.cmd -v</code> như trên. Không cần thay đổi Execution Policy.</li>
+<li><strong><code>git</code> không được nhận diện:</strong> mở PowerShell mới. Nếu vẫn lỗi, cài lại Git for Windows và chọn tùy chọn cho phép Git chạy từ dòng lệnh Windows.</li>
+<li><strong>Node.js dưới v22:</strong> nâng cấp Node.js lên bản LTS từ 22 trở lên rồi kiểm tra lại.</li>
+</ul>
+<p class="small">Chỉ tiếp tục bước 2 sau khi cả ba lệnh đều thành công. Chưa cần cài thêm Git Bash hay tạo ví mới.</p>
+</section>
 <section class="card"><h2><span class="step">2</span>Cài FLOP Chat lần đầu</h2>
 <p>Chạy từng lệnh trong PowerShell:</p>
 <pre>git clone https://github.com/frederik-maker/flop-chat "$HOME\flop-chat"
