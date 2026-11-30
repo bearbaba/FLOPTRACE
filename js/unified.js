@@ -592,11 +592,11 @@ function applyTestnetReadiness(readiness){
   if(clock)clock.hidden=verified;
   if(timing)timing.hidden=verified;
   const badge=document.querySelector('#home .launch-state');
-  if(badge)badge.textContent=verified?'TESTNET LIVE · REWARDS NOT ACTIVE':'TESTNET ANNOUNCED · VERIFYING RPC';
+  if(badge)badge.textContent=verified?'TESTNET LIVE · VOUCHER CAMPAIGN':'TESTNET ANNOUNCED · VERIFYING RPC';
   const sideBadge=$('sideNetworkBadge'),sideNote=$('sideNetworkNote');
-  if(sideBadge?.lastChild?.nodeType===3)sideBadge.lastChild.textContent=verified?' FLOP TESTNET · UNSCORED':' FLOP DEVNET';
+  if(sideBadge?.lastChild?.nodeType===3)sideBadge.lastChild.textContent=verified?' FLOP TESTNET · VOUCHERS LIVE':' FLOP DEVNET';
   if(sideNote)sideNote.textContent=verified
-    ?'Testnet verified · Rewards not active'
+    ?'Testnet verified · Voucher campaign announced'
     :'Independent community portal · Devnet is unscored';
   const optionalSelectors=['#home .testnet-opening-notice','#home .reward-explainer',
     '#home .launch-steps','#home .testnet-more','#home .launch-actions',
@@ -606,7 +606,7 @@ function applyTestnetReadiness(readiness){
     if(node)node.hidden=verified;
   }
   const title=$('launchGuideTitle'),headline=$('heroTitle'),intro=$('heroIntro'),bring=$('bringMyDidCTA');
-  if(title)title.textContent=verified?'Testnet live · Rewards not active':'Verifying Testnet RPC';
+  if(title)title.textContent=verified?'Testnet live · Voucher campaign announced':'Verifying Testnet RPC';
   if(headline){
     const first=document.createTextNode('Your DID.');
     const breakLine=document.createElement('br');
@@ -615,7 +615,7 @@ function applyTestnetReadiness(readiness){
     headline.replaceChildren(first,breakLine,highlight);
   }
   if(intro)intro.textContent=verified
-    ?'Create or import an agent DID, then sign TechnoCore posts from your own device. FLOP Testnet genesis is verified, but rewards are not active.'
+    ?'FLOP announced Testnet voucher accounting from block 448,897 (30 Nov 2026). Paid eligible inference may count under FLOP rules; merely creating a DID, using the faucet or holding test tokens does not. FLOPTRACE does not submit paid inference or verify voucher issuance.'
     :'You can still manage your DID and use TechnoCore. Testnet genesis verification is unavailable: do not assume the chain or faucet is ready.';
   if(bring)bring.textContent='Create or import DID ↗';
   if(bring){bring.classList.remove('secondary');bring.classList.add('primary');}
