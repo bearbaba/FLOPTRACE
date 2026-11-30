@@ -1,5 +1,5 @@
 // Read-only third-party Testnet miner discovery. No wallet keys, arbitrary URLs or payments.
-const DIRECTORY='https://edge-01.f.tensormesh.app/api/miners';
+const DIRECTORY='https://flop.tensormesh.app/api/miners';
 const TIMEOUT_MS=5500;
 function normalizeRow(row){
   if(!row||typeof row!=='object')return null;
@@ -14,7 +14,9 @@ function normalizeRow(row){
   if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.hash||
      parsed.port||parsed.search||!parsed.hostname||parsed.hostname==='localhost'||
      parsed.hostname.endsWith('.local')||/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname))return null;
-  return {miner,model,endpoint:parsed.origin};
+  const min=Number(row.minEscrowFlop);
+  return {miner,model,endpoint:parsed.origin,
+    minEscrowFlop:Number.isFinite(min)&&min>=0.01&&min<=10000?min:null};
 }
 async function discover(fetchImpl=fetch){
   const response=await fetchImpl(DIRECTORY,{method:'GET',headers:{Accept:'application/json'},
