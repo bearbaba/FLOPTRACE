@@ -377,7 +377,7 @@ test('public Agent Starter stays read-only, links local FLOP Chat and never asks
   assert.match(page,/SETTLED/);
   assert.match(page,/không.*seed phrase|seed phrase/i);
   assert.doesNotMatch(page,/\/api\/(?:wallet|sign|chat|infer)(?:\b|\/)/);
-  assert.doesNotMatch(page,/window\.injectedWeb3|privateKey|sendTransaction|phrase\.value/);
+  assert.doesNotMatch(page,/privateKey|sendTransaction|phrase\.value/);
 });
 
 test('Agent Starter supports browser-only SubWallet account selection without signing or key custody',async()=>{
