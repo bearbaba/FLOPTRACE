@@ -395,7 +395,7 @@ test('Agent Starter supports browser-only SubWallet account selection without si
 test('Agent Starter draft composer supports local prompt templates, budgets and safe CORS diagnostics',async()=>{
   const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
   const {Script}=await import('node:vm');
-  const script=page.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1];
+  const script=page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script,'Agent Starter inline script exists');
   assert.doesNotThrow(()=>new Script(script),'Agent Starter inline JS parses');
   for(const id of ['agentWorkbench','agentPromptTemplate','agentComposer','agentEscrow','agentMiner','checkCors','copyToLocalChat','draftStatus']){
