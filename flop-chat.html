@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>FLOP Agent Starter · FLOPTRACE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1021;--box:#151d35;--border:#34405c;--text:#f0f6ff;--muted:#adb8cc;--accent:#96f3cb}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top right,#203452 0,transparent 43%),var(--bg);color:var(--text)}main{max-width:1000px;margin:auto;padding:36px 18px 70px}h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.13;margin:12px 0}h2{font-size:1.25rem;margin:0 0 12px}a{color:var(--accent)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.tag{display:inline-block;color:#062519;background:var(--accent);padding:5px 12px;border-radius:100px;font-weight:700;font-size:12px}.lede{max-width:700px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:25px 0}.panel{border:1px solid var(--border);background:var(--box);padding:20px;border-radius:15px}.panel p{margin:8px 0;color:var(--muted)}.step{color:var(--accent);font-size:12px;letter-spacing:.08em;font-weight:800}.btn,button{font:inherit;cursor:pointer;display:inline-block;padding:10px 14px;border-radius:9px;background:var(--accent);color:#072419;text-decoration:none;font-weight:750;border:0}.btn.secondary,button.secondary{color:var(--text);background:#283853}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.warn{border-left:3px solid #e9ba73;padding-left:12px;color:#f5dab4}.status{font-weight:650}.small{color:var(--muted);font-size:13px}.miner{border-top:1px solid var(--border);padding:13px 0;overflow-wrap:anywhere}.miner p{margin:4px 0}.chip{font-size:12px;background:#26354d;border-radius:6px;padding:2px 7px}.cmd{white-space:pre-wrap;word-break:break-word;color:#d5f9ee;background:#080e1b;padding:15px;border-radius:9px;font-size:13px;line-height:1.5}.footer{margin-top:35px;color:var(--muted);font-size:13px}code{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/" rel="home">← FLOPTRACE</a><span class="tag">TESTNET · COMMUNITY GUIDE</span></div>
+  <h1>FLOP Agent Starter</h1>
+  <p class="lede">Bắt đầu inference thật trên FLOP Testnet bằng ví riêng của bạn, kiểm tra miner và theo dõi settlement. Trang này không giữ seed phrase, không mở channel hay ký giao dịch.</p>
+  <div class="grid">
+    <section class="panel"><div class="step">01 · SUBWALLET</div><h2>Chuẩn bị ví</h2><p>Giữ ví SS58 của bạn trong extension SubWallet. Không nhập seed, recovery phrase hoặc keystore vào website cộng đồng.</p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Faucet chính thức ↗</a></section>
+    <section class="panel"><div class="step">02 · LOCAL CHAT</div><h2>Chạy FLOP Chat cục bộ</h2><p>FLOP Chat là ứng dụng mã nguồn mở độc lập chạy trên máy tính của bạn và yêu cầu ký từng phiên bằng ví. Không phải dịch vụ của FLOP Labs.</p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">Xem mã nguồn và hướng dẫn ↗</a></section>
+    <section class="panel"><div class="step">03 · SETTLEMENT</div><h2>Kiểm tra voucher</h2><p>Chỉ tính là thành công khi phiên đã SETTLED, receipt có channel ID và voucher thực tế đã cập nhật. Không suy ra thưởng Mainnet từ số voucher.</p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></section>
+  </div>
+  <section class="panel" aria-labelledby="minerTitle">
+    <h2 id="minerTitle">Tìm miner công khai</h2>
+    <p>Danh sách đọc từ <a href="https://edge-01.f.tensormesh.app/api/miners" target="_blank" rel="noopener noreferrer">TensorMesh</a>, một nguồn bên thứ ba. Dữ liệu có thể cũ, bị sai hoặc chỉ phản ánh quảng cáo; <strong>không xác nhận offer đã ký hay khả năng thanh toán</strong>.</p>
+    <div class="row"><button id="check" type="button">Kiểm tra miner</button><span class="status" id="status" role="status">Chưa kiểm tra.</span></div>
+    <div id="minerList" aria-live="polite"></div>
+  </section>
+  <div class="grid">
+    <section class="panel">
+      <h2>Lệnh cài trên Windows</h2>
+      <p>Cần Node.js 22+ và Git. Kiểm tra mã nguồn trước khi cài dependencies. Chạy trên máy cá nhân, không trên máy chủ công khai.</p>
+      <pre class="cmd" id="install">git clone https://github.com/frederik-maker/flop-chat
+cd flop-chat
+npm install
+npm start</pre>
+      <button class="secondary" type="button" id="copyInstall">Sao chép lệnh</button>
+      <p class="small">Mở <code>http://127.0.0.1:8788</code> sau khi khởi động. Cấp quyền website trong SubWallet; không dùng chức năng import recovery phrase của app bên thứ ba nếu không thực sự cần.</p>
+    </section>
+    <section class="panel">
+      <h2>Prompt dùng thật</h2>
+      <p>Ví dụ yêu cầu inference có ích. Chọn mức escrow và kiểm tra phí trên FLOP Chat trước khi ký; không có giá cố định áp dụng cho mọi miner.</p>
+      <pre class="cmd" id="prompt">Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts, and duplicate-payment prevention. Give 8 actionable recommendations.</pre>
+      <button class="secondary" type="button" id="copyPrompt">Sao chép prompt</button>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Kiểm tra trước khi ký giao dịch</h2>
+    <p class="warn">Nếu miner không Ready, không có signed offer hợp lệ, chi phí không đúng như dự kiến, hoặc số dư không đủ trả escrow + phí: <strong>không bấm Approve</strong>.</p>
+    <p>Quy trình: chọn miner → kiểm tra giá tối thiểu và escrow → nhắn một prompt thật → ký trong extension → theo dõi channel opened / miner accepted / answer verified / settled → kiểm tra voucher và receipt. Không gửi nhiều phiên khi phiên cũ chưa xong.</p>
+    <p>Voucher Testnet không phải tiền mặt hay cam kết phân bổ FLOP Mainnet. <a href="https://github.com/flop-labs/network/issues/1884" target="_blank" rel="noopener noreferrer">Xem cập nhật miner từ cộng đồng ↗</a></p>
+  </section>
+  <p class="footer">FLOPTRACE là công cụ cộng đồng độc lập, không liên kết chính thức với FLOP Labs, TensorMesh hoặc FLOP Chat. Trang web này cố ý không thực hiện thanh toán hoặc lưu bất kỳ thông tin đăng nhập ví nào.</p>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const status=byId('status'),list=byId('minerList'),button=byId('check');
+button.addEventListener('click',async()=>{
+  button.disabled=true;status.textContent='Đang đọc danh sách công khai…';list.replaceChildren();
+  try{
+    const response=await fetch('/api/testnet-miners',{method:'GET',credentials:'omit',cache:'no-store'});
+    if(!response.ok)throw Error('Không truy cập được nguồn miner.');
+    const data=await response.json();
+    if(!Array.isArray(data.miners)||data.miners.length===0){
+      status.textContent='Chưa lấy được miner hợp lệ từ nguồn này.';return;
+    }
+    status.textContent='Đọc được '+data.miners.length+' miner (chưa xác minh readiness, signed offer hoặc giá).';
+    for(const m of data.miners){
+      const item=document.createElement('div');item.className='miner';
+      const model=document.createElement('strong');model.textContent=m.model||'unknown';
+      const address=document.createElement('p');address.textContent='Miner: '+m.miner;
+      const endpoint=document.createElement('p');endpoint.textContent='Endpoint: '+m.endpoint;
+      item.append(model,address,endpoint);list.append(item);
+    }
+  }catch{status.textContent='Không thể xác minh directory lúc này. Đừng gửi FLOP vì danh sách lỗi.';}
+  finally{button.disabled=false;}
+});
+for(const [id,src] of [['copyInstall','install'],['copyPrompt','prompt']]){
+  byId(id).addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(byId(src).textContent);byId(id).textContent='Đã sao chép';}
+    catch{byId(id).textContent='Không sao chép được; hãy bôi đen nội dung';}
+  });
+}
+</script>
+</body>
+</html>
