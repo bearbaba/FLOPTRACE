@@ -379,3 +379,15 @@ test('public Agent Starter stays read-only, links local FLOP Chat and never asks
   assert.doesNotMatch(page,/\/api\/(?:wallet|sign|chat|infer)(?:\b|\/)/);
   assert.doesNotMatch(page,/window\.injectedWeb3|privateKey|sendTransaction|phrase\.value/);
 });
+
+test('Agent Starter supports browser-only SubWallet account selection without signing or key custody',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  assert.match(page,/id="connectSubWallet"/);
+  assert.match(page,/id="disconnectSubWallet"/);
+  assert.match(page,/window\.injectedWeb3\?\.\['subwallet-js'\]/);
+  assert.match(page,/\.enable\('FLOPTRACE Agent Starter'\)/);
+  assert.match(page,/extension\.getAccounts\(\)/);
+  assert.match(page,/walletSelector\.replaceChildren\(\)/);
+  assert.doesNotMatch(page,/\.signRaw\(|\.signPayload\(|\.signAndSend\(|privateKey\s*=|seed\s*=|localStorage\.setItem/);
+  assert.doesNotMatch(page,/fetch\(['"]\/api\/wallet|fetch\(['"]\/api\/sign/);
+});
