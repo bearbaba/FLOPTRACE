@@ -680,13 +680,13 @@ function updateLaunchTarget(){
     panel.dataset.phase='elapsed';
     clock.setAttribute('aria-label','The announced FLOP Testnet target time has passed');
     if(!wasElapsed){
-      note.textContent='FLOP has announced an early, unscored Testnet opening. Independent RPC confirmation on FLOPTRACE is still pending; no vouchers are earned yet.';
+      note.textContent='FLOP has announced an early, unscored Testnet opening. RPC confirmation on FLOPTRACE is still pending. FLOP announced voucher activation from block 448,897 on 30 Nov; unverified RPC does not prove earned vouchers.';
     }
   }else{
     panel.dataset.phase='counting';
     // Static message avoids announcing every changing second to screen readers.
     if(wasElapsed){
-      note.textContent='Official opening is announced but reward activation has not been published. A clock alone does not verify RPC or vouchers.';
+      note.textContent='FLOP announced voucher activation from block 448,897. A clock alone does not verify RPC or any individual voucher.';
     }
   }
 }
