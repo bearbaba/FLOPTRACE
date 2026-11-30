@@ -323,3 +323,44 @@ test('TechnoCore signatures continue to be client-side and no hosted inference f
   assert.match(infer,/status\(410\)/);
   assert.doesNotMatch(infer,/fetch\s*\(/);
 });
+
+test('Testnet miner directory is read-only and filters untrusted entries',async()=>{
+  const minersHandler=(await import('../api/testnet-miners.js')).default;
+  const miner='5FZAzdnV1u9v2AjcW6VGgwXkAuCWMZCukz9K4Q5JJPtGbgHu';
+  const fetched=[];
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async(url,options)=>{
+      fetched.push({url,options});
+      return {ok:true,json:async()=>({data:[
+        {miner,model:'qwen/qwen3-8b',endpoint:'https://flop.leccaventures.com'},
+        {miner,model:'qwen/qwen3-8b',endpoint:'http://127.0.0.1:8645'},
+        {miner,model:'qwen/qwen3-8b',endpoint:'https://miner.example.com:8645'},
+        {miner:'not-an-address',model:'qwen/qwen3-8b',endpoint:'https://safe.example.com'}
+      ]})};
+    };
+    const response=res();
+    await minersHandler(req(),response);
+    assert.equal(response.code,200);
+    assert.equal(response.body.official,false);
+    assert.equal(response.body.verified,false);
+    assert.deepEqual(response.body.miners,[{miner,model:'qwen/qwen3-8b',endpoint:'https://flop.leccaventures.com'}]);
+    assert.equal(fetched.length,1);
+    assert.equal(fetched[0].options.method,'GET');
+    assert.equal(fetched[0].url,'https://edge-01.f.tensormesh.app/api/miners');
+    const blocked=res();await minersHandler(req('POST'),blocked);
+    assert.equal(blocked.code,405);
+    assert.equal(fetched.length,1);
+  }finally{globalThis.fetch=original;}
+});
+test('Testnet miner UI requires click, never forwards signed transactions',async()=>{
+  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const script=await readFile(new URL('../js/unified.js',import.meta.url),'utf8');
+  const endpoint=await readFile(new URL('../api/testnet-miners.js',import.meta.url),'utf8');
+  assert.match(html,/id="refreshTestnetMiners"/);
+  assert.match(html,/id="testnetMinerResults"/);
+  assert.match(script,/results\.replaceChildren\(\)/);
+  assert.match(script,/\.textContent=m\.endpoint/);
+  assert.match(endpoint,/method:'GET'/);
+  assert.doesNotMatch(endpoint,/req\.query|req\.body|privateKey|secretKey|sendTransaction/);
+});
