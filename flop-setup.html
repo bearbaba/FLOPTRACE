@@ -77,10 +77,28 @@ npm.cmd start</pre>
 <a class="button" href="/flop-chat-local.cmd" download="flop-chat-local.cmd">Tải launcher FLOP Chat (.cmd)</a>
 <a class="button alt" href="/flop-chat-local.txt" target="_blank" rel="noopener noreferrer">Xem mã launcher ↗</a>
 <div class="note">Launcher tải và chạy mã nguồn từ repository FLOP Chat của bên thứ ba. Hãy xem mã nguồn và tin cậy nhà phát triển trước khi thực thi; không tắt cảnh báo bảo mật Windows để chạy bằng mọi giá.</div></section>
-<section class="card"><h2><span class="step">3</span>Mở chat và kết nối SubWallet</h2>
-<p>Khi PowerShell hiện máy chủ đã chạy, mở bằng <strong>Chrome có extension SubWallet</strong>:</p>
-<a class="button" href="http://127.0.0.1:8788/" target="_blank" rel="noopener noreferrer">Mở FLOP Chat cục bộ ↗</a>
-<p>Chọn <strong>Browser Wallet → SubWallet</strong>, chỉ cấp quyền truy cập tài khoản công khai. Sau đó chọn miner, kiểm tra giá, gửi yêu cầu AI và xác nhận giao dịch trong extension. Chỉ tính voucher khi hiển thị <strong>SETTLED</strong> và receipt trên chain.</p>
+<section class="card" id="setup-step-3"><h2><span class="step">3</span>Chạy thành công → mở FLOP Chat trên máy</h2>
+<p><strong>3A · Xác nhận ứng dụng đã chạy.</strong> Ở cuối bước 2, sau khi chạy lệnh <code>npm.cmd start</code> (hoặc nhấp đôi file <code>flop-chat-local.cmd</code>), hãy nhìn cửa sổ <strong>PowerShell/CMD</strong>. Khi khởi động thành công, sẽ có dòng tương tự:</p>
+<pre>flop-chat is running. Open http://127.0.0.1:8788</pre>
+<div class="success"><strong>✅ Đã chạy được!</strong> Cửa sổ PowerShell vẫn đứng ở màn hình này và <strong>không trở lại dấu nhắc lệnh</strong> là bình thường: đó là máy chủ FLOP Chat đang hoạt động. <strong>Đừng đóng cửa sổ và đừng nhấn Ctrl+C</strong> nếu còn muốn chat.</div>
+<p><strong>3B · Mở giao diện chat trong trình duyệt.</strong> Bật <strong>Google Chrome trên CHÍNH máy tính đang chạy lệnh</strong> (nên có SubWallet extension). Mở tab mới bằng <code>Ctrl + T</code>, nhấp vào <strong>thanh địa chỉ ở trên cùng</strong>, nhập hoặc dán nguyên dòng bên dưới rồi nhấn <strong>Enter</strong>:</p>
+<pre>http://127.0.0.1:8788/</pre>
+<a class="button" href="http://127.0.0.1:8788/" target="_blank" rel="noopener noreferrer">Mở FLOP Chat trên máy này ↗</a>
+<p class="small"><strong>Lưu ý:</strong> Đây là địa chỉ <em>localhost</em>, không phải website công khai và <strong>không chạy trên điện thoại hay máy tính khác</strong>. Đừng nhập link này vào PowerShell. Nếu nút bấm từ trang hướng dẫn không mở được, hãy <strong>tự nhập URL vào thanh địa chỉ Chrome</strong> như trên.</p>
+<p><strong>3C · Xác nhận mở thành công.</strong> Khi thấy giao diện <strong>FLOP Chat · Testnet</strong> với ô chat và phần kết nối ví, bạn đã hoàn tất bước mở ứng dụng. Chọn <strong>Browser Wallet → SubWallet</strong> và cấp quyền cho extension.</p>
+<p>Tiếp theo chọn miner, kiểm tra mức FLOP cần thanh toán, gửi prompt và xác nhận giao dịch trong SubWallet. Chờ <strong>SETTLED</strong> và kiểm tra receipt/voucher trên blockchain trước khi gửi phiên tiếp theo.</p>
+<h3 class="subhead">Nếu Chrome báo không thể truy cập trang / This site can't be reached</h3>
+<ol>
+<li>Quay lại PowerShell: bạn đã thấy dòng <code>flop-chat is running</code> chưa? Nếu chưa, đọc lỗi ngay phía trên và kiểm tra xem <code>npm.cmd ci</code>, <code>npm.cmd start</code> đã chạy trong thư mục <code>flop-chat</code> hay chưa.</li>
+<li>Nếu đã đóng PowerShell, mở lại rồi chạy hai dòng sau và <strong>giữ cửa sổ mở</strong>:</li>
+</ol>
+<pre>cd "$HOME\flop-chat"
+npm.cmd start</pre>
+<ol start="3">
+<li>Thử truy cập lại <code>http://127.0.0.1:8788/</code> trên cùng máy. Kiểm tra đúng <strong>http</strong> (không phải https) và đúng cổng <strong>8788</strong>.</li>
+<li>Nếu báo <code>EADDRINUSE</code> hoặc cổng <code>8788</code> đang dùng, có thể FLOP Chat đã chạy ở cửa sổ khác. Hãy thử mở địa chỉ trên trước; không mở thêm nhiều bản ứng dụng cùng lúc.</li>
+<li>Nếu vẫn không mở được, hãy chụp phần <strong>lỗi cuối cùng trong PowerShell</strong> để nhờ hỗ trợ. Không gửi ảnh có seed phrase, mật khẩu hoặc khóa ví.</li>
+</ol>
 </section>
 <section class="card"><h2><span class="step">4</span>Những lần sau: chỉ mở lại</h2>
 <p>Không cần cài lại Node.js, Git hoặc dependencies. Mở PowerShell và chạy:</p>
