@@ -257,6 +257,8 @@ test('verified FLOP Testnet home has three transparent public actions and no leg
   assert.match(html,/id="testnetStartHero"[^>]*href="https:\/\/testnet\.flopscan\.io\/"/);
   assert.match(html,/id="bringMyDidCTA"[^>]*data-view="identity"[^>]*>Create or import DID/);
   assert.match(html,/Testnet live · Voucher campaign announced/);
+  assert.match(html,/gateway\.testnet\.flop\.network/);
+  assert.match(html,/github\.com\/flop-labs\/network\/issues\/2085/);
   assert.match(html,/Verified genesis: <code id="verifiedGenesisHash">/);
   assert.match(html,/id="identityNextStep" hidden/);
   assert.match(html,/id="identityNextText"/);
