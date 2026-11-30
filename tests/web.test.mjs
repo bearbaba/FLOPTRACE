@@ -452,3 +452,14 @@ test('FLOP Chat Windows guide installs locally without Git Bash or wallet custod
   assert.match(launcher,/const\s+GENESIS|No.*seed phrase|Never type your seed phrase/i);
   assert.doesNotMatch(launcher,/https?:\/\/[^ \r\n"]*\s+.*(seed|private.key)/i);
 });
+
+test('public beginner guide uses neutral branch domain and does not expose personal repo URLs',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const redirects=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+  const source=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
+  assert.doesNotMatch(html,/bearbaba|1998|khaiptk/i);
+  assert.match(html,/href="\/flop-chat-local\.txt"/);
+  assert.match(source,/call npm\.cmd start/);
+  const neutral=redirects.rewrites.find(x=>x.source==='/'&&x.has?.some(h=>h.type==='host'&&h.value==='flop-agent-guide.vercel.app'));
+  assert.equal(neutral?.destination,'/flop-setup.html');
+});
