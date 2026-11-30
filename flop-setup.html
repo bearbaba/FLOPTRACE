@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cài FLOP Chat trên Windows · FLOPTRACE</title>
+<style>
+:root{font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;color:#172642;background:#f5f7fb}
+*{box-sizing:border-box}body{margin:0}main{max-width:990px;margin:auto;padding:28px 18px 60px}
+a{color:#21599f}h1{font-size:clamp(27px,5vw,43px);line-height:1.2;margin:12px 0;letter-spacing:-.7px}h2{font-size:19px;margin:0 0 9px}.intro{max-width:780px;color:#61738e}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}.card{border:1px solid #dde5ef;border-radius:14px;background:#fff;padding:22px;margin-bottom:15px}
+.card p,.card li{font-size:14px;color:#4d617d}.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#e5effb;color:#1b4e8c;font-weight:750;margin-right:9px}
+pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace}
+.button{display:inline-block;text-decoration:none;background:#111e3b;color:#fff;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700;margin:7px 7px 5px 0}.button.alt{background:#edf2f9;color:#1e395d}
+.note{background:#fff8e8;border-left:3px solid #d7a04c;border-radius:7px;padding:13px;color:#715426;font-size:13px}
+.small{font-size:13px;color:#728198}nav{display:flex;justify-content:space-between;gap:12px}nav a{text-decoration:none;font-weight:700;font-size:14px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/flop-chat.html">← FLOPTRACE Agent Chat</a><span class="small">FLOP TESTNET · WINDOWS</span></nav>
+<h1>Cài một lần. Chat AI ngay trên máy của bạn.</h1>
+<p class="intro">Không cần Git Bash, máy chủ VPS hoặc đưa seed phrase lên website. FLOP Chat là ứng dụng mã nguồn mở <strong>độc lập với FLOP Labs và FLOPTRACE</strong>, chạy cục bộ trên Windows tại <code>127.0.0.1:8788</code>.</p>
+<div class="grid">
+<div>
+<section class="card"><h2><span class="step">1</span>Cài Node.js và Git</h2>
+<p>Tải từ trang chính thức, cài đặt theo trình hướng dẫn mặc định. Chỉ cần làm một lần trên mỗi máy.</p>
+<a class="button" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Tải Node.js 22+ ↗</a>
+<a class="button alt" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Tải Git for Windows ↗</a>
+<p>Mở <strong>PowerShell</strong> bằng cách nhấn <code>Win + R</code>, nhập <code>powershell</code> rồi Enter. Kiểm tra:</p>
+<pre>node -v
+npm.cmd -v
+git --version</pre>
+<p class="small">Nếu không nhận lệnh, đóng rồi mở lại PowerShell sau khi cài đặt.</p></section>
+<section class="card"><h2><span class="step">2</span>Cài FLOP Chat lần đầu</h2>
+<p>Chạy từng lệnh trong PowerShell:</p>
+<pre>git clone https://github.com/frederik-maker/flop-chat "$HOME\flop-chat"
+cd "$HOME\flop-chat"
+npm.cmd ci
+npm.cmd start</pre>
+<p>Hoặc tải file launcher Windows. File này thực hiện clone và cài dependencies trên <em>máy của bạn</em>; hãy đọc mã nguồn trước khi chạy.</p>
+<a class="button" href="/flop-chat-local.cmd" download="flop-chat-local.cmd">Tải launcher FLOP Chat (.cmd)</a>
+<a class="button alt" href="https://github.com/bearbaba/FLOPTRACE/blob/develop/flop-chat-local.cmd" target="_blank" rel="noopener noreferrer">Xem mã launcher ↗</a>
+<div class="note">Launcher tải và chạy mã nguồn từ repository FLOP Chat của bên thứ ba. Hãy xem mã nguồn và tin cậy nhà phát triển trước khi thực thi; không tắt cảnh báo bảo mật Windows để chạy bằng mọi giá.</div></section>
+<section class="card"><h2><span class="step">3</span>Mở chat và kết nối SubWallet</h2>
+<p>Khi PowerShell hiện máy chủ đã chạy, mở bằng <strong>Chrome có extension SubWallet</strong>:</p>
+<a class="button" href="http://127.0.0.1:8788/" target="_blank" rel="noopener noreferrer">Mở FLOP Chat cục bộ ↗</a>
+<p>Chọn <strong>Browser Wallet → SubWallet</strong>, chỉ cấp quyền truy cập tài khoản công khai. Sau đó chọn miner, kiểm tra giá, gửi yêu cầu AI và xác nhận giao dịch trong extension. Chỉ tính voucher khi hiển thị <strong>SETTLED</strong> và receipt trên chain.</p>
+</section>
+<section class="card"><h2><span class="step">4</span>Những lần sau: chỉ mở lại</h2>
+<p>Không cần cài lại Node.js, Git hoặc dependencies. Mở PowerShell và chạy:</p>
+<pre>cd "$HOME\flop-chat"
+npm.cmd start</pre>
+<p>Để sử dụng tiếp, giữ cửa sổ PowerShell mở. Khi muốn dừng, nhấn <code>Ctrl + C</code>.</p>
+</section>
+</div>
+<aside>
+<section class="card"><h2>Chạy thế nào cho an toàn?</h2>
+<ul>
+<li>Sử dụng <strong>SubWallet extension</strong>; không nhập seed/recovery phrase vào web hoặc ứng dụng bên thứ ba.</li>
+<li>Không đưa Test FLOP vào một địa chỉ do người khác yêu cầu.</li>
+<li>Không gửi đồng thời nhiều phiên. Đợi <strong>SETTLED</strong> hoặc xử lý hoàn tiền trước khi tiếp tục.</li>
+<li>Chọn miner đang phục vụ, xem giá, escrow và phí trước khi ký.</li>
+<li>Ứng dụng hiện chỉ chạy trên <strong>máy bạn</strong> khi PowerShell đang mở; FLOPTRACE không nhận khóa ví.</li>
+</ul>
+</section>
+<section class="card"><h2>Nguồn chính thức</h2>
+<p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">FLOP Chat GitHub ↗</a></p>
+<p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet ↗</a></p>
+<p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">Kiểm tra receipt ↗</a></p>
+<p class="small">Test FLOP và voucher Testnet không phải tiền mặt hay cam kết phần thưởng Mainnet.</p>
+</section>
+</aside>
+</div>
+</main></body></html>
