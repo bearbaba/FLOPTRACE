@@ -68,8 +68,8 @@ async function verifyTestnet(env=process.env){
   const announcement=safeAnnouncementUrl(env.FLOPTRACE_TESTNET_ANNOUNCEMENT_URL||'');
   const base={testnetVerified:false,network:'devnet',status:'AWAITING_VERIFIED_LAUNCH',
     officialAnnouncement:'https://flop.finance/',
-    startUrl:null,genesisHash:null,rewardsActive:false,rewardStatus:'UNSCORED',
-    message:'Testnet not verified. Keep using the public launch guide; Devnet activity does not count.'};
+    startUrl:null,genesisHash:null,rewardsActive:true,rewardStatus:'VOUCHERS_ACTIVE',activationBlock:448897,
+    message:'Testnet genesis not verified by this endpoint. FLOP announced vouchers active from Testnet block 448897. Unverified RPC does not prove any individual payment or reward.'};
   if(env.FLOPTRACE_TESTNET_RELEASE_VERIFIED!=='1'||!HASH.test(expected||'')
     ||String(expected).toLowerCase()===DEVNET_GENESIS||!rpc||!announcement){
     return base;
@@ -80,8 +80,8 @@ async function verifyTestnet(env=process.env){
       message:'Official Testnet identity does not match the RPC block-0 hash. Do not connect.'};
     return {testnetVerified:true,network:'testnet',status:'GENESIS_VERIFIED',
       genesisHash:actual.toLowerCase(),officialAnnouncement:announcement,
-      startUrl:'https://ask.flop.finance/networks/testnet',rewardsActive:false,rewardStatus:'UNSCORED',
-      message:'Block-0 genesis verified over the configured RPC. FLOP Testnet opening is unscored: no vouchers are being awarded. FLOPTRACE cannot submit settled Testnet inference.'};
+      startUrl:'https://ask.flop.finance/networks/testnet',rewardsActive:true,rewardStatus:'VOUCHERS_ACTIVE',activationBlock:448897,
+      message:'Testnet genesis verified. FLOP announced voucher accounting from block 448897. Only eligible paid inference or miner activity counts; FLOPTRACE cannot submit or verify paid inference, payments, or vouchers.'};
   }catch{
     return {...base,status:'RPC_UNAVAILABLE',message:'Testnet genesis could not be independently verified through the configured RPC.'};
   }
