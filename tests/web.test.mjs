@@ -364,3 +364,18 @@ test('Testnet miner UI requires click, never forwards signed transactions',async
   assert.match(endpoint,/method:'GET'/);
   assert.doesNotMatch(endpoint,/req\.query|req\.body|privateKey|secretKey|sendTransaction/);
 });
+
+test('public Agent Starter stays read-only, links local FLOP Chat and never asks for wallet secrets',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(home,/href="\/flop-chat\.html"/);
+  assert.match(page,/href="https:\/\/github\.com\/frederik-maker\/flop-chat"/);
+  assert.match(page,/id="minerList"/);
+  assert.match(page,/\/api\/testnet-miners/);
+  assert.match(page,/credentials:'omit'/);
+  assert.match(page,/clipboard\.writeText/);
+  assert.match(page,/SETTLED/);
+  assert.match(page,/không.*seed phrase|seed phrase/i);
+  assert.doesNotMatch(page,/\/api\/(?:wallet|sign|chat|infer)(?:\b|\/)/);
+  assert.doesNotMatch(page,/window\.injectedWeb3|privateKey|sendTransaction|phrase\.value/);
+});
