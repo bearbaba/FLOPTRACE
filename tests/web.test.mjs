@@ -410,3 +410,23 @@ test('Agent Starter draft composer supports local prompt templates, budgets and 
   assert.match(page,/Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web/);
   assert.doesNotMatch(page,/runDirectSession\(|signAndSend\(|\.signPayload\(|\.signRaw\(/);
 });
+
+test('Agent Chat wallet popover follows account reference with honest unknown balances',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const {Script}=await import('node:vm');
+  const script=page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  assert.doesNotThrow(()=>new Script(script));
+  for(const id of ['openWalletCard','walletCard','walletCardName','walletCardVoucher','walletCardBalance',
+                   'walletCardCopy','walletCardSwitch','walletCardDisconnect','closeWalletCard']){
+    assert.match(page,new RegExp('id="'+id+'"'));
+  }
+  assert.match(page,/Get test FLOP from the faucet/);
+  assert.match(page,/href="https:\/\/faucet\.flop\.network\/"/);
+  assert.match(page,/aria-expanded="false"/);
+  assert.match(page,/refreshWalletCard\(\)/);
+  assert.match(page,/Not verified/);
+  assert.match(page,/On-chain voucher and FLOP balance have not been read/);
+  assert.doesNotMatch(page,/walletCardVoucher'\)\.textContent=['"]2\.95/);
+  assert.doesNotMatch(page,/signAndSend\(|signPayload\(|signRaw\(|localStorage\.setItem/);
+});
