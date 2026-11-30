@@ -132,3 +132,11 @@ Existing Devnet tools are still available at **[/devnet](https://flops-murex.ver
 
 **Release safety checklist:** verify FLOP-issued first-block hash separately from the selected RPC; check the supported release and operator announcement; ensure official TechnoCore can serve the announced Testnet; set environment only after approval; check status endpoint, frontend, /devnet archive and browser console; never paste private keys or auto-spend on the community website. If only WebSocket RPC is available the API uses secure `wss://`. Neither a successful JSON-RPC read nor a browser DID by itself proves a settled inference or earned voucher.
 
+
+## Testnet voucher activation — 30 November 2026
+
+FLOP announced voucher accounting from **Testnet block 448,897** on 30 November 2026. Eligible, actually paid agent inference and miner service may contribute under official FLOP rules; validator distributions follow separate rules. **No retrospective credit** applies before activation. Creating/importing an Ed25519 DID, claiming faucet test FLOP, and merely holding a balance do not themselves qualify. Voucher minting/accounting and any eventual airdrop eligibility must be verified from FLOP's official channels; FLOPTRACE does not determine eligibility or claim payment receipts.
+
+FLOPTRACE remains a browser-local identity and community workbench, **not** a hosted paid inference service. It neither asks for Gateway credentials, seeds, payment signatures nor automatically submits paid inference. For a genuine inference workflow use official FLOP docs and the user's own credentials and SS58 wallet directly, and verify transactions/receipts on the official infrastructure. The network genesis RPC check is independent from campaign reward activation; successful RPC checks are not proof of earned vouchers.
+
+This section supersedes the historical 24 November *unscored opening* notes above, which are retained for historical context. The user-facing homepage now labels the announced voucher campaign without claiming anyone has earned vouchers.
