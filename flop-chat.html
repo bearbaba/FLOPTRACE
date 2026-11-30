@@ -103,7 +103,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .walletcard-explorer{display:block;text-align:center;text-decoration:none;font-size:11px;padding-top:13px}
 @media(max-width:630px){.walletcard{right:10px;top:56px}}
 
-</style>
+.walletcard-refresh{display:block;width:100%;padding:10px 12px;border-radius:9px;border:1px solid #dce5f0;background:#fff;color:#1e426e;font-size:12px;font-weight:650;margin:8px 0}.walletcard-refresh[disabled]{opacity:.5;cursor:wait}</style>
 </head>
 <body>
 <div class="app">
@@ -141,8 +141,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
       <div class="walletcard-stat"><span>Balance</span><strong id="walletCardBalance">Not verified</strong></div>
       <div class="walletcard-stat"><span>Address</span><button type="button" class="walletcard-address" id="walletCardCopy" title="Copy public address">—</button></div>
       <a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer" class="walletcard-faucet">Get test FLOP from the faucet</a>
+      <button type="button" id="refreshChainBalance" class="walletcard-refresh">Refresh on-chain balances</button>
       <p class="walletcard-help">The official faucet determines eligibility and limits. Claiming faucet FLOP alone does not earn vouchers.</p>
-      <p class="walletcard-help walletcard-data-note" id="walletDataNote" role="status">Wallet balances are not connected to FLOP's chain on this page. Open the explorer or local FLOP Chat to verify your actual values.</p>
+      <p class="walletcard-help walletcard-data-note" id="walletDataNote" role="status">Balances will be queried from FLOP Testnet after connecting. Only the public address is shared with FLOPTRACE; no wallet keys are sent.</p>
       <div class="walletcard-actions">
         <button type="button" id="walletCardSwitch">Switch wallet</button>
         <button type="button" id="walletCardDisconnect">Disconnect</button>
@@ -236,6 +237,46 @@ function setWalletCardOpen(open){
   walletCard.hidden=!open;
   walletPill.setAttribute('aria-expanded',open?'true':'false');
 }
+let balanceRequestSeq=0;
+let walletBalanceLastChecked=0;
+async function loadOnChainWallet(force=false){
+  const address=selectedWalletAddress;
+  if(!address)return;
+  if(!force&&walletBalanceLastChecked&&Date.now()-walletBalanceLastChecked<30000)return;
+  const request=++balanceRequestSeq;
+  const refresh=byId('refreshChainBalance');
+  refresh.disabled=true;
+  byId('walletDataNote').textContent='Reading verified Testnet chain data for the public address…';
+  try{
+    // Sends only the public SS58 address to FLOPTRACE's read-only lookup; no signer or seed.
+    const response=await fetch('/api/testnet-wallet?address='+encodeURIComponent(address),{
+      method:'GET',cache:'no-store',credentials:'omit'
+    });
+    if(!response.ok)throw Error('Chain balance API unavailable');
+    const data=await response.json();
+    const expected='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
+    if(data.address!==address||data.network!=='testnet'||data.genesisHash!==expected||data.verified!==true)throw Error('Testnet identity unverified');
+    if(request!==balanceRequestSeq||address!==selectedWalletAddress)return;
+    if(!Number.isFinite(data.freeFlop)||data.freeFlop<0)throw Error('Invalid FLOP amount');
+    byId('flopBalance').textContent=data.freeFlop.toFixed(2);
+    byId('walletCardBalance').textContent=data.freeFlop.toFixed(3)+' FLOP';
+    if(Number.isFinite(data.voucher)&&data.voucher>=0){
+      byId('voucherCount').textContent=data.voucher.toFixed(2);
+      byId('walletCardVoucher').textContent=data.voucher.toFixed(2);
+    }else{
+      byId('voucherCount').textContent='—';
+      byId('walletCardVoucher').textContent='—';
+    }
+    byId('walletDataNote').textContent='Read-only Testnet RPC verification · block '+data.finalizedHead+'. Voucher is shown only if readable on chain. Public address sent to FLOPTRACE for lookup.';
+    walletBalanceLastChecked=Date.now();
+  }catch{
+    if(request!==balanceRequestSeq||address!==selectedWalletAddress)return;
+    byId('voucherCount').textContent='—';byId('flopBalance').textContent='—';
+    byId('walletCardVoucher').textContent='—';byId('walletCardBalance').textContent='Not verified';
+    byId('walletDataNote').textContent='Cannot verify live balances. No amount inferred; check FLOP Chat or the Testnet explorer.';
+  }finally{if(request===balanceRequestSeq)refresh.disabled=false;}
+}
+byId('refreshChainBalance').addEventListener('click',()=>void loadOnChainWallet(true));
 function refreshWalletCard(){
   const account=visibleAccounts[Number(walletSelector.value)];
   byId('walletCardName').textContent=account?.name|| (account?'SubWallet account':'Not connected');
@@ -298,7 +339,10 @@ promptBox.addEventListener('input',()=>{templateSelect.value='custom';});
 function selectWalletAddress(){
   const chosen=visibleAccounts[Number(walletSelector.value)];
   selectedWalletAddress=chosen?.address||'';
+  walletBalanceLastChecked=0;
+  balanceRequestSeq++;
   refreshWalletCard();
+  if(selectedWalletAddress)void loadOnChainWallet(true);
   byId('walletAddress').textContent=chosen?'Public address: '+chosen.address:'';
   if(chosen){byId('connectSubWallet').textContent=chosen.address.slice(0,5)+'…'+chosen.address.slice(-4);}
 }
