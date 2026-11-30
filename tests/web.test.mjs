@@ -463,3 +463,16 @@ test('public beginner guide uses neutral branch domain and does not expose perso
   const neutral=redirects.rewrites.find(x=>x.source==='/'&&x.has?.some(h=>h.type==='host'&&h.value==='flop-agent-guide.vercel.app'));
   assert.equal(neutral?.destination,'/flop-setup.html');
 });
+
+test('Windows launcher guide shows exact local-running signal and browser troubleshooting',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  assert.match(html,/id="setup-step-3"/);
+  assert.match(html,/flop-chat is running\. Open http:\/\/127\.0\.0\.1:8788/);
+  assert.match(html,/npm\.cmd start/);
+  assert.match(html,/Ctrl \+ T/);
+  assert.match(html,/http:\/\/127\.0\.0\.1:8788\//);
+  assert.match(html,/EADDRINUSE/);
+  assert.match(html,/This site can't be reached/);
+  assert.match(html,/Đừng đóng cửa sổ/);
+  assert.doesNotMatch(html,/bearbaba|1998|khaiptk/i);
+});
