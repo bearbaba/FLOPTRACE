@@ -2,287 +2,317 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
-<title>FLOP Agent Starter · FLOPTRACE</title>
+<meta name="color-scheme" content="light">
+<meta name="description" content="FLOPTRACE Agent Workbench: Connect SubWallet, prepare AI prompts, inspect FLOP Testnet miners, and view receipts. Wallet-safe beta.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'">
+<title>Agent Chat · FLOPTRACE</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1021;--box:#151d35;--border:#34405c;--text:#f0f6ff;--muted:#adb8cc;--accent:#96f3cb}*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top right,#203452 0,transparent 43%),var(--bg);color:var(--text)}main{max-width:1000px;margin:auto;padding:36px 18px 70px}h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.13;margin:12px 0}h2{font-size:1.25rem;margin:0 0 12px}a{color:var(--accent)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.tag{display:inline-block;color:#062519;background:var(--accent);padding:5px 12px;border-radius:100px;font-weight:700;font-size:12px}.lede{max-width:700px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:25px 0}.panel{border:1px solid var(--border);background:var(--box);padding:20px;border-radius:15px}.panel p{margin:8px 0;color:var(--muted)}.step{color:var(--accent);font-size:12px;letter-spacing:.08em;font-weight:800}.btn,button{font:inherit;cursor:pointer;display:inline-block;padding:10px 14px;border-radius:9px;background:var(--accent);color:#072419;text-decoration:none;font-weight:750;border:0}.btn.secondary,button.secondary{color:var(--text);background:#283853}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.warn{border-left:3px solid #e9ba73;padding-left:12px;color:#f5dab4}.status{font-weight:650}.small{color:var(--muted);font-size:13px}.miner{border-top:1px solid var(--border);padding:13px 0;overflow-wrap:anywhere}.miner p{margin:4px 0}.chip{font-size:12px;background:#26354d;border-radius:6px;padding:2px 7px}.cmd{white-space:pre-wrap;word-break:break-word;color:#d5f9ee;background:#080e1b;padding:15px;border-radius:9px;font-size:13px;line-height:1.5}.footer{margin-top:35px;color:var(--muted);font-size:13px}code{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#152444;background:#fff;font-synthesis:none}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:#2361aa}
+.app{height:100dvh;min-height:570px;display:flex;overflow:hidden;background:#fff}
+.sidebar{width:239px;flex:0 0 239px;background:#f6f7fa;border-right:1px solid #e1e5ec;display:flex;flex-direction:column;z-index:8}
+.brand{height:58px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#12203c;text-decoration:none;font-size:13px}
+.brandmark{width:29px;height:29px;background:#112344;color:white;display:grid;place-items:center;border-radius:7px;font-weight:800}
+.brand b{font-size:15px;letter-spacing:-.3px}.networkbadge{background:#e5f5fa;color:#287696;font-size:9px;padding:4px 6px;font-weight:750;letter-spacing:.035em;border-radius:3px}
+.newchat{height:41px;margin:4px 11px 15px;border:1px solid #dce1e9;background:#fff;border-radius:9px;display:flex;align-items:center;gap:11px;padding:0 14px;color:#17213a;font-size:12px;font-weight:700;box-shadow:0 1px 2px #e5e8ef}
+.newchat:hover,.examplechat:hover{background:#e9ecf2}
+.sidelabel{font-size:10px;letter-spacing:.11em;color:#98a5b8;padding:10px 15px 9px;font-weight:650}
+.examplechat{display:block;text-align:left;margin:0 7px;border:0;border-radius:8px;background:#e6e8ed;padding:10px;font-size:12px;font-weight:700;color:#1d2d48;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sideflex{flex:1}.sidefoot{border-top:1px solid #e3e8ef;padding:12px 13px;font-size:10px;line-height:2;color:#667791}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px}
+.sidefoot a{color:#697b96;text-decoration:none}.netline{display:flex;justify-content:space-between}
+.workspace{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.topbar{height:62px;flex:0 0 62px;border-bottom:1px solid #f0f2f5;display:flex;align-items:center;gap:12px;padding:0 18px 0 20px;z-index:2;background:#fff}
+.hamburger{border:0;background:none;font-size:19px;color:#687990;padding:7px}
+.headline{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:410px;font-size:13px;font-weight:700;color:#1a2c50}
+.headright{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.walletpill{border:1px solid #e2e6ed;border-radius:10px;background:#fff;display:flex;align-items:center;gap:10px;padding:6px 9px;color:#55667f;font-size:11px;max-width:330px;white-space:nowrap}
+.avatar{width:22px;height:22px;flex:0 0 22px;background:linear-gradient(135deg,#e77c3b,#69b93e);border-radius:7px}
+.walletpill strong{color:#172c51}.separator{width:1px;height:16px;background:#dce2ea}
+.connectbtn{font-size:11px;font-weight:700;border:1px solid #d4dce7;border-radius:9px;background:#fff;color:#17335d;padding:9px 12px;white-space:nowrap}
+.connectbtn:hover{background:#f2f6fd}.walletbar{font-size:10px;color:#7b8a9f;text-align:right}
+#disconnectSubWallet{border:0;padding:4px;background:none;color:#5f7da4}
+.conversation{overflow-y:auto;overflow-x:hidden;flex:1;padding:24px 24px 180px;scroll-behavior:smooth}
+.thread{width:min(668px,100%);margin:0 auto;min-height:100%}
+.demotag{display:inline-block;color:#667992;font-size:11px;letter-spacing:.02em;margin:4px 0 25px}
+.msg{margin:0 0 21px;max-width:100%;font-size:14px;line-height:1.65}
+.msg.user{display:table;margin-left:auto;max-width:79%;background:#f0f2f6;border-radius:15px 15px 4px 15px;padding:12px 15px;line-height:1.6}
+.msg.assistant{margin-bottom:27px}
+.msg.assistant p{margin:0 0 12px}.msg.assistant ul{margin:10px 0;padding-left:22px}.msg.assistant li{margin-bottom:8px}
+.receipt{display:flex;align-items:center;flex-wrap:wrap;border:1px solid #d9e1ec;border-radius:7px;width:max-content;max-width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:#566a87;overflow:hidden;margin:12px 0 25px}
+.receipt span{padding:8px 9px;border-right:1px solid #dce2ea}.receipt span:first-child{background:#e6f8fd;color:#16769a}.receipt span:last-child{border-right:0}.receipt strong{color:#193452}
+.heroempty{display:grid;place-items:center;min-height:calc(100dvh - 330px);text-align:center;padding:30px 5px}
+.heroempty h1{font-size:25px;letter-spacing:-.65px;margin:10px 0;color:#172849}.heroempty p{font-size:13px;color:#73839a;max-width:400px;margin:0 auto}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:500px;margin:24px auto}
+.suggestion{background:#fff;border:1px solid #dfe4ed;border-radius:11px;text-align:left;padding:12px 14px;font-size:12px;color:#324865}
+.suggestion:hover{background:#f5f8fc}
+.composerzone{position:absolute;bottom:0;left:0;right:0;padding:8px 18px 11px;background:linear-gradient(0deg,#fff 86%,#ffffffee 94%,transparent);z-index:3}
+.composer{max-width:670px;margin:0 auto;border:1px solid #dfe5ef;background:#fff;border-radius:18px;box-shadow:0 4px 19px #1a2c4c12;padding:12px 15px 10px}
+#agentComposer{width:100%;border:0;outline:0;resize:none;display:block;min-height:40px;max-height:120px;font-size:14px;color:#233655;line-height:1.5;background:transparent}
+#agentComposer::placeholder{color:#9aa8bf}
+.composebar{display:flex;align-items:center;gap:6px;margin-top:7px;min-width:0}
+.chip{border:1px solid #e0e6ef;background:#fff;border-radius:9px;height:31px;padding:0 9px;color:#41516e;font-size:11px}
+select.chip{max-width:216px;text-overflow:ellipsis}
+#agentEscrow{width:64px;border:1px solid #e0e6ef;border-radius:9px;height:31px;color:#25375c;padding:0 6px;font-size:11px}
+.spacer{flex:1}.cost{font-size:11px;color:#7b889c;white-space:nowrap}
+.send{width:35px;height:35px;border-radius:10px;border:0;color:white;background:#8994aa;font-size:18px}
+.send:hover{background:#627996}
+.footnote{max-width:670px;text-align:center;font-size:10px;color:#8996aa;margin:8px auto 0}
+#draftStatus{display:block;max-width:670px;margin:5px auto 0;color:#718095;font-size:11px;text-align:center}
+.drawer{position:absolute;top:62px;right:16px;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 78px);background:#fff;border:1px solid #dde4ef;box-shadow:0 14px 50px #10204625;border-radius:15px;overflow:auto;padding:18px;z-index:10}
+.drawer[hidden],.hidden[hidden],#walletAccountBox[hidden],#disconnectSubWallet[hidden]{display:none!important}
+.drawer h2{font-size:15px;margin:0 0 7px}.drawer h3{font-size:12px;color:#5b6e89;margin:20px 0 8px}
+.drawer p{font-size:12px;line-height:1.6;color:#667893;margin:5px 0 9px}.drawer label{font-size:11px;color:#566986;font-weight:700}
+.drawer select,.drawer input{width:100%;margin:6px 0 9px;border:1px solid #dce2eb;border-radius:9px;padding:9px;font-size:12px;background:#fff}
+.drawer button,.drawer a.action{border:1px solid #dce3ed;background:#f7f9fc;color:#253b61;border-radius:9px;padding:9px 11px;font-size:11px;text-decoration:none;margin:4px 3px 4px 0;display:inline-block}
+.drawer .inlineclose{float:right;border:0;background:none;font-size:20px;padding:0 4px}
+.drawer .twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#minerList{max-height:140px;overflow-y:auto;font-size:11px;word-break:break-word;border-top:1px solid #e5eaf1}
+.minerrow{padding:7px 0;border-bottom:1px solid #e7ebf2;font-size:11px}
+#walletStatus,#walletAddress,#corsStatus,#status{font-size:11px;word-break:break-word;color:#60738f}
+.panelopen{border:1px solid #e4eaf2;background:#f7f9fc;border-radius:9px;padding:10px;margin-top:10px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #6ba7e5;outline-offset:2px}
+@media(max-width:820px){.sidebar{width:210px;flex-basis:210px}.topbar{padding:0 10px}.headline{max-width:190px}.connectbtn{font-size:10px}.conversation{padding:20px 16px 176px}}
+@media(max-width:630px){.sidebar{position:absolute;top:0;bottom:0;left:0;transform:translateX(-101%);transition:transform .2s;box-shadow:9px 0 30px #0001}.sidebar.open{transform:translateX(0)}.headline{max-width:135px}.topbar{height:58px;flex-basis:58px}.walletpill{padding:5px 6px;gap:5px}.walletpill .avatar,.walletpill .separator,.walletbar{display:none}.connectbtn{padding:7px 8px}.conversation{padding:15px 14px 180px}.msg.user{max-width:95%}.composerzone{padding:8px 10px 8px}.composer{padding:11px}.cost{display:none}.footnote{font-size:9px}.drawer{top:58px}.chip{max-width:150px!important}.suggestions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main>
-  <div class="top"><a href="/" rel="home">← FLOPTRACE</a><span class="tag">TESTNET · COMMUNITY GUIDE</span></div>
-  <h1>FLOP Agent Starter</h1>
-  <p class="lede">Bắt đầu inference thật trên FLOP Testnet bằng ví riêng của bạn, kiểm tra miner và theo dõi settlement. Trang này không giữ seed phrase, không mở channel hay ký giao dịch.</p>
-  <section class="panel" aria-labelledby="walletTitle">
-    <div class="step">BROWSER WALLET · LOCAL CONNECTION</div>
-    <h2 id="walletTitle">Kết nối SubWallet trực tiếp trên website</h2>
-    <p>Chỉ yêu cầu quyền đọc danh sách tài khoản công khai từ extension trong trình duyệt. Không tải hoặc gửi địa chỉ đến FLOPTRACE API, không ký giao dịch, không nhập seed hay mật khẩu ví. Kết nối ví <strong>chưa</strong> đồng nghĩa với có chức năng chat thanh toán trên web.</p>
-    <div class="row">
-      <button type="button" id="connectSubWallet">Kết nối SubWallet</button>
-      <button type="button" class="secondary" id="disconnectSubWallet" hidden>Ngắt kết nối hiển thị</button>
-      <span id="walletStatus" class="status" role="status" aria-live="polite">Chưa kết nối.</span>
-    </div>
-    <div id="walletAccountBox" hidden>
-      <p><label for="walletAccounts">Chọn tài khoản công khai:</label></p>
-      <select id="walletAccounts" aria-label="Tài khoản SubWallet" style="max-width:100%;background:#26354d;color:#fff;border:1px solid #53647e;padding:11px;border-radius:8px"></select>
-      <p class="small" id="walletAddress"></p>
-      <button class="secondary" type="button" id="copyWalletAddress">Sao chép địa chỉ ví</button>
-    </div>
-    <p class="small">Nếu trước đó bấm từ chối: SubWallet → Settings → Manage website access → bỏ chặn <strong>domain Vercel hiện tại</strong>, tải lại trang rồi kết nối. Nếu mở trong trình duyệt không có extension, nút sẽ báo chưa tìm thấy SubWallet.</p>
-  </section>
-  <section class="panel" aria-labelledby="workbenchTitle" id="agentWorkbench">
-    <div class="step">AGENT WORKBENCH · DRAFT MODE</div>
-    <h2 id="workbenchTitle">Chat với Agent · Chuẩn bị yêu cầu inference</h2>
-    <p>Soạn prompt có sẵn, chọn miner và giới hạn Test FLOP. <strong>Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web.</strong> Chưa có bất kỳ chữ ký, channel hoặc voucher nào được tạo ở đây.</p>
-    <p class="small" id="chatWalletState" role="status">Ví: chưa kết nối; có thể soạn prompt mà không cần ví.</p>
-    <div class="grid" style="margin:12px 0">
-      <div>
-        <label for="agentPromptTemplate"><strong>Chủ đề Agent</strong></label>
-        <select id="agentPromptTemplate" style="display:block;width:100%;margin-top:6px;background:#26354d;color:white;border:1px solid #53647e;padding:12px;border-radius:8px">
-          <option value="security">AI security checklist</option>
-          <option value="technical">Phân tích hợp đồng / technical audit</option>
-          <option value="privacy">Quyền riêng tư và dữ liệu</option>
-          <option value="research">Nghiên cứu FLOP Network</option>
-          <option value="custom">Tự soạn prompt</option>
-        </select>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/" aria-label="FLOPTRACE home"><span class="brandmark">✦</span><b>FLOP<span style="color:#2d8cac">TRACE</span> Chat</b><span class="networkbadge">TESTNET</span></a>
+    <button type="button" class="newchat" id="newChat">＋ &nbsp; New chat</button>
+    <div class="sidelabel">CHATS</div>
+    <button type="button" class="examplechat" id="showExample" aria-label="Open example chat">Security checklist • Sample</button>
+    <div class="sideflex"></div>
+    <div class="sidefoot"><div><span class="dot"></span>FLOP Testnet <span style="float:right;color:#778ba4">Beta</span></div><div class="netline"><span>Miners online</span><span id="minerCount">—</span></div><div class="netline"><span>Block</span><span>—</span></div><a href="/" rel="home">← Back to FLOPTRACE</a></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="hamburger" id="menu" type="button" aria-label="Toggle sidebar">☰</button>
+      <strong id="chatTitle" class="headline">Security checklist · Example</strong>
+      <div class="headright">
+        <button type="button" class="connectbtn" id="connectSubWallet">Connect SubWallet</button>
+        <button type="button" id="disconnectSubWallet" title="Hide selected account" hidden>✕</button>
+        <div class="walletpill" title="Wallet and vouchers are not read from chain on this page">
+          <span class="avatar"></span>
+          <strong id="voucherCount">—</strong><span>voucher</span><i class="separator"></i><strong id="flopBalance">—</strong><span>FLOP</span>
+        </div>
+        <button id="openSettings" class="connectbtn" type="button" aria-label="Open settings">⚙</button>
       </div>
-      <div>
-        <label for="agentEscrow"><strong>Ngân sách tối đa dự kiến (Test FLOP)</strong></label>
-        <input id="agentEscrow" type="number" value="2.00" min="0.90" max="10" step="0.05" inputmode="decimal" style="display:block;width:100%;margin-top:6px;background:#26354d;color:white;border:1px solid #53647e;padding:12px;border-radius:8px">
-        <p class="small">Chỉ để lập kế hoạch. Giá tối thiểu thay đổi theo miner, cần chừa phí on-chain.</p>
+    </header>
+
+    <main class="conversation" id="chatScroll">
+      <div class="thread" id="thread">
+        <span class="demotag">EXAMPLE CONVERSATION · Not connected to your wallet</span>
+        <div class="msg user">Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts, and duplicate payments.</div>
+        <div class="msg assistant">
+          <p><strong>Example response</strong> — Verify the miner identity and a signed offer before opening any channel. Require explicit authorization for every payment, enforce strict escrow limits, and validate settlement receipts against the chain.</p>
+          <p>Include timeout recovery and duplicate-payment detection before retrying an inference request.</p>
+          <div class="receipt"><span>EXAMPLE · no payment</span><span>Preview only</span><span>No voucher awarded</span></div>
+        </div>
       </div>
+    </main>
+
+    <div class="composerzone">
+      <div class="composer" id="agentWorkbench">
+        <textarea id="agentComposer" aria-label="Agent prompt" placeholder="Ask an open model anything…" rows="2" maxlength="4000"></textarea>
+        <div class="composebar">
+          <select id="agentMiner" class="chip" aria-label="Choose public miner" disabled><option value="">No verified miner</option></select>
+          <label class="chip" for="agentEscrow" style="display:flex;align-items:center;gap:4px">Budget<input id="agentEscrow" type="number" min="0.90" max="10" step="0.05" value="2.00" aria-label="Maximum planned Test FLOP"></label>
+          <span class="spacer"></span>
+          <span class="cost">Draft only · no payment</span>
+          <button class="send" id="copyToLocalChat" type="button" title="Copy prompt and open local FLOP Chat" aria-label="Copy prompt and open local FLOP Chat">↑</button>
+        </div>
+      </div>
+      <span id="draftStatus" role="status">Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web. Nút ↑ mở FLOP Chat chạy trên máy bạn.</span>
+      <p class="footnote">Independent FLOPTRACE community app · Never share seed phrase · Test FLOP has no monetary value</p>
     </div>
-    <label for="agentComposer"><strong>Prompt của bạn</strong></label>
-    <textarea id="agentComposer" rows="6" maxlength="4000" style="display:block;width:100%;margin:6px 0 12px;background:#10192e;color:white;border:1px solid #53647e;padding:12px;border-radius:10px;font:inherit;resize:vertical" aria-describedby="agentComposerHelp"></textarea>
-    <p id="agentComposerHelp" class="small">Các prompt mẫu chỉ là nội dung soạn sẵn; chưa phải hội thoại đã trả phí hoặc phản hồi AI.</p>
-    <div class="row">
-      <label for="agentMiner"><strong>Miner công khai:</strong></label>
-      <select id="agentMiner" disabled style="max-width:100%;background:#26354d;color:white;border:1px solid #53647e;padding:10px;border-radius:8px"><option>Nhấn Kiểm tra miner bên dưới</option></select>
-      <button type="button" id="checkCors" class="secondary" disabled>Kiểm tra CORS miner</button>
-    </div>
-    <p class="small" id="corsStatus" role="status">Chưa kiểm tra CORS; worker miner có thể từ chối trình duyệt.</p>
-    <div class="row" style="margin-top:12px">
-      <button type="button" id="copyToLocalChat">Sao chép prompt và mở FLOP Chat cục bộ</button>
-      <button type="button" class="secondary" id="copySessionPlan">Sao chép kế hoạch</button>
-    </div>
-    <p id="draftStatus" class="small" role="status">Gửi inference trực tiếp trên FLOPTRACE chưa được kích hoạt vì đường ký/settlement browser chưa xác minh. Bạn vẫn ký trong SubWallet qua FLOP Chat cục bộ.</p>
-  </section>
-  <div class="grid">
-    <section class="panel"><div class="step">01 · SUBWALLET</div><h2>Chuẩn bị ví</h2><p>Giữ ví SS58 của bạn trong extension SubWallet. Không nhập seed, recovery phrase hoặc keystore vào website cộng đồng.</p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Faucet chính thức ↗</a></section>
-    <section class="panel"><div class="step">02 · LOCAL CHAT</div><h2>Chạy FLOP Chat cục bộ</h2><p>FLOP Chat là ứng dụng mã nguồn mở độc lập chạy trên máy tính của bạn và yêu cầu ký từng phiên bằng ví. Không phải dịch vụ của FLOP Labs.</p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">Xem mã nguồn và hướng dẫn ↗</a></section>
-    <section class="panel"><div class="step">03 · SETTLEMENT</div><h2>Kiểm tra voucher</h2><p>Chỉ tính là thành công khi phiên đã SETTLED, receipt có channel ID và voucher thực tế đã cập nhật. Không suy ra thưởng Mainnet từ số voucher.</p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></section>
-  </div>
-  <section class="panel" aria-labelledby="minerTitle">
-    <h2 id="minerTitle">Tìm miner công khai</h2>
-    <p>Danh sách đọc từ <a href="https://edge-01.f.tensormesh.app/api/miners" target="_blank" rel="noopener noreferrer">TensorMesh</a>, một nguồn bên thứ ba. Dữ liệu có thể cũ, bị sai hoặc chỉ phản ánh quảng cáo; <strong>không xác nhận offer đã ký hay khả năng thanh toán</strong>.</p>
-    <div class="row"><button id="check" type="button">Kiểm tra miner</button><span class="status" id="status" role="status">Chưa kiểm tra.</span></div>
-    <div id="minerList" aria-live="polite"></div>
-  </section>
-  <div class="grid">
-    <section class="panel">
-      <h2>Lệnh cài trên Windows</h2>
-      <p>Cần Node.js 22+ và Git. Kiểm tra mã nguồn trước khi cài dependencies. Chạy trên máy cá nhân, không trên máy chủ công khai.</p>
-      <pre class="cmd" id="install">git clone https://github.com/frederik-maker/flop-chat
-cd flop-chat
-npm install
-npm start</pre>
-      <button class="secondary" type="button" id="copyInstall">Sao chép lệnh</button>
-      <p class="small">Mở <code>http://127.0.0.1:8788</code> sau khi khởi động. Cấp quyền website trong SubWallet; không dùng chức năng import recovery phrase của app bên thứ ba nếu không thực sự cần.</p>
+
+    <section class="drawer" id="settings" aria-label="Agent settings" hidden>
+      <button type="button" class="inlineclose" id="closeSettings" aria-label="Close settings">×</button>
+      <h2>Agent Chat settings</h2>
+      <p>AGENT WORKBENCH · DRAFT MODE. SubWallet is read-only here; real paid chat still runs through FLOP Chat on your own machine.</p>
+      <h3>SubWallet</h3>
+      <p id="walletStatus" role="status">Chưa kết nối.</p>
+      <div id="walletAccountBox" hidden>
+        <label for="walletAccounts">Connected public accounts</label>
+        <select id="walletAccounts" aria-label="SubWallet account"></select>
+        <div id="walletAddress"></div>
+        <button id="copyWalletAddress" type="button">Copy wallet address</button>
+      </div>
+      <h3>Prompt templates</h3>
+      <select id="agentPromptTemplate" aria-label="Prompt templates">
+        <option value="security">Security audit</option>
+        <option value="technical">Smart contract analysis</option>
+        <option value="privacy">Privacy and data</option>
+        <option value="research">About FLOP Network</option>
+        <option value="custom">Custom prompt</option>
+      </select>
+      <h3>Public miners</h3>
+      <p>Directory provided by an independent operator; listings are not verified for pricing, signed offers or settlement.</p>
+      <button type="button" id="check">Find public miners</button>
+      <button type="button" id="checkCors" disabled>Check miner CORS (GET only)</button>
+      <div id="status" role="status">Not checked.</div>
+      <div id="minerList"></div>
+      <p id="corsStatus" role="status">No miner connectivity proof yet.</p>
+      <h3>Copy &amp; continue locally</h3>
+      <button type="button" id="copySessionPlan">Copy session plan</button>
+      <a class="action" href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">Install FLOP Chat ↗</a>
+      <a class="action" href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Official faucet ↗</a>
+      <a class="action" href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">Explorer ↗</a>
+      <div class="panelopen">Không nhập seed phrase, không đưa private keys cho website. Nút ↑ chỉ sao chép prompt rồi mở <code>http://127.0.0.1:8788</code>. Kiểm tra giá và phí thật trong ứng dụng cục bộ trước khi ký. Không có giao dịch, SETTLED hay voucher được tạo trên trang này.</div>
     </section>
-    <section class="panel">
-      <h2>Prompt dùng thật</h2>
-      <p>Ví dụ yêu cầu inference có ích. Chọn mức escrow và kiểm tra phí trên FLOP Chat trước khi ký; không có giá cố định áp dụng cho mọi miner.</p>
-      <pre class="cmd" id="prompt">Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts, and duplicate-payment prevention. Give 8 actionable recommendations.</pre>
-      <button class="secondary" type="button" id="copyPrompt">Sao chép prompt</button>
-    </section>
   </div>
-  <section class="panel">
-    <h2>Kiểm tra trước khi ký giao dịch</h2>
-    <p class="warn">Nếu miner không Ready, không có signed offer hợp lệ, chi phí không đúng như dự kiến, hoặc số dư không đủ trả escrow + phí: <strong>không bấm Approve</strong>.</p>
-    <p>Quy trình: chọn miner → kiểm tra giá tối thiểu và escrow → nhắn một prompt thật → ký trong extension → theo dõi channel opened / miner accepted / answer verified / settled → kiểm tra voucher và receipt. Không gửi nhiều phiên khi phiên cũ chưa xong.</p>
-    <p>Voucher Testnet không phải tiền mặt hay cam kết phân bổ FLOP Mainnet. <a href="https://github.com/flop-labs/network/issues/1884" target="_blank" rel="noopener noreferrer">Xem cập nhật miner từ cộng đồng ↗</a></p>
-  </section>
-  <p class="footer">FLOPTRACE là công cụ cộng đồng độc lập, không liên kết chính thức với FLOP Labs, TensorMesh hoặc FLOP Chat. Trang web này cố ý không thực hiện thanh toán hoặc lưu bất kỳ thông tin đăng nhập ví nào.</p>
-</main>
+</div>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
+const thread=byId('thread'),scroll=byId('chatScroll'),promptBox=byId('agentComposer');
+const settings=byId('settings'),walletStatus=byId('walletStatus');
+const walletSelector=byId('walletAccounts'),walletBox=byId('walletAccountBox');
+const minerSelect=byId('agentMiner'),escrowBox=byId('agentEscrow');
 const status=byId('status'),list=byId('minerList'),button=byId('check');
-// Templates are examples only. No synthetic AI answers or voucher receipts.
+const draftStatus=byId('draftStatus'),corsStatus=byId('corsStatus');
+let visibleAccounts=[],selectedWalletAddress='',publicMinerCandidates=[];
 const agentTemplates={
-  security:'Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts and duplicate payment prevention. Give 8 concise actionable recommendations.',
-  technical:'Review a hypothetical smart contract escrow workflow. Identify 5 plausible security failures, describe an evidence-based way to test each, and propose mitigations. Clearly separate assumptions from facts.',
-  privacy:'Explain how to minimize sensitive data exposure when using decentralized AI inference. Cover client-side keys, signed authorization, request contents, logging and secure receipt handling.',
-  research:'Explain FLOP Network as a decentralized AI inference marketplace. Distinguish confirmed mechanics from uncertain claims. Describe the roles of agent, miner and validator and how a paid session settles.'
+security:'Design a practical security checklist for a decentralized AI inference marketplace. Cover miner identity verification, signed offers, wallet authorization, escrow limits, timeout recovery, settlement receipts, and duplicate payment prevention. Give 8 concise actionable recommendations.',
+technical:'Review a hypothetical smart contract escrow workflow. Identify 5 plausible security failures, describe how to test each and propose mitigations. Clearly separate assumptions from facts.',
+privacy:'Explain how to minimize sensitive data exposure when using decentralized AI inference. Cover client-side keys, request contents, logging and receipt handling.',
+research:'Explain the roles of agents, miners and validators in FLOP Network, including payment settlement and voucher eligibility. Distinguish verified information from speculation.'
 };
 const templateSelect=byId('agentPromptTemplate');
-const promptBox=byId('agentComposer');
-const escrowBox=byId('agentEscrow');
-const minerSelect=byId('agentMiner');
-const draftStatus=byId('draftStatus');
-const corsStatus=byId('corsStatus');
-let publicMinerCandidates=[];
-promptBox.value=agentTemplates.security;
-templateSelect.addEventListener('change',()=>{
-  const prompt=agentTemplates[templateSelect.value];
-  if(prompt)promptBox.value=prompt;
-  else promptBox.focus();
-});
-promptBox.addEventListener('input',()=>{templateSelect.value='custom';});
-function syncDraftWallet(){
-  byId('chatWalletState').textContent=selectedWalletAddress
-    ?'Ví đang chọn (chỉ đọc): '+selectedWalletAddress
-    :'Ví: chưa kết nối; có thể soạn prompt mà không cần ví.';
+function drawer(open){settings.hidden=!open;}
+byId('openSettings').addEventListener('click',()=>drawer(settings.hidden));
+byId('closeSettings').addEventListener('click',()=>drawer(false));
+byId('menu').addEventListener('click',()=>byId('sidebar').classList.toggle('open'));
+function showEmpty(){
+  thread.replaceChildren();
+  const box=document.createElement('div');box.className='heroempty';
+  const inner=document.createElement('div'),logo=document.createElement('span');
+  logo.className='brandmark';logo.style.cssText='margin:0 auto;width:40px;height:40px;font-size:22px';logo.textContent='✦';
+  const title=document.createElement('h1');title.textContent='Chat with open models';
+  const p=document.createElement('p');p.textContent='Compose an Agent prompt and choose a miner. Paid inference is still handled by the local FLOP Chat app.';
+  const ideas=document.createElement('div');ideas.className='suggestions';
+  for(const [key,label] of [['security','Audit an AI payment flow'],['technical','Review an escrow design'],['privacy','Protect inference data'],['research','Explain FLOP Network']]){
+    const choice=document.createElement('button');choice.className='suggestion';choice.type='button';choice.textContent=label;
+    choice.onclick=()=>{promptBox.value=agentTemplates[key];templateSelect.value=key;promptBox.focus();};
+    ideas.append(choice);
+  }
+  inner.append(logo,title,p,ideas);box.append(inner);thread.append(box);
+  byId('chatTitle').textContent='New chat';
+  byId('sidebar').classList.remove('open');
 }
+byId('newChat').addEventListener('click',()=>{showEmpty();promptBox.value='';promptBox.focus();});
+byId('showExample').addEventListener('click',()=>{location.reload();});
+templateSelect.addEventListener('change',()=>{const p=agentTemplates[templateSelect.value];if(p)promptBox.value=p;else promptBox.focus();});
+promptBox.addEventListener('input',()=>{templateSelect.value='custom';});
+function selectWalletAddress(){
+  const chosen=visibleAccounts[Number(walletSelector.value)];
+  selectedWalletAddress=chosen?.address||'';
+  byId('walletAddress').textContent=chosen?'Public address: '+chosen.address:'';
+  if(chosen){byId('connectSubWallet').textContent=chosen.address.slice(0,5)+'…'+chosen.address.slice(-4);}
+}
+byId('connectSubWallet').addEventListener('click',async()=>{
+  const control=byId('connectSubWallet');control.disabled=true;walletStatus.textContent='Requesting public accounts from SubWallet…';
+  try{
+    const injected=window.injectedWeb3?.['subwallet-js'];
+    if(!injected||typeof injected.enable!=='function')throw Error('Install SubWallet extension in this browser first.');
+    const extension=await injected.enable('FLOPTRACE Agent Starter');
+    if(typeof extension.getAccounts!=='function')throw Error('No account API available.');
+    const accounts=await extension.getAccounts();
+    if(!Array.isArray(accounts))throw Error('No accounts shared.');
+    visibleAccounts=accounts.filter(a=>typeof a?.address==='string'&&/^5[1-9A-HJ-NP-Za-km-z]{40,60}$/.test(a.address));
+    if(!visibleAccounts.length)throw Error('No FLOP-compatible SS58 account was shared.');
+    walletSelector.replaceChildren();
+    for(const [i,account] of visibleAccounts.entries()){
+      const opt=document.createElement('option');opt.value=String(i);opt.textContent=(account.name||'SubWallet')+' · '+account.address.slice(0,8)+'…'+account.address.slice(-6);
+      walletSelector.append(opt);
+    }
+    walletSelector.value='0';selectWalletAddress();walletBox.hidden=false;byId('disconnectSubWallet').hidden=false;
+    walletStatus.textContent='Read-only: '+visibleAccounts.length+' public account(s). No payment, no chain balance queried.';
+  }catch(e){walletStatus.textContent='Cannot connect: '+String(e?.message||e).slice(0,200)+'; if previously denied, unblock this site in SubWallet Settings.';drawer(true);}
+  finally{control.disabled=false;}
+});
+walletSelector.addEventListener('change',selectWalletAddress);
+byId('disconnectSubWallet').addEventListener('click',()=>{
+  visibleAccounts=[];selectedWalletAddress='';walletSelector.replaceChildren();walletBox.hidden=true;byId('disconnectSubWallet').hidden=true;
+  byId('connectSubWallet').textContent='Connect SubWallet';
+  walletStatus.textContent='Account hidden locally. Revoke website permission in SubWallet to remove extension access.';
+});
+byId('copyWalletAddress').addEventListener('click',async()=>{
+  if(!selectedWalletAddress)return;
+  try{await navigator.clipboard.writeText(selectedWalletAddress);walletStatus.textContent='Public address copied.';}
+  catch{walletStatus.textContent='Copy failed.';}
+});
 function activePublicMiner(){
-  const index=Number(minerSelect.value);
-  if(!Number.isInteger(index)||index<0)return null;
-  return publicMinerCandidates[index]||null;
+  const idx=Number(minerSelect.value);
+  if(!Number.isInteger(idx)||idx<0||!minerSelect.value)return null;
+  return publicMinerCandidates[idx]||null;
 }
 function sessionPlan(){
-  const maxFlop=Number(escrowBox.value);
-  const content=promptBox.value.trim();
-  if(!content||content.length>4000)throw Error('Prompt cần có nội dung và tối đa 4.000 ký tự.');
-  if(!Number.isFinite(maxFlop)||maxFlop<0.9||maxFlop>10)throw Error('Giới hạn kế hoạch phải từ 0,9 đến 10 Test FLOP. Kiểm tra số dư và phí trước khi ký.');
-  const miner=activePublicMiner();
-  return {content,maxFlop,miner};
+  const content=promptBox.value.trim(),maxFlop=Number(escrowBox.value);
+  if(!content||content.length>4000)throw Error('Please enter a prompt up to 4,000 characters.');
+  if(!Number.isFinite(maxFlop)||maxFlop<0.90||maxFlop>10)throw Error('Planned budget must be 0.90–10 Test FLOP, plus network fees.');
+  return {content,maxFlop,miner:activePublicMiner()};
 }
+byId('copyToLocalChat').addEventListener('click',async()=>{
+  try{
+    const data=sessionPlan();
+    await navigator.clipboard.writeText(data.content);
+    draftStatus.textContent='Prompt copied · Opening local FLOP Chat. Choose miner and price again, then approve in your wallet.';
+    window.open('http://127.0.0.1:8788','_blank','noopener,noreferrer');
+  }catch(e){draftStatus.textContent=String(e?.message||e);}
+});
 byId('copySessionPlan').addEventListener('click',async()=>{
   try{
     const s=sessionPlan();
-    const details=[
-      'FLOP Testnet — session plan (NOT SENT, NO PAYMENT)',
-      'Wallet: '+(selectedWalletAddress||'(select wallet in extension)'),
-      'Public miner: '+(s.miner?.miner||'(not selected)'),
-      'HTTPS endpoint: '+(s.miner?.endpoint||'(not selected)'),
-      'Model: '+(s.miner?.model||'(not selected)'),
-      'Maximum planned escrow: '+s.maxFlop.toFixed(2)+' Test FLOP, plus fees',
-      'Prompt:',s.content,
-      'Verify official miner identity and signed offer, actual minimum escrow, gas, settlement and refunds before approving in SubWallet.'
+    const details=['FLOP Testnet — DRAFT ONLY. NO PAYMENT.',
+      'Wallet: '+(selectedWalletAddress||'not connected'),
+      'Miner: '+(s.miner?.miner||'none selected'),
+      'Model: '+(s.miner?.model||'none selected'),
+      'Endpoint: '+(s.miner?.endpoint||'none selected'),
+      'Planned maximum: '+s.maxFlop.toFixed(2)+' Test FLOP plus transaction fees',
+      'Prompt: '+s.content,
+      'Confirm signed offer, miner identity, quote, session timeout, escrow and refund path in the official CLI or local app.'
     ];
     await navigator.clipboard.writeText(details.join('\n'));
-    draftStatus.textContent='Đã sao chép kế hoạch — chưa gửi giao dịch.';
-  }catch(e){draftStatus.textContent='Chưa sao chép: '+String(e.message||e);}
+    draftStatus.textContent='Draft plan copied. No payment authorized.';
+  }catch(e){draftStatus.textContent=String(e?.message||e);}
 });
-byId('copyToLocalChat').addEventListener('click',async()=>{
+button.addEventListener('click',async()=>{
+  button.disabled=true;status.textContent='Checking independent miner directory…';list.replaceChildren();
+  publicMinerCandidates=[];minerSelect.replaceChildren();minerSelect.disabled=true;byId('checkCors').disabled=true;
   try{
-    const s=sessionPlan();
-    await navigator.clipboard.writeText(s.content);
-    draftStatus.textContent='Đã sao chép prompt. FLOP Chat cục bộ sẽ mở; dán prompt, chọn miner và giới hạn FLOP, ký thủ công trong SubWallet.';
-    window.open('http://127.0.0.1:8788','_blank','noopener,noreferrer');
-  }catch(e){draftStatus.textContent='Không thể tiếp tục: '+String(e.message||e);}
+    const response=await fetch('/api/testnet-miners',{method:'GET',credentials:'omit',cache:'no-store'});
+    if(!response.ok)throw Error('directory unavailable');
+    const data=await response.json();
+    if(!Array.isArray(data.miners)||!data.miners.length){status.textContent='No suitable advertised miner returned. Cannot verify readiness.';return;}
+    publicMinerCandidates=data.miners.slice(0,25);
+    for(const [i,m] of publicMinerCandidates.entries()){
+      const opt=document.createElement('option');opt.value=String(i);opt.textContent=m.model+' · '+m.miner.slice(0,8)+'…';minerSelect.append(opt);
+      const row=document.createElement('div');row.className='minerrow';row.textContent=m.model+' · '+m.miner+' · '+m.endpoint;list.append(row);
+    }
+    minerSelect.value='0';minerSelect.disabled=false;byId('checkCors').disabled=false;
+    status.textContent='Found '+publicMinerCandidates.length+' advertised miner(s). No signed offer or price verified.';
+    byId('minerCount').textContent='≥'+publicMinerCandidates.length+' listed';
+  }catch{status.textContent='Miner directory unavailable. No inference/payment attempted.';}
+  finally{button.disabled=false;}
 });
 byId('checkCors').addEventListener('click',async()=>{
   const m=activePublicMiner();if(!m)return;
-  const checkButton=byId('checkCors');checkButton.disabled=true;
-  corsStatus.textContent='Đang thử đọc GET /session/info từ trình duyệt…';
+  const b=byId('checkCors');b.disabled=true;corsStatus.textContent='Checking read-only miner /session/info…';
   try{
     const response=await fetch(m.endpoint+'/session/info',{
       method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',
       signal:AbortSignal.timeout(6500)
     });
-    corsStatus.textContent='Đọc được phản hồi HTTP '+response.status+' từ trình duyệt. Đây CHỈ là thử GET; chưa chứng minh POST, preflight, signed offer hoặc settlement hoạt động.';
-  }catch{
-    corsStatus.textContent='GET /session/info chưa truy cập được từ trình duyệt (CORS, kết nối hoặc timeout). Không mở thanh toán trên web.';
-  }finally{checkButton.disabled=false;}
+    corsStatus.textContent='GET returned HTTP '+response.status+'. This does not prove signed POST, offers or settlement work.';
+  }catch{corsStatus.textContent='Browser GET blocked (CORS, timeout or network). No payment enabled.';}
+  finally{b.disabled=false;}
 });
-minerSelect.addEventListener('change',()=>{corsStatus.textContent='Đã đổi miner. Chưa kiểm tra CORS hoặc signed offer.';});
-
-// All wallet access stays within the visitor's browser; never post to a server.
-let visibleAccounts=[];
-let selectedWalletAddress='';
-const walletStatus=byId('walletStatus');
-const walletSelector=byId('walletAccounts');
-const walletBox=byId('walletAccountBox');
-function selectWalletAddress(){
-  const chosen=visibleAccounts[Number(walletSelector.value)];
-  selectedWalletAddress=chosen?.address||'';
-  syncDraftWallet();
-  byId('walletAddress').textContent=chosen
-    ?'Địa chỉ công khai: '+chosen.address
-    :'Chưa chọn tài khoản.';
-}
-byId('connectSubWallet').addEventListener('click',async()=>{
-  const connect=byId('connectSubWallet');connect.disabled=true;
-  walletStatus.textContent='Đang yêu cầu SubWallet cấp quyền đọc địa chỉ…';
-  try{
-    const injected=window.injectedWeb3?.['subwallet-js'];
-    if(!injected||typeof injected.enable!=='function'){
-      throw new Error('Không thấy extension SubWallet ở trình duyệt hiện tại. Hãy mở bằng Chrome có cài SubWallet.');
-    }
-    const extension=await injected.enable('FLOPTRACE Agent Starter');
-    if(typeof extension.getAccounts!=='function')throw new Error('SubWallet không cung cấp getAccounts().');
-    const accounts=await extension.getAccounts();
-    if(!Array.isArray(accounts)||!accounts.length)throw new Error('SubWallet chưa chia sẻ tài khoản nào. Hãy cấp quyền trong extension.');
-    visibleAccounts=accounts.filter(a=>typeof a?.address==='string'&&/^5[1-9A-HJ-NP-Za-km-z]{40,60}$/.test(a.address));
-    if(!visibleAccounts.length)throw new Error('Không có địa chỉ SS58 phù hợp trong những tài khoản đã chia sẻ.');
-    walletSelector.replaceChildren();
-    for(const [index,account] of visibleAccounts.entries()){
-      const option=document.createElement('option');option.value=String(index);
-      option.textContent=(account.name?account.name+' — ':'')+account.address.slice(0,9)+'…'+account.address.slice(-7);
-      walletSelector.append(option);
-    }
-    walletSelector.value='0';selectWalletAddress();
-    walletBox.hidden=false;
-    byId('disconnectSubWallet').hidden=false;
-    walletStatus.textContent='Đã đọc '+visibleAccounts.length+' tài khoản từ SubWallet. Chưa có giao dịch hoặc khoản chi.';
-  }catch(error){
-    visibleAccounts=[];selectedWalletAddress='';walletBox.hidden=true;
-    walletStatus.textContent='Không kết nối được: '+String(error?.message||error).slice(0,180)+'. Nếu trước đây đã từ chối, bỏ chặn domain trong SubWallet Settings.';
-  }finally{connect.disabled=false;}
-});
-walletSelector.addEventListener('change',selectWalletAddress);
-byId('copyWalletAddress').addEventListener('click',async()=>{
-  if(!selectedWalletAddress)return;
-  try{await navigator.clipboard.writeText(selectedWalletAddress);walletStatus.textContent='Đã sao chép địa chỉ công khai (không phải khóa ví).';}
-  catch{walletStatus.textContent='Không sao chép được; bạn có thể chọn địa chỉ và sao chép thủ công.';}
-});
-byId('disconnectSubWallet').addEventListener('click',()=>{
-  visibleAccounts=[];selectedWalletAddress='';
-  syncDraftWallet();
-  walletSelector.replaceChildren();walletBox.hidden=true;
-  byId('disconnectSubWallet').hidden=true;
-  walletStatus.textContent='Đã ẩn tài khoản khỏi trang. Quyền website trong SubWallet vẫn do extension quản lý.';
-});
-
-button.addEventListener('click',async()=>{
-  button.disabled=true;status.textContent='Đang đọc danh sách công khai…';list.replaceChildren();
-  try{
-    const response=await fetch('/api/testnet-miners',{method:'GET',credentials:'omit',cache:'no-store'});
-    if(!response.ok)throw Error('Không truy cập được nguồn miner.');
-    const data=await response.json();
-    publicMinerCandidates=[];minerSelect.replaceChildren();minerSelect.disabled=true;byId('checkCors').disabled=true;
-    if(!Array.isArray(data.miners)||data.miners.length===0){
-      status.textContent='Chưa lấy được miner hợp lệ từ nguồn này.';return;
-    }
-    publicMinerCandidates=data.miners.slice(0,25);
-    for(const [i,m] of publicMinerCandidates.entries()){
-      const option=document.createElement('option');option.value=String(i);
-      option.textContent=m.model+' · '+m.miner.slice(0,9)+'…'+m.miner.slice(-6);
-      minerSelect.append(option);
-    }
-    minerSelect.disabled=false;byId('checkCors').disabled=false;
-    corsStatus.textContent='Danh sách công khai đã tải; không có bằng chứng CORS hoặc signed offer.';
-    status.textContent='Đọc được '+data.miners.length+' miner (chưa xác minh readiness, signed offer hoặc giá).';
-    for(const m of data.miners){
-      const item=document.createElement('div');item.className='miner';
-      const model=document.createElement('strong');model.textContent=m.model||'unknown';
-      const address=document.createElement('p');address.textContent='Miner: '+m.miner;
-      const endpoint=document.createElement('p');endpoint.textContent='Endpoint: '+m.endpoint;
-      item.append(model,address,endpoint);list.append(item);
-    }
-  }catch{publicMinerCandidates=[];minerSelect.replaceChildren();minerSelect.disabled=true;byId('checkCors').disabled=true;
-    status.textContent='Không thể xác minh directory lúc này. Đừng gửi FLOP vì danh sách lỗi.';}
-  finally{button.disabled=false;}
-});
-for(const [id,src] of [['copyInstall','install'],['copyPrompt','prompt']]){
-  byId(id).addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(byId(src).textContent);byId(id).textContent='Đã sao chép';}
-    catch{byId(id).textContent='Không sao chép được; hãy bôi đen nội dung';}
-  });
-}
 </script>
 </body>
 </html>
