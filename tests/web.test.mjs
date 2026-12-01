@@ -406,7 +406,7 @@ test('Agent Starter draft composer supports local prompt templates, budgets and 
   assert.match(page,/publicMinerCandidates/);
   assert.match(page,/fetch\(m\.endpoint\+'\/session\/info'/);
   assert.match(page,/method:'GET',mode:'cors',credentials:'omit'/);
-  assert.match(page,/http:\/\/127\.0\.0\.1:8788/);
+  assert.match(page,/http:\/\/127\.0\.0\.1:8789/);
   assert.match(page,/Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web/);
   assert.doesNotMatch(page,/runDirectSession\(|signAndSend\(|\.signPayload\(|\.signRaw\(/);
 });
