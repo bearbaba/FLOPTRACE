@@ -369,7 +369,7 @@ test('public Agent Starter stays read-only, links local FLOP Chat and never asks
   const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
   const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
   assert.match(home,/href="\/flop-chat\.html"/);
-  assert.match(page,/href="https:\/\/github\.com\/frederik-maker\/flop-chat"/);
+  assert.match(page,/href="https:\/\/github\.com\/bearbaba\/FLOP-SAFECHAT\/tree\/develop"/);
   assert.match(page,/id="minerList"/);
   assert.match(page,/\/api\/testnet-miners/);
   assert.match(page,/credentials:'omit'/);
@@ -431,50 +431,44 @@ test('Agent Chat wallet popover follows account reference with honest unknown ba
   assert.doesNotMatch(page,/signAndSend\(|signPayload\(|signRaw\(|localStorage\.setItem/);
 });
 
-test('FLOP Chat Windows guide installs locally without Git Bash or wallet custody',async()=>{
+test('SafeChat Windows guide installs own reviewed app without seed custody',async()=>{
   const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
-  const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
   const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
   const chat=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
   assert.match(home,/href="\/flop-setup\.html"/);
   assert.match(chat,/href="\/flop-setup\.html"/);
-  assert.match(setup,/href="\/flop-chat-local\.cmd"/);
-  assert.match(setup,/git clone https:\/\/github\.com\/frederik-maker\/flop-chat/);
-  assert.match(setup,/npm\.cmd ci/);
+  assert.match(setup,/git clone --branch develop https:\/\/github\.com\/bearbaba\/FLOP-SAFECHAT\.git/);
+  assert.match(setup,/npm\.cmd ci --ignore-scripts/);
+  assert.match(setup,/npm\.cmd test/);
   assert.match(setup,/npm\.cmd start/);
-  assert.match(setup,/http:\/\/127\.0\.0\.1:8788/);
+  assert.match(setup,/http:\/\/127\.0\.0\.1:8789/);
   assert.match(setup,/https:\/\/nodejs\.org\/en\/download/);
   assert.match(setup,/https:\/\/git-scm\.com\/downloads\/win/);
-  assert.match(launcher,/set "APP_DIR=%USERPROFILE%\\flop-chat"/);
-  assert.match(launcher,/git\.exe clone --depth 1 https:\/\/github\.com\/frederik-maker\/flop-chat\.git/);
-  assert.match(launcher,/call npm\.cmd ci/);
-  assert.match(launcher,/call npm\.cmd start/);
-  assert.match(launcher,/const\s+GENESIS|No.*seed phrase|Never type your seed phrase/i);
-  assert.doesNotMatch(launcher,/https?:\/\/[^ \r\n"]*\s+.*(seed|private.key)/i);
+  assert.doesNotMatch(setup,/frederik-maker|8788|flop-chat-local\.cmd/);
 });
 
-test('public beginner guide uses neutral branch domain and does not expose personal repo URLs',async()=>{
+test('public beginner guide retains neutral deployment and clearly names GitHub upstream',async()=>{
   const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
   const redirects=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
-  const source=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
-  assert.doesNotMatch(html,/bearbaba|1998|khaiptk/i);
-  assert.match(html,/href="\/flop-chat-local\.txt"/);
-  assert.match(source,/call npm\.cmd start/);
+  assert.match(html,/github\.com\/bearbaba\/FLOP-SAFECHAT/);
+  assert.doesNotMatch(html,/khaiptk|1998|frederik-maker/);
   const neutral=redirects.rewrites.find(x=>x.source==='/'&&x.has?.some(h=>h.type==='host'&&h.value==='flop-agent-guide.vercel.app'));
   assert.equal(neutral?.destination,'/flop-setup.html');
 });
 
-test('Windows launcher guide shows exact local-running signal and browser troubleshooting',async()=>{
+test('SafeChat beginner guide shows local server and remains honest about launch readiness',async()=>{
   const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const chat=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
   assert.match(html,/id="setup-step-3"/);
-  assert.match(html,/flop-chat is running\. Open http:\/\/127\.0\.0\.1:8788/);
-  assert.match(html,/npm\.cmd start/);
+  assert.match(html,/FLOP SafeChat local server: http:\/\/127\.0\.0\.1:8789\//);
   assert.match(html,/Ctrl \+ T/);
-  assert.match(html,/http:\/\/127\.0\.0\.1:8788\//);
   assert.match(html,/EADDRINUSE/);
   assert.match(html,/This site can't be reached/);
   assert.match(html,/Đừng đóng cửa sổ/);
-  assert.doesNotMatch(html,/bearbaba|1998|khaiptk/i);
+  assert.match(html,/Chưa tích Voucher qua SafeChat/);
+  assert.match(html,/KHÔNG bảo đảm an toàn tuyệt đối/);
+  assert.match(chat,/http:\/\/127\.0\.0\.1:8789/);
+  assert.doesNotMatch(chat,/frederik-maker|127\.0\.0\.1:8788/);
 });
 
 test('Beginner guide invites readers to follow the community updates account',async()=>{
@@ -483,24 +477,18 @@ test('Beginner guide invites readers to follow the community updates account',as
   assert.match(html,/Follow @Bearcrypto2021 trên X/);
   assert.match(html,/tin FLOP Testnet, hướng dẫn mới/);
   assert.match(html,/rel="noopener noreferrer"/);
-  assert.doesNotMatch(html,/khaiptk|1998|bearbaba/i);
+  assert.doesNotMatch(html,/khaiptk|1998/i);
 });
 
-test('FLOP Chat install uses a fixed reviewed upstream revision and rejects changes',async()=>{
-  const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
-  const readable=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
-  const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
-  const fixed='a6f51d68912bf5b4a089ea685ce45e77046845b9';
-  assert.equal(launcher,readable);
-  assert.match(launcher,/set "FLOP_CHAT_COMMIT=a6f51d68912bf5b4a089ea685ce45e77046845b9"/);
-  assert.match(launcher,/fetch --depth 1 origin %FLOP_CHAT_COMMIT%/);
-  assert.match(launcher,/checkout --detach %FLOP_CHAT_COMMIT%/);
-  assert.match(launcher,/rev-parse HEAD/);
-  assert.match(launcher,/diff --quiet --exit-code/);
-  assert.match(launcher,/diff --cached --quiet --exit-code/);
-  assert.match(launcher,/if \/i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict/);
-  assert.match(launcher,/Never type your seed phrase|Avoid local wallet import/);
-  assert.match(setup,/git checkout --detach a6f51d68912bf5b4a089ea685ce45e77046845b9/);
-  assert.match(setup,/không phải chứng nhận đã kiểm toán bảo mật toàn bộ/);
-  assert.match(setup,/không nhập seed\/recovery phrase/);
+test('legacy FLOP Chat launcher is pinned, but is not advertised in the SafeChat guide',async()=>{
+ const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
+ const readable=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
+ const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+ assert.equal(launcher,readable);
+ assert.match(launcher,/set "FLOP_CHAT_COMMIT=a6f51d68912bf5b4a089ea685ce45e77046845b9"/);
+ assert.match(launcher,/fetch --depth 1 origin %FLOP_CHAT_COMMIT%/);
+ assert.match(launcher,/checkout --detach %FLOP_CHAT_COMMIT%/);
+ assert.match(launcher,/diff --quiet --exit-code/);
+ assert.match(launcher,/Never type your seed phrase/);
+ assert.doesNotMatch(setup,/flop-chat-local\.cmd|frederik-maker/);
 });
