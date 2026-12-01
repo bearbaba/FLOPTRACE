@@ -57,6 +57,7 @@ if not exist "node_modules\@flop-labs\sdk\package.json" (
 echo [3/3] Starting FLOP Chat. Keep this window open.
 echo Open http://127.0.0.1:8788/ in your Chrome browser with SubWallet installed.
 echo For safety, use SubWallet browser extension ONLY. Avoid local wallet import and recovery phrase options.
+echo Never type your seed phrase into web pages, command prompts, or third-party apps.
 echo Confirm every transaction and limit funds to a separate Testnet wallet. Third-party software is not audited.
 echo To stop the local server, press Ctrl+C in this window.
 echo.
