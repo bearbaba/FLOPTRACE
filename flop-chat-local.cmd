@@ -18,13 +18,26 @@ for /f "delims=" %%V in ('node.exe -p "process.versions.node.split('.')[0]"') do
 if not defined NODE_MAJOR goto missing_node
 if %NODE_MAJOR% LSS 22 goto outdated_node
 
+rem Pin the reviewed upstream source revision instead of silently tracking mutable main.
+set "FLOP_CHAT_COMMIT=a6f51d68912bf5b4a089ea685ce45e77046845b9"
 set "APP_DIR=%USERPROFILE%\flop-chat"
 if exist "%APP_DIR%" (
   if not exist "%APP_DIR%\server.mjs" goto folder_conflict
+  if not exist "%APP_DIR%\.git" goto version_conflict
+  for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
+  if not defined INSTALLED_COMMIT goto version_conflict
+  if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict
+  echo [1/3] Existing source matches the reviewed commit %FLOP_CHAT_COMMIT%.
 ) else (
-  echo [1/3] Downloading the official FLOP Chat repository...
+  echo [1/3] Downloading FLOP Chat and selecting a fixed upstream revision...
   git.exe clone --depth 1 https://github.com/frederik-maker/flop-chat.git "%APP_DIR%"
   if errorlevel 1 goto failed
+  git.exe -C "%APP_DIR%" fetch --depth 1 origin %FLOP_CHAT_COMMIT%
+  if errorlevel 1 goto failed
+  git.exe -C "%APP_DIR%" checkout --detach %FLOP_CHAT_COMMIT%
+  if errorlevel 1 goto failed
+  for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
+  if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto failed
 )
 
 cd /d "%APP_DIR%"
@@ -38,7 +51,8 @@ if not exist "node_modules\@flop-labs\sdk\package.json" (
 )
 echo [3/3] Starting FLOP Chat. Keep this window open.
 echo Open http://127.0.0.1:8788/ in your Chrome browser with SubWallet installed.
-echo Use only the browser extension wallet. Never type your seed phrase into web pages.
+echo For safety, use SubWallet browser extension ONLY. Avoid local wallet import and recovery phrase options.
+echo Confirm every transaction and limit funds to a separate Testnet wallet. Third-party software is not audited.
 echo To stop the local server, press Ctrl+C in this window.
 echo.
 call npm.cmd start
@@ -57,6 +71,12 @@ goto stopped
 
 :missing_git
 echo ERROR: Please install Git for Windows from https://git-scm.com/downloads/win
+goto stopped
+
+:version_conflict
+echo ERROR: Existing FLOP Chat installation differs from the fixed reviewed revision.
+echo Nothing was changed. Do not overwrite wallet data or repository files automatically.
+echo Review the existing installation and follow the manual pinned setup instructions.
 goto stopped
 
 :folder_conflict
