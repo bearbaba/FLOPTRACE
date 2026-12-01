@@ -465,7 +465,7 @@ test('SafeChat beginner guide shows local server and remains honest about launch
   assert.match(html,/EADDRINUSE/);
   assert.match(html,/This site can't be reached/);
   assert.match(html,/Đừng đóng cửa sổ/);
-  assert.match(html,/Chưa tích Voucher qua SafeChat/);
+  assert.match(html,/Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end/);
   assert.match(html,/KHÔNG bảo đảm an toàn tuyệt đối/);
   assert.match(chat,/http:\/\/127\.0\.0\.1:8789/);
   assert.doesNotMatch(chat,/frederik-maker|127\.0\.0\.1:8788/);
