@@ -82,6 +82,7 @@ npm.cmd start</pre>
 <h2>Xử lý lỗi thường gặp</h2>
 <ol>
 <li><strong>Không thấy giao diện:</strong> kiểm tra PowerShell có dòng <code>FLOP SafeChat local server</code> chưa; không nhập địa chỉ localhost vào PowerShell.</li>
+<li><strong>RPC unreachable / timed out after 10 seconds:</strong> máy chưa kết nối được đến public RPC chính thức <code>wss://testnet.flop.network</code>. SafeChat mới đặt timeout mặc định 45 giây. Hãy chạy <code>npm.cmd run rpc:check</code> để kiểm tra DNS, cổng 443, WebSocket và genesis Testnet (chỉ đọc, không ký ví). Nếu vẫn lỗi, thử kiểm tra bằng mạng Internet khác hoặc chờ RPC FLOP phục hồi; không đổi sang RPC Devnet/không xác minh. Nếu có phiên đang treo, không gửi lại hay xóa journal.</li>
 <li><strong>This site can't be reached:</strong> có thể PowerShell đã đóng, ứng dụng chưa khởi động hoặc trình duyệt ở máy khác.</li>
 <li><strong>EADDRINUSE / cổng 8789:</strong> có thể ứng dụng đã chạy ở cửa sổ khác. Không mở nhiều máy chủ cùng lúc.</li>
 <li><strong>Tests không PASS:</strong> dừng lại; không kết nối ví hoặc gửi thanh toán.</li>
