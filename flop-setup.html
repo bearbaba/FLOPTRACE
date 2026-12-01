@@ -67,7 +67,7 @@ npm.cmd start</pre>
 <p>Mở <strong>Chrome trên cùng máy</strong> (có SubWallet extension), nhấn <code>Ctrl + T</code> và nhập vào <strong>thanh địa chỉ</strong>:</p>
 <pre>http://127.0.0.1:8789/</pre>
 <a class="button" href="http://127.0.0.1:8789/" target="_blank" rel="noopener noreferrer">Mở SafeChat trên máy này ↗</a>
-<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện truy vấn danh bạ miner và hiển thị các miner có mức tối thiểu không vượt quá 0,95 Test FLOP, nếu có. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
+<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện mới sử dụng <strong>sidebar bên trái</strong> với nút New chat và các hội thoại riêng biệt, <strong>khung chat chính ở giữa</strong>, và <strong>bảng ví/Voucher bên phải</strong> (trên điện thoại có thể mở bằng nút menu/ví). Các hội thoại chỉ được lưu trong RAM của ứng dụng local, không lưu vĩnh viễn. Giao diện truy vấn miner đang quảng bá mức tối thiểu không vượt quá 0,95 Test FLOP, nếu có. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
 <div class="note"><strong>Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end bằng giao dịch thật:</strong> nếu chọn một miner còn sẵn, mỗi prompt sẽ mở một phiên Direct Session có thể thanh toán Test FLOP. Sau khi SDK trả về settlement, SafeChat hiển thị receipt và so sánh số dư Agent Voucher <em>on-chain</em> trước và sau phiên. Chỉ kết luận Voucher tăng khi chính blockchain thể hiện số dư tăng. Không coi CI PASS là bằng chứng mint Voucher thành công ngoài đời.</div>
 </section>
 <section class="card" id="setup-step-4">
