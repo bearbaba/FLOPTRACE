@@ -25,7 +25,7 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 <nav><a href="/flop-chat.html">← FLOPTRACE</a><span class="small">FLOP TESTNET · WINDOWS · EXPERIMENTAL</span></nav>
 <h1>FLOP SafeChat — cài từ repo của Gấu.</h1>
 <p class="intro">FLOP SafeChat là công cụ mã nguồn mở chạy <strong>trên chính máy tính của bạn</strong>, chỉ kết nối ví qua SubWallet. Mã nguồn do cộng đồng quản lý tại GitHub và <strong>không phải phần mềm chính thức của FLOP Labs</strong>.</p>
-<div class="note"><strong>Thông báo an toàn:</strong> Chưa được kiểm toán bảo mật độc lập, chưa kiểm thử thanh toán end-to-end trên phiên bản SafeChat. <strong>KHÔNG bảo đảm an toàn tuyệt đối.</strong> Hiện danh sách miner trong ứng dụng cố ý để trống để tránh chi tiêu trước khi kiểm chứng. Chỉ thử bằng ví Testnet riêng, không chứa tài sản thật. Không nhập seed phrase/private key vào bất kỳ website hoặc app nào.</div>
+<div class="note"><strong>Thông báo an toàn:</strong> Chưa được kiểm toán bảo mật độc lập, chưa kiểm thử thanh toán end-to-end trên phiên bản SafeChat. <strong>KHÔNG bảo đảm an toàn tuyệt đối.</strong> Ứng dụng tìm danh sách miner đang quảng bá qua danh bạ cộng đồng cố định (không chính thức). Có thể mở phiên trả phí Testnet, nhưng SDK và người dùng phải kiểm chứng giao dịch trước khi ký. Chưa kiểm thử end-to-end bằng ví thật trên phiên bản này. Chỉ thử bằng ví Testnet riêng, không chứa tài sản thật. Không nhập seed phrase/private key vào bất kỳ website hoặc app nào.</div>
 <section class="follow-updates" aria-label="Theo dõi tin tức FLOP">
   <div><strong>🐻 Theo dõi Gấu để nhận cập nhật mới!</strong>
   <p>Follow <strong>@Bearcrypto2021</strong> trên X để xem tin FLOP Testnet, hướng dẫn mới và chia sẻ cách tham gia từ cộng đồng.</p></div>
@@ -67,8 +67,8 @@ npm.cmd start</pre>
 <p>Mở <strong>Chrome trên cùng máy</strong> (có SubWallet extension), nhấn <code>Ctrl + T</code> và nhập vào <strong>thanh địa chỉ</strong>:</p>
 <pre>http://127.0.0.1:8789/</pre>
 <a class="button" href="http://127.0.0.1:8789/" target="_blank" rel="noopener noreferrer">Mở SafeChat trên máy này ↗</a>
-<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện có thể hiển thị số dư nhưng <strong>chưa có miner mặc định để thanh toán</strong>.</p>
-<div class="note"><strong>Chưa tích Voucher qua SafeChat ở giai đoạn này:</strong> cần kiểm chứng danh sách miner, chạy thử một phiên trên Testnet và đối chiếu receipt/settlement thành công trước khi hướng dẫn cộng đồng ký giao dịch.</div>
+<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện truy vấn danh bạ miner và hiển thị các miner có mức tối thiểu không vượt quá 0,95 Test FLOP, nếu có. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
+<div class="note"><strong>Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end bằng giao dịch thật:</strong> nếu chọn một miner còn sẵn, mỗi prompt sẽ mở một phiên Direct Session có thể thanh toán Test FLOP. Sau khi SDK trả về settlement, SafeChat hiển thị receipt và so sánh số dư Agent Voucher <em>on-chain</em> trước và sau phiên. Chỉ kết luận Voucher tăng khi chính blockchain thể hiện số dư tăng. Không coi CI PASS là bằng chứng mint Voucher thành công ngoài đời.</div>
 </section>
 <section class="card" id="setup-step-4">
 <h2><span class="step">4</span>Lần sau mở lại</h2>
