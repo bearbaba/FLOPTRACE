@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Cài FLOP Chat trên Windows · FLOPTRACE</title>
+<title>FLOP SafeChat — Cài đặt trên Windows · FLOPTRACE</title>
 <style>
 :root{font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;color:#172642;background:#f5f7fb}
 *{box-sizing:border-box}body{margin:0}main{max-width:990px;margin:auto;padding:28px 18px 60px}
@@ -22,118 +22,89 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 </head>
 <body>
 <main>
-<nav><a href="/flop-chat.html">← FLOPTRACE Agent Chat</a><span class="small">FLOP TESTNET · WINDOWS</span></nav>
-<h1>Cài một lần. Chat AI ngay trên máy của bạn.</h1>
-<p class="intro">Không cần Git Bash, máy chủ VPS hoặc đưa seed phrase lên website. FLOP Chat là ứng dụng mã nguồn mở <strong>độc lập với FLOP Labs và FLOPTRACE</strong>, chạy cục bộ trên Windows tại <code>127.0.0.1:8788</code>.</p>
+<nav><a href="/flop-chat.html">← FLOPTRACE</a><span class="small">FLOP TESTNET · WINDOWS · EXPERIMENTAL</span></nav>
+<h1>FLOP SafeChat — cài từ repo của Gấu.</h1>
+<p class="intro">FLOP SafeChat là công cụ mã nguồn mở chạy <strong>trên chính máy tính của bạn</strong>, chỉ kết nối ví qua SubWallet. Mã nguồn do cộng đồng quản lý tại GitHub và <strong>không phải phần mềm chính thức của FLOP Labs</strong>.</p>
+<div class="note"><strong>Thông báo an toàn:</strong> Chưa được kiểm toán bảo mật độc lập, chưa kiểm thử thanh toán end-to-end trên phiên bản SafeChat. <strong>KHÔNG bảo đảm an toàn tuyệt đối.</strong> Hiện danh sách miner trong ứng dụng cố ý để trống để tránh chi tiêu trước khi kiểm chứng. Chỉ thử bằng ví Testnet riêng, không chứa tài sản thật. Không nhập seed phrase/private key vào bất kỳ website hoặc app nào.</div>
 <section class="follow-updates" aria-label="Theo dõi tin tức FLOP">
-  <div>
-    <strong>🐻 Theo dõi Gấu để nhận cập nhật mới!</strong>
-    <p>Follow <strong>@Bearcrypto2021</strong> trên X để xem tin FLOP Testnet, hướng dẫn mới và chia sẻ cách tham gia từ cộng đồng.</p>
-  </div>
+  <div><strong>🐻 Theo dõi Gấu để nhận cập nhật mới!</strong>
+  <p>Follow <strong>@Bearcrypto2021</strong> trên X để xem tin FLOP Testnet, hướng dẫn mới và chia sẻ cách tham gia từ cộng đồng.</p></div>
   <a class="button follow-action" href="https://x.com/Bearcrypto2021" target="_blank" rel="noopener noreferrer" aria-label="Theo dõi Bearcrypto2021 trên X">Follow @Bearcrypto2021 trên X ↗</a>
 </section>
 <div class="grid">
 <div>
-<section class="card" id="setup-step-1"><h2><span class="step">1</span>Cài Node.js và Git: làm một lần</h2>
-<p><strong>Bạn dùng Windows 10/11 và PowerShell là đủ.</strong> Git Bash KHÔNG bắt buộc mở. Chúng ta chỉ cần chương trình <code>git.exe</code> để lệnh <code>git clone</code> ở bước 2 chạy được trong PowerShell.</p>
-<h3 class="subhead">1A · Cài Node.js</h3>
+<section class="card" id="setup-step-1">
+<h2><span class="step">1</span>Cài Node.js và Git trên Windows</h2>
+<p>Windows 10/11 dùng <strong>PowerShell</strong> là đủ, không bắt buộc Git Bash.</p>
 <ol>
-<li>Bấm <strong>Tải Node.js</strong> bên dưới. Trên trang chính thức, chọn phiên bản <strong>LTS dành cho Windows</strong>, từ <strong>22 trở lên</strong>.</li>
-<li>Chọn bộ cài <strong>Windows Installer (.msi)</strong> phù hợp máy bạn (thường là x64), tải về rồi mở tệp <code>.msi</code> vừa tải.</li>
-<li>Chọn <strong>Next → đồng ý điều khoản → Next</strong>. Giữ các tùy chọn mặc định, đặc biệt là thêm Node.js vào <strong>PATH</strong>, sau đó <strong>Install → Finish</strong>.</li>
-<li>Chưa cần nhập lệnh gì trong cửa sổ cài đặt. Cài xong mới chuyển sang phần kiểm tra bên dưới.</li>
-</ol>
-<a class="button" href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Tải Node.js LTS cho Windows ↗</a>
-<h3 class="subhead">1B · Cài Git for Windows</h3>
-<ol>
-<li>Bấm <strong>Tải Git for Windows</strong>. Chọn <strong>Git for Windows/x64 Setup</strong> (file <code>.exe</code>, không phải bản Portable).</li>
-<li>Mở tệp <code>.exe</code>, chọn <strong>Next</strong> qua các bước và giữ tùy chọn mặc định để dùng được Git từ <strong>Command Prompt/PowerShell</strong>.</li>
-<li>Chọn <strong>Install → Finish</strong>. Bộ cài có thể đi kèm <em>Git Bash</em>, nhưng <strong>không cần mở Git Bash</strong>. Toàn bộ lệnh ở hướng dẫn này dùng PowerShell.</li>
-</ol>
-<a class="button alt" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Tải Git for Windows (không cần mở Git Bash) ↗</a>
-<div class="note"><strong>Tóm lại:</strong> Node.js chạy ứng dụng; <strong>npm</strong> đi kèm Node.js để cài thư viện; <strong>Git</strong> dùng để tải mã nguồn bằng <code>git clone</code>. <strong>PowerShell</strong> đã có sẵn trên Windows. Git Bash chỉ là một cửa sổ dòng lệnh khác, không bắt buộc.</div>
-<h3 class="subhead">1C · Kiểm tra đã cài thành công hay chưa</h3>
-<ol>
-<li><strong>Đóng các cửa sổ PowerShell/CMD cũ</strong> nếu bạn đã mở chúng trước lúc cài Node.js hoặc Git. Điều này giúp Windows cập nhật đường dẫn lệnh (PATH).</li>
-<li>Nhấn <strong>Win + R</strong>, gõ <code>powershell</code>, nhấn <strong>Enter</strong>. Một cửa sổ PowerShell hiện ra.</li>
-<li><strong>Chạy từng dòng một</strong>: sao chép một dòng, dán vào PowerShell, nhấn Enter, đợi hiện kết quả rồi làm dòng tiếp theo.</li>
+<li>Tải <a href="https://nodejs.org/en/download" target="_blank" rel="noopener noreferrer">Node.js 22+ (Windows Installer)</a>, cài đặt theo hướng dẫn.</li>
+<li>Tải <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> và cài đặt.</li>
+<li>Đóng PowerShell đang mở, mở lại để cập nhật PATH. Kiểm tra các lệnh sau:</li>
 </ol>
 <pre>node -v
 npm.cmd -v
 git --version</pre>
-<p><strong>Ví dụ kết quả thành công</strong> (số phiên bản máy bạn có thể khác):</p>
-<pre>v24.x.x
-11.x.x
-git version 2.x.x.windows.1</pre>
-<div class="success"><strong>✅ Đạt yêu cầu:</strong> Cả ba lệnh đều hiện <strong>số phiên bản</strong>, không báo lỗi. Node.js phải từ <strong>v22</strong> trở lên. Khi đó <strong>không cần đóng PowerShell</strong> nữa — tiếp tục ngay bước 2 trong cửa sổ này.</div>
-<h3 class="subhead">Nếu kiểm tra chưa thành công</h3>
-<ul>
-<li><strong><code>node</code> không được nhận diện:</strong> đóng PowerShell, mở lại và thử <code>node -v</code>. Nếu vẫn lỗi, cài lại Node.js bản Windows Installer và bảo đảm tùy chọn PATH được bật.</li>
-<li><strong><code>npm</code> báo lỗi về chính sách chạy script (<code>npm.ps1</code>):</strong> dùng đúng lệnh <code>npm.cmd -v</code> như trên. Không cần thay đổi Execution Policy.</li>
-<li><strong><code>git</code> không được nhận diện:</strong> mở PowerShell mới. Nếu vẫn lỗi, cài lại Git for Windows và chọn tùy chọn cho phép Git chạy từ dòng lệnh Windows.</li>
-<li><strong>Node.js dưới v22:</strong> nâng cấp Node.js lên bản LTS từ 22 trở lên rồi kiểm tra lại.</li>
-</ul>
-<p class="small">Chỉ tiếp tục bước 2 sau khi cả ba lệnh đều thành công. Chưa cần cài thêm Git Bash hay tạo ví mới.</p>
+<p>Nếu <code>npm</code> báo lỗi PowerShell Execution Policy, dùng <code>npm.cmd</code> như hướng dẫn; không cần tắt chính sách bảo mật.</p>
 </section>
-<section class="card"><h2><span class="step">2</span>Cài FLOP Chat lần đầu</h2>
-<p>Chạy từng lệnh trong PowerShell:</p>
-<pre>git clone https://github.com/frederik-maker/flop-chat "$HOME\flop-chat"
-cd "$HOME\flop-chat"
-git fetch --depth 1 origin a6f51d68912bf5b4a089ea685ce45e77046845b9
-git checkout --detach a6f51d68912bf5b4a089ea685ce45e77046845b9
-git rev-parse HEAD
-npm.cmd ci
+<section class="card" id="setup-step-2">
+<h2><span class="step">2</span>Clone FLOP SafeChat chính chủ repo</h2>
+<p>Mở <strong>PowerShell</strong>, dán từng dòng:</p>
+<pre>git clone --branch develop https://github.com/bearbaba/FLOP-SAFECHAT.git "$HOME\FLOP-SAFECHAT"
+cd "$HOME\FLOP-SAFECHAT"
+npm.cmd ci --ignore-scripts
+npm.cmd test
 npm.cmd start</pre>
-<p class="small">Dòng <code>git rev-parse HEAD</code> phải trả về đúng commit <code>a6f51d68912bf5b4a089ea685ce45e77046845b9</code>. Đây là bản mã nguồn cố định đã được đọc và rà soát tĩnh; <strong>không phải chứng nhận đã kiểm toán bảo mật toàn bộ</strong>. Những phiên bản FLOP Chat khác có thể có mã nguồn khác.</p>
-<p>Hoặc tải file launcher Windows. File này tải đúng commit cố định và cài dependencies trên <em>máy của bạn</em>; hãy đọc mã nguồn trước khi chạy. Bản đã cài từ trước sẽ không bị tự cập nhật hoặc ghi đè.</p>
-<a class="button" href="/flop-chat-local.cmd" download="flop-chat-local.cmd">Tải launcher FLOP Chat (.cmd)</a>
-<a class="button alt" href="/flop-chat-local.txt" target="_blank" rel="noopener noreferrer">Xem mã launcher ↗</a>
-<div class="note"><strong>Lưu ý bảo mật:</strong> FLOP Chat là phần mềm bên thứ ba, chưa có kiểm toán độc lập từ chúng tôi. Launcher cố định mã nguồn ở commit <code>a6f51d68912bf5b4a089ea685ce45e77046845b9</code>, không âm thầm cập nhật bản mới. Nếu đã cài phiên bản khác, launcher sẽ dừng để bạn tự kiểm tra; <strong>không tự xóa hay ghi đè thư mục cũ</strong>. Chỉ dùng ví SubWallet Testnet riêng, tránh mục Import recovery phrase/Keystore của ứng dụng, xem kỹ mọi giao dịch trước khi ký. Không tắt cảnh báo bảo mật Windows chỉ để chạy bằng mọi giá.</div></section>
-<section class="card" id="setup-step-3"><h2><span class="step">3</span>Chạy thành công → mở FLOP Chat trên máy</h2>
-<p><strong>3A · Xác nhận ứng dụng đã chạy.</strong> Ở cuối bước 2, sau khi chạy lệnh <code>npm.cmd start</code> (hoặc nhấp đôi file <code>flop-chat-local.cmd</code>), hãy nhìn cửa sổ <strong>PowerShell/CMD</strong>. Khi khởi động thành công, sẽ có dòng tương tự:</p>
-<pre>flop-chat is running. Open http://127.0.0.1:8788</pre>
-<div class="success"><strong>✅ Đã chạy được!</strong> Cửa sổ PowerShell vẫn đứng ở màn hình này và <strong>không trở lại dấu nhắc lệnh</strong> là bình thường: đó là máy chủ FLOP Chat đang hoạt động. <strong>Đừng đóng cửa sổ và đừng nhấn Ctrl+C</strong> nếu còn muốn chat.</div>
-<p><strong>3B · Mở giao diện chat trong trình duyệt.</strong> Bật <strong>Google Chrome trên CHÍNH máy tính đang chạy lệnh</strong> (nên có SubWallet extension). Mở tab mới bằng <code>Ctrl + T</code>, nhấp vào <strong>thanh địa chỉ ở trên cùng</strong>, nhập hoặc dán nguyên dòng bên dưới rồi nhấn <strong>Enter</strong>:</p>
-<pre>http://127.0.0.1:8788/</pre>
-<a class="button" href="http://127.0.0.1:8788/" target="_blank" rel="noopener noreferrer">Mở FLOP Chat trên máy này ↗</a>
-<p class="small"><strong>Lưu ý:</strong> Đây là địa chỉ <em>localhost</em>, không phải website công khai và <strong>không chạy trên điện thoại hay máy tính khác</strong>. Đừng nhập link này vào PowerShell. Nếu nút bấm từ trang hướng dẫn không mở được, hãy <strong>tự nhập URL vào thanh địa chỉ Chrome</strong> như trên.</p>
-<p><strong>3C · Xác nhận mở thành công.</strong> Khi thấy giao diện <strong>FLOP Chat · Testnet</strong> với ô chat và phần kết nối ví, bạn đã hoàn tất bước mở ứng dụng. Chọn <strong>Browser Wallet → SubWallet</strong> và cấp quyền cho extension.</p>
-<p>Tiếp theo chọn miner, kiểm tra mức FLOP cần thanh toán, gửi prompt và xác nhận giao dịch trong SubWallet. Chờ <strong>SETTLED</strong> và kiểm tra receipt/voucher trên blockchain trước khi gửi phiên tiếp theo.</p>
-<h3 class="subhead">Nếu Chrome báo không thể truy cập trang / This site can't be reached</h3>
+<p><strong>Phải thấy các bài kiểm thử PASS trước khi chạy ứng dụng.</strong> Lệnh <code>npm.cmd ci --ignore-scripts</code> dùng phiên bản phụ thuộc từ lockfile; không tự ý thay bằng <code>npm install</code>.</p>
+<a class="button" href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/develop" target="_blank" rel="noopener noreferrer">Xem mã nguồn FLOP SafeChat ↗</a>
+<a class="button alt" href="https://github.com/bearbaba/FLOP-SAFECHAT/blob/develop/README_VI.md" target="_blank" rel="noopener noreferrer">Đọc hướng dẫn &amp; cảnh báo tiếng Việt ↗</a>
+<div class="note">Đây là repo do Gấu quản lý, <strong>không phải chứng nhận an toàn</strong>. Hãy chỉ tải qua đúng URL GitHub này; kiểm tra commit và không chạy file lạ tải từ bình luận, tin nhắn hay website khác.</div>
+</section>
+<section class="card" id="setup-step-3">
+<h2><span class="step">3</span>Mở giao diện FLOP SafeChat trên máy</h2>
+<p>PowerShell sẽ hiển thị dòng:</p>
+<pre>FLOP SafeChat local server: http://127.0.0.1:8789/</pre>
+<p>Cửa sổ PowerShell vẫn chạy là bình thường. <strong>Đừng đóng cửa sổ</strong> khi muốn dùng ứng dụng.</p>
+<p>Mở <strong>Chrome trên cùng máy</strong> (có SubWallet extension), nhấn <code>Ctrl + T</code> và nhập vào <strong>thanh địa chỉ</strong>:</p>
+<pre>http://127.0.0.1:8789/</pre>
+<a class="button" href="http://127.0.0.1:8789/" target="_blank" rel="noopener noreferrer">Mở SafeChat trên máy này ↗</a>
+<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện có thể hiển thị số dư nhưng <strong>chưa có miner mặc định để thanh toán</strong>.</p>
+<div class="note"><strong>Chưa tích Voucher qua SafeChat ở giai đoạn này:</strong> cần kiểm chứng danh sách miner, chạy thử một phiên trên Testnet và đối chiếu receipt/settlement thành công trước khi hướng dẫn cộng đồng ký giao dịch.</div>
+</section>
+<section class="card" id="setup-step-4">
+<h2><span class="step">4</span>Lần sau mở lại</h2>
+<pre>cd "$HOME\FLOP-SAFECHAT"
+npm.cmd start</pre>
+<p>Khi muốn dừng: quay lại cửa sổ PowerShell và nhấn <code>Ctrl+C</code>.</p>
+</section>
+<section class="card">
+<h2>Xử lý lỗi thường gặp</h2>
 <ol>
-<li>Quay lại PowerShell: bạn đã thấy dòng <code>flop-chat is running</code> chưa? Nếu chưa, đọc lỗi ngay phía trên và kiểm tra xem <code>npm.cmd ci</code>, <code>npm.cmd start</code> đã chạy trong thư mục <code>flop-chat</code> hay chưa.</li>
-<li>Nếu đã đóng PowerShell, mở lại rồi chạy hai dòng sau và <strong>giữ cửa sổ mở</strong>:</li>
+<li><strong>Không thấy giao diện:</strong> kiểm tra PowerShell có dòng <code>FLOP SafeChat local server</code> chưa; không nhập địa chỉ localhost vào PowerShell.</li>
+<li><strong>This site can't be reached:</strong> có thể PowerShell đã đóng, ứng dụng chưa khởi động hoặc trình duyệt ở máy khác.</li>
+<li><strong>EADDRINUSE / cổng 8789:</strong> có thể ứng dụng đã chạy ở cửa sổ khác. Không mở nhiều máy chủ cùng lúc.</li>
+<li><strong>Tests không PASS:</strong> dừng lại; không kết nối ví hoặc gửi thanh toán.</li>
+<li><strong>Giao dịch đang treo:</strong> không gửi lại prompt; chạy <code>npm.cmd run recovery</code>, kiểm tra channel trên FLOP Explorer. Việc xóa khóa local không hoàn FLOP hay hủy thanh toán on-chain.</li>
 </ol>
-<pre>cd "$HOME\flop-chat"
-npm.cmd start</pre>
-<ol start="3">
-<li>Thử truy cập lại <code>http://127.0.0.1:8788/</code> trên cùng máy. Kiểm tra đúng <strong>http</strong> (không phải https) và đúng cổng <strong>8788</strong>.</li>
-<li>Nếu báo <code>EADDRINUSE</code> hoặc cổng <code>8788</code> đang dùng, có thể FLOP Chat đã chạy ở cửa sổ khác. Hãy thử mở địa chỉ trên trước; không mở thêm nhiều bản ứng dụng cùng lúc.</li>
-<li>Nếu vẫn không mở được, hãy chụp phần <strong>lỗi cuối cùng trong PowerShell</strong> để nhờ hỗ trợ. Không gửi ảnh có seed phrase, mật khẩu hoặc khóa ví.</li>
-</ol>
-</section>
-<section class="card"><h2><span class="step">4</span>Những lần sau: chỉ mở lại</h2>
-<p>Không cần cài lại Node.js, Git hoặc dependencies. Mở PowerShell và chạy:</p>
-<pre>cd "$HOME\flop-chat"
-npm.cmd start</pre>
-<p>Để sử dụng tiếp, giữ cửa sổ PowerShell mở. Khi muốn dừng, nhấn <code>Ctrl + C</code>.</p>
 </section>
 </div>
 <aside>
-<section class="card"><h2>Chạy thế nào cho an toàn?</h2>
-<ul>
-<li>Sử dụng <strong>SubWallet extension với ví Testnet riêng</strong>. FLOP Chat có tính năng nhập recovery phrase để tạo ví local, nhưng <strong>không sử dụng</strong> tùy chọn này và không nhập seed/recovery phrase hoặc keystore ví chính.</li>
-<li>Không đưa Test FLOP vào một địa chỉ do người khác yêu cầu.</li>
-<li>Không gửi đồng thời nhiều phiên. Đợi <strong>SETTLED</strong> hoặc xử lý hoàn tiền trước khi tiếp tục.</li>
-<li>Chọn miner đang phục vụ, xem giá, escrow và phí trước khi ký. <strong>Prompt và lịch sử gửi cho miner</strong> có thể được bên vận hành miner xử lý; không nhập dữ liệu cá nhân, mật khẩu hay API key.</li>
-<li>Ứng dụng hiện chỉ chạy trên <strong>máy bạn</strong> khi PowerShell đang mở; FLOPTRACE không nhận khóa ví.</li>
-</ul>
+<section class="card">
+<h2>Giới hạn bảo mật</h2>
+<ol>
+<li>Không nhập private key, recovery phrase hoặc keystore vào bất kỳ ứng dụng nào.</li>
+<li>Dùng ví <strong>chỉ dành cho Testnet, không có tài sản thật</strong>. Người dùng vẫn phải duyệt và hiểu chữ ký trong SubWallet.</li>
+<li>Khoản escrow tối đa 0,95 Test FLOP mỗi phiên; không bảo đảm sẽ được hoàn.</li>
+<li>FLOP SDK, thư viện npm, miner và tiện ích ví là các phụ thuộc riêng, chưa kiểm toán đầy đủ.</li>
+<li>Miner có thể đọc prompt; không nhập API key hoặc dữ liệu cá nhân.</li>
+<li>Testnet Voucher không bảo đảm phần thưởng Mainnet.</li>
+</ol>
 </section>
-<section class="card"><h2>Nguồn chính thức</h2>
-<p><a href="https://github.com/frederik-maker/flop-chat" target="_blank" rel="noopener noreferrer">FLOP Chat GitHub ↗</a></p>
+<section class="card">
+<h2>Nguồn tham khảo</h2>
+<p><a href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/develop" target="_blank" rel="noopener noreferrer">FLOP SafeChat · GitHub develop ↗</a></p>
 <p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet ↗</a></p>
-<p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">Kiểm tra receipt ↗</a></p>
-<p class="small">Test FLOP và voucher Testnet không phải tiền mặt hay cam kết phần thưởng Mainnet.</p>
+<p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></p>
+<p class="small">Trang hướng dẫn này là tài liệu dành cho nhà phát triển và thử nghiệm. Không phải khuyến nghị gửi thanh toán hoặc bảo đảm bảo mật.</p>
 </section>
 </aside>
 </div>
