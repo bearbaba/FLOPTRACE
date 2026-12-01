@@ -24,10 +24,7 @@ set "APP_DIR=%USERPROFILE%\flop-chat"
 if exist "%APP_DIR%" (
   if not exist "%APP_DIR%\server.mjs" goto folder_conflict
   if not exist "%APP_DIR%\.git" goto version_conflict
-  for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
-  if not defined INSTALLED_COMMIT goto version_conflict
-  if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict
-  echo [1/3] Existing source matches the reviewed commit %FLOP_CHAT_COMMIT%.
+  echo [1/3] Verifying the existing local source without changing files...
 ) else (
   echo [1/3] Downloading FLOP Chat and selecting a fixed upstream revision...
   git.exe clone --depth 1 https://github.com/frederik-maker/flop-chat.git "%APP_DIR%"
@@ -36,9 +33,13 @@ if exist "%APP_DIR%" (
   if errorlevel 1 goto failed
   git.exe -C "%APP_DIR%" checkout --detach %FLOP_CHAT_COMMIT%
   if errorlevel 1 goto failed
-  for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
-  if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto failed
 )
+rem Check after the parentheses: CMD expands percent variables when parsing a block.
+set "INSTALLED_COMMIT="
+for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
+if not defined INSTALLED_COMMIT goto version_conflict
+if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict
+echo [1/3] Source commit verified: %INSTALLED_COMMIT%.
 
 cd /d "%APP_DIR%"
 if errorlevel 1 goto failed
