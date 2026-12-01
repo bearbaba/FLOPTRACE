@@ -79,12 +79,16 @@ git version 2.x.x.windows.1</pre>
 <p>Chạy từng lệnh trong PowerShell:</p>
 <pre>git clone https://github.com/frederik-maker/flop-chat "$HOME\flop-chat"
 cd "$HOME\flop-chat"
+git fetch --depth 1 origin a6f51d68912bf5b4a089ea685ce45e77046845b9
+git checkout --detach a6f51d68912bf5b4a089ea685ce45e77046845b9
+git rev-parse HEAD
 npm.cmd ci
 npm.cmd start</pre>
-<p>Hoặc tải file launcher Windows. File này thực hiện clone và cài dependencies trên <em>máy của bạn</em>; hãy đọc mã nguồn trước khi chạy.</p>
+<p class="small">Dòng <code>git rev-parse HEAD</code> phải trả về đúng commit <code>a6f51d68912bf5b4a089ea685ce45e77046845b9</code>. Đây là bản mã nguồn cố định đã được đọc và rà soát tĩnh; <strong>không phải chứng nhận đã kiểm toán bảo mật toàn bộ</strong>. Những phiên bản FLOP Chat khác có thể có mã nguồn khác.</p>
+<p>Hoặc tải file launcher Windows. File này tải đúng commit cố định và cài dependencies trên <em>máy của bạn</em>; hãy đọc mã nguồn trước khi chạy. Bản đã cài từ trước sẽ không bị tự cập nhật hoặc ghi đè.</p>
 <a class="button" href="/flop-chat-local.cmd" download="flop-chat-local.cmd">Tải launcher FLOP Chat (.cmd)</a>
 <a class="button alt" href="/flop-chat-local.txt" target="_blank" rel="noopener noreferrer">Xem mã launcher ↗</a>
-<div class="note">Launcher tải và chạy mã nguồn từ repository FLOP Chat của bên thứ ba. Hãy xem mã nguồn và tin cậy nhà phát triển trước khi thực thi; không tắt cảnh báo bảo mật Windows để chạy bằng mọi giá.</div></section>
+<div class="note"><strong>Lưu ý bảo mật:</strong> FLOP Chat là phần mềm bên thứ ba, chưa có kiểm toán độc lập từ chúng tôi. Launcher cố định mã nguồn ở commit <code>a6f51d68912bf5b4a089ea685ce45e77046845b9</code>, không âm thầm cập nhật bản mới. Nếu đã cài phiên bản khác, launcher sẽ dừng để bạn tự kiểm tra; <strong>không tự xóa hay ghi đè thư mục cũ</strong>. Chỉ dùng ví SubWallet Testnet riêng, tránh mục Import recovery phrase/Keystore của ứng dụng, xem kỹ mọi giao dịch trước khi ký. Không tắt cảnh báo bảo mật Windows chỉ để chạy bằng mọi giá.</div></section>
 <section class="card" id="setup-step-3"><h2><span class="step">3</span>Chạy thành công → mở FLOP Chat trên máy</h2>
 <p><strong>3A · Xác nhận ứng dụng đã chạy.</strong> Ở cuối bước 2, sau khi chạy lệnh <code>npm.cmd start</code> (hoặc nhấp đôi file <code>flop-chat-local.cmd</code>), hãy nhìn cửa sổ <strong>PowerShell/CMD</strong>. Khi khởi động thành công, sẽ có dòng tương tự:</p>
 <pre>flop-chat is running. Open http://127.0.0.1:8788</pre>
@@ -118,10 +122,10 @@ npm.cmd start</pre>
 <aside>
 <section class="card"><h2>Chạy thế nào cho an toàn?</h2>
 <ul>
-<li>Sử dụng <strong>SubWallet extension</strong>; không nhập seed/recovery phrase vào web hoặc ứng dụng bên thứ ba.</li>
+<li>Sử dụng <strong>SubWallet extension với ví Testnet riêng</strong>. FLOP Chat có tính năng nhập recovery phrase để tạo ví local, nhưng <strong>không sử dụng</strong> tùy chọn này và không nhập seed/recovery phrase hoặc keystore ví chính.</li>
 <li>Không đưa Test FLOP vào một địa chỉ do người khác yêu cầu.</li>
 <li>Không gửi đồng thời nhiều phiên. Đợi <strong>SETTLED</strong> hoặc xử lý hoàn tiền trước khi tiếp tục.</li>
-<li>Chọn miner đang phục vụ, xem giá, escrow và phí trước khi ký.</li>
+<li>Chọn miner đang phục vụ, xem giá, escrow và phí trước khi ký. <strong>Prompt và lịch sử gửi cho miner</strong> có thể được bên vận hành miner xử lý; không nhập dữ liệu cá nhân, mật khẩu hay API key.</li>
 <li>Ứng dụng hiện chỉ chạy trên <strong>máy bạn</strong> khi PowerShell đang mở; FLOPTRACE không nhận khóa ví.</li>
 </ul>
 </section>
