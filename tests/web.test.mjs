@@ -485,3 +485,22 @@ test('Beginner guide invites readers to follow the community updates account',as
   assert.match(html,/rel="noopener noreferrer"/);
   assert.doesNotMatch(html,/khaiptk|1998|bearbaba/i);
 });
+
+test('FLOP Chat install uses a fixed reviewed upstream revision and rejects changes',async()=>{
+  const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
+  const readable=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
+  const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const fixed='a6f51d68912bf5b4a089ea685ce45e77046845b9';
+  assert.equal(launcher,readable);
+  assert.match(launcher,/set "FLOP_CHAT_COMMIT=a6f51d68912bf5b4a089ea685ce45e77046845b9"/);
+  assert.match(launcher,/fetch --depth 1 origin %FLOP_CHAT_COMMIT%/);
+  assert.match(launcher,/checkout --detach %FLOP_CHAT_COMMIT%/);
+  assert.match(launcher,/rev-parse HEAD/);
+  assert.match(launcher,/diff --quiet --exit-code/);
+  assert.match(launcher,/diff --cached --quiet --exit-code/);
+  assert.match(launcher,/if \/i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict/);
+  assert.match(launcher,/Never type your seed phrase|Avoid local wallet import/);
+  assert.match(setup,/git checkout --detach a6f51d68912bf5b4a089ea685ce45e77046845b9/);
+  assert.match(setup,/không phải chứng nhận đã kiểm toán bảo mật toàn bộ/);
+  assert.match(setup,/không nhập seed\/recovery phrase/);
+});
