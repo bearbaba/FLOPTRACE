@@ -39,7 +39,11 @@ set "INSTALLED_COMMIT="
 for /f "delims=" %%H in ('git.exe -C "%APP_DIR%" rev-parse HEAD 2^>nul') do set "INSTALLED_COMMIT=%%H"
 if not defined INSTALLED_COMMIT goto version_conflict
 if /i not "%INSTALLED_COMMIT%"=="%FLOP_CHAT_COMMIT%" goto version_conflict
-echo [1/3] Source commit verified: %INSTALLED_COMMIT%.
+git.exe -C "%APP_DIR%" diff --quiet --exit-code
+if errorlevel 1 goto version_conflict
+git.exe -C "%APP_DIR%" diff --cached --quiet --exit-code
+if errorlevel 1 goto version_conflict
+echo [1/3] Source commit and tracked files verified: %INSTALLED_COMMIT%.
 
 cd /d "%APP_DIR%"
 if errorlevel 1 goto failed
@@ -75,7 +79,7 @@ echo ERROR: Please install Git for Windows from https://git-scm.com/downloads/wi
 goto stopped
 
 :version_conflict
-echo ERROR: Existing FLOP Chat installation differs from the fixed reviewed revision.
+echo ERROR: FLOP Chat source commit differs from the reviewed revision or tracked files were modified.
 echo Nothing was changed. Do not overwrite wallet data or repository files automatically.
 echo Review the existing installation and follow the manual pinned setup instructions.
 goto stopped
