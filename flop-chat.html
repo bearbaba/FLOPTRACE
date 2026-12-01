@@ -175,13 +175,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
         </div>
       </div>
       <span id="draftStatus" role="status">Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web. Nút ↑ mở FLOP SafeChat chạy trên máy bạn.</span>
-      <p class="footnote"><a href="/flop-setup.html">Cài FLOP SafeChat trên Windows từ đầu ↗</a> · Community experiment · No seed phrase · No enabled miner yet · Not security-audited</p>
+      <p class="footnote"><a href="/flop-setup.html">Cài FLOP SafeChat trên Windows từ đầu ↗</a> · Community experiment · No seed phrase · Live miner directory (third-party) · Not security-audited</p>
     </div>
 
     <section class="drawer" id="settings" aria-label="Agent settings" hidden>
       <button type="button" class="inlineclose" id="closeSettings" aria-label="Close settings">×</button>
       <h2>Agent Chat settings</h2>
-      <p>AGENT WORKBENCH · DRAFT MODE. SubWallet is read-only here; FLOP SafeChat currently runs locally in experimental mode; paid sessions are NOT enabled by default.</p>
+      <p>AGENT WORKBENCH · DRAFT MODE. SubWallet is read-only here; FLOP SafeChat currently runs locally in experimental mode; live miner candidates are filtered in the local app, but real settlement remains unverified in this new client.</p>
       <h3>SubWallet</h3>
       <p id="walletStatus" role="status">Chưa kết nối.</p>
       <div id="walletAccountBox" hidden>
@@ -211,7 +211,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
       <a class="action" href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/develop" target="_blank" rel="noopener noreferrer">Source FLOP SafeChat (develop) ↗</a>
       <a class="action" href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">Official faucet ↗</a>
       <a class="action" href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">Explorer ↗</a>
-      <div class="panelopen">Không nhập seed phrase, không đưa private keys cho website. Nút ↑ chỉ sao chép prompt rồi mở <code>http://127.0.0.1:8789</code>. SafeChat chưa có miner mặc định; không ký thanh toán khi chưa kiểm thử settlement và xác minh miner. Không có giao dịch, SETTLED hay voucher được tạo trên trang này.</div>
+      <div class="panelopen">Không nhập seed phrase, không đưa private keys cho website. Nút ↑ chỉ sao chép prompt rồi mở <code>http://127.0.0.1:8789</code>. SafeChat hiện tải miner ứng viên từ danh bạ cộng đồng; SDK phải xác minh danh tính miner và receipt khi chạy, người dùng phải kiểm tra mỗi chữ ký và escrow. Không có giao dịch, SETTLED hay voucher được tạo trên trang này.</div>
     </section>
   </div>
 </div>
@@ -397,7 +397,7 @@ byId('copyToLocalChat').addEventListener('click',async()=>{
   try{
     const data=sessionPlan();
     await navigator.clipboard.writeText(data.content);
-    draftStatus.textContent='Prompt copied · Opening local FLOP SafeChat (experimental). No verified miner is enabled by default; do not sign payments before release checks.';
+    draftStatus.textContent='Prompt copied · Opening local FLOP SafeChat (experimental). Miner candidates are fetched from a third-party directory; review the account, Testnet signature, escrow and risks before any paid trial.';
     window.open('http://127.0.0.1:8789','_blank','noopener,noreferrer');
   }catch(e){draftStatus.textContent=String(e?.message||e);}
 });
