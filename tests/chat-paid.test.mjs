@@ -216,3 +216,21 @@ test('operator path uses independently verified signed offers and adequate durat
  assert.match(ready,/discovery\.discoverOperator/);
  assert.match(ready,/MAX_FLOP=5n\*10n\*\*18n/);
 });
+
+test('short-lived verified offer is frozen during the explicit wallet approval window',async()=>{
+ const ui=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
+ const pay=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
+ assert.match(ui,/function verifiedSelectionIsFresh\(\)/);
+ assert.match(ui,/automatic&&verifiedSelectionIsFresh\(\)/);
+ assert.match(ui,/!verifiedSelectionIsFresh\(\)/);
+ assert.match(pay,/Date\.now\(\)-p\.verifiedAt<25000/);
+ assert.match(pay,/setInterval\(readiness,1000\)/);
+ assert.match(pay,/SubWallet chưa yêu cầu ký/);
+});
+test('server checks payment gate BEFORE RPC/network preflight or wallet signature',async()=>{
+ const code=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
+ const g=code.indexOf("if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Paid Testnet trial paused");
+ const i=code.indexOf("const sdk=await import('@flop-labs/sdk');",g);
+ const p=code.indexOf("const t=await preflight(data,localApi,sdk,util);",g);
+ assert.ok(g>0&&g<i&&i<p);
+});

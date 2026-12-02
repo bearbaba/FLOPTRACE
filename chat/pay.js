@@ -21,7 +21,7 @@ function proofMatches(o,wallet,flop){
  return !!p&&!!o&&!!wallet&&p.wallet===wallet&&p.miner===o.miner&&
   p.endpoint===o.endpoint&&p.modelHash===o.modelHash&&
   p.minerSignature===o.minerSignature&&p.offerNonce===o.offerNonce&&
-  p.flop===flop&&Date.now()-p.verifiedAt>=0&&Date.now()-p.verifiedAt<60000;
+  p.flop===flop&&Date.now()-p.verifiedAt>=0&&Date.now()-p.verifiedAt<25000;
 }
 function status(message,warning=false){
  const out=$('paymentStatus');
@@ -59,7 +59,7 @@ async function start(){
  if(!wallet||!ext||!validOffer(o)||!prompt||prompt.length>1000)return;
  const amount=raw(budget),min=raw(o.minimumFlop);
  if(amount===null||amount<min||amount>5n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn thử nghiệm 5 Test FLOP.',true);
- if(!proofMatches(o,wallet,budget))return status('Hãy bấm kiểm tra miner miễn phí và nhận ĐÃ XÁC MINH trước khi gửi. Kết quả có hiệu lực 60 giây.',true);
+ if(!proofMatches(o,wallet,budget))return status('Hãy bấm kiểm tra miner miễn phí và nhận ĐÃ XÁC MINH trước khi gửi. Kết quả có hiệu lực 25 giây.',true);
  const terms=[
   'Bạn đang thử một phiên AI THẬT trên FLOP TESTNET.',
   'Ví: '+wallet,'Miner: '+o.miner,'Model: '+o.model,'Endpoint: '+o.endpoint,
@@ -118,7 +118,11 @@ async function start(){
    if(data.type==='error'){
     $('approvePay').hidden=true;signRequest=null;
     if(data.channelId&&journal()&&journal().channelId===data.channelId)status('Phiên chưa rõ kết quả: '+data.error+' · Kiểm tra channel trên Explorer.',true);
-    else status('Không thực hiện hoặc chưa xác minh được phiên: '+String(data.error||'unknown').slice(0,200),true);
+    else if(/Selected offer is absent|offer.*no longer available|signed.*nonce.*valid|offer.*expires too soon/i.test(data.error||'')){
+     status('Miner đã cập nhật hoặc hết hạn offer trong lúc mở phiên. SubWallet chưa yêu cầu ký; không phát sinh thanh toán. Bấm Làm mới miner rồi Kiểm tra miễn phí lại.',true);
+     window.FLOPTRACE_VERIFIED=null;
+     window.dispatchEvent(new Event('floptrace:verification-state'));
+    }else status('Không thực hiện hoặc chưa xác minh được phiên: '+String(data.error||'unknown').slice(0,200),true);
     active=false;window.FLOPTRACE_PAYMENT_ACTIVE=false;readiness();socket?.close();
    }
   });
@@ -173,6 +177,7 @@ window.addEventListener('load',()=>{
  void updateEligibility();
  setInterval(updateEligibility,1200);
  window.addEventListener('floptrace:verification-state',readiness);
+ setInterval(readiness,1000);
  $('send').addEventListener('click',start);
  $('approvePay').addEventListener('click',approve);
  for(const id of ['miner','flopAmount','prompt','accounts'])$(id)?.addEventListener('input',readiness);

@@ -23,7 +23,7 @@ function cost(){
  el.className='hint'+(enough?' good':' warn');
 }
 let lastVerifiedAt=0;
-let scanBusy=false,scanTimer=null,scanAttempts=0,proofChoice=null;
+let scanBusy=false,scanTimer=null,scanAttempts=0;
 const MAX_EMPTY_SCANS=12,SCAN_INTERVAL_MS=16000;
 function clearScanTimer(){if(scanTimer!==null){clearTimeout(scanTimer);scanTimer=null}}
 function offerKey(o){return o?o.miner+'|'+o.offerNonce+'|'+o.minerSignature+'|'+o.endpoint:null}
@@ -38,6 +38,14 @@ function scanStatus(data){
  if(data?.status==='NONE_VERIFIED')return 'Chưa có offer hợp lệ ≤5 FLOP; tìm lại khi miner đăng offer mới.';
  return 'Không lấy được bằng chứng live; không hiển thị miner chưa xác minh.';
 }
+
+function verifiedSelectionIsFresh(){
+ const o=currentOffer(),p=window.FLOPTRACE_VERIFIED;
+ return !!o&&!!p&&connected===p.wallet&&p.miner===o.miner&&p.endpoint===o.endpoint&&
+  p.offerNonce===o.offerNonce&&p.minerSignature===o.minerSignature&&
+  p.modelHash===o.modelHash&&Date.now()-p.verifiedAt>=0&&Date.now()-p.verifiedAt<25000;
+}
+
 function scheduleScan(){
  clearScanTimer();
  if(scanAttempts>=MAX_EMPTY_SCANS){
@@ -48,7 +56,7 @@ function scheduleScan(){
  $('offerStatus').textContent='Đang tìm offer mới · lượt '+scanAttempts+'/'+MAX_EMPTY_SCANS;
  scanTimer=setTimeout(()=>{
   scanTimer=null;
-  if(document.hidden||window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE){scheduleScan();return}
+  if(document.hidden||window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE||verifiedSelectionIsFresh()){scheduleScan();return}
   void refreshOffers(true);
  },SCAN_INTERVAL_MS);
 }
@@ -89,7 +97,7 @@ function renderOffers(data){
    window.dispatchEvent(new Event('floptrace:offers-refreshed'));
 }
 async function refreshOffers(automatic=false){
- if(scanBusy)return;
+ if(scanBusy||window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE||(automatic&&verifiedSelectionIsFresh()))return;
  if(!automatic){scanAttempts=0;clearScanTimer()}
  scanBusy=true;scanAttempts++;
  $('refresh').disabled=true;$('offerStatus').textContent='Đang xác minh miner · lượt '+scanAttempts;
@@ -98,7 +106,7 @@ async function refreshOffers(automatic=false){
    headers:{accept:'application/json'},signal:AbortSignal.timeout(85000)});
   if(!response.ok)throw Error('API '+response.status);
   const data=await response.json();
-  if(window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE){
+  if(window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE||(automatic&&verifiedSelectionIsFresh())){
    if(!automatic)$('offerStatus').textContent='Đang xử lý phiên; tạm dừng đổi offer';
    return;
   }
@@ -107,6 +115,7 @@ async function refreshOffers(automatic=false){
   else if(offers.length){clearScanTimer();scanAttempts=0}
   else {$('offerStatus').textContent='Không xác minh được Testnet · thử lại thủ công'}
  }catch{
+  if(window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE||verifiedSelectionIsFresh())return;
   renderOffers({status:'UPSTREAM_UNAVAILABLE',offers:[]});
   $('offerStatus').textContent='Lỗi nguồn dữ liệu · không có offer xác minh';
  }finally{scanBusy=false;$('refresh').disabled=false}
@@ -157,7 +166,8 @@ $('send').disabled=true;
 void refreshOffers(false);
 setInterval(()=>{
  if(lastVerifiedAt&&Date.now()-lastVerifiedAt>15000&&!scanBusy&&!document.hidden&&
-    !window.FLOPTRACE_VERIFY_PENDING&&!window.FLOPTRACE_PAYMENT_ACTIVE){
+    !window.FLOPTRACE_VERIFY_PENDING&&!window.FLOPTRACE_PAYMENT_ACTIVE&&
+    !verifiedSelectionIsFresh()){
   lastVerifiedAt=0;
   // Renew offer before clearing UI; never interrupt wallet verification/signing.
   void refreshOffers(true);

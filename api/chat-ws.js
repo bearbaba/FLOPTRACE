@@ -77,7 +77,7 @@ async function preflight(data,api,sdk,util,options={}){
   x.minerSignature?.toLowerCase()===data.minerSignature.toLowerCase()&&String(x.offer.nonce)===String(data.offerNonce));
  if(!row||row.offer.enclaveKey?.toLowerCase()!==data.enclaveKey.toLowerCase()||
     (!operator&&(row.routable!==true||row.capacity_fits!==true||!(row.capacity_free_slots>0))))
-  throw Error('Selected offer is absent or no longer available. No payment made');
+  throw Error('Selected offer is absent or no longer available. No payment made; the miner refreshed its signed nonce before SubWallet approval. Refresh miner and verify again.');
  const minimum=BigInt(row.offer.minEscrow);
  if(minimum>escrow)throw Error('Escrow below signed minimum; no payment made');
  const head=await api.rpc.chain.getFinalizedHead();
@@ -138,6 +138,7 @@ function createServer(){
    if(running)throw Error('Another session is running');
    running=true;let localApi;
    try{
+    if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Paid Testnet trial paused for offer synchronization fixes. No channel opened.');
     const sdk=await import('@flop-labs/sdk');
     const util=await import('@polkadot/util-crypto');
     await util.cryptoWaitReady();

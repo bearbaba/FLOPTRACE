@@ -47,7 +47,7 @@ async function check(){
     modelHash:selected.modelHash,minerSignature:selected.minerSignature,
     offerNonce:selected.offerNonce,flop:amount,verifiedAt:Date.now()};
    window.dispatchEvent(new Event('floptrace:verification-state'));
-   notice('ĐÃ XÁC MINH LÚC '+clock+': chữ ký/nonce, model, endpoint và số dư Testnet đạt yêu cầu. Không có giao dịch. Kết quả dùng để mở nút thử chat trong 60 giây; backend sẽ kiểm tra lại.','good');
+   notice('ĐÃ XÁC MINH LÚC '+clock+': chữ ký/nonce, model, endpoint và số dư Testnet đạt yêu cầu. Không có giao dịch. Kết quả dùng để mở nút thử chat trong 25 giây; offer được giữ cố định trên trang trong thời gian này. Backend vẫn kiểm tra lại.','good');
   }else if(res.status===429)notice('Bạn vừa kiểm tra miner này. Hãy thử lại sau.','warn');
   else notice('CHƯA XÁC MINH: '+String(data.message||data.reason||'Không có bằng chứng hợp lệ.').slice(0,220)+' Không gửi giao dịch.','warn');
  }catch(e){
