@@ -31,3 +31,5 @@ console.log('PROOF_VERIFY_FUNC',String(sdk.computeChannel.verifySessionInfoEvide
 console.log('CHANNEL_ID_API',JSON.stringify({inNamespace:typeof sdk.computeChannel?.channelIdV1,topLevel:typeof sdk.channelIdV1}));
 
 console.log('OFFER_OPEN_CALL',String(sdk.computeChannel.offerOpenCall).slice(0,2500));
+
+console.log('RUNTIME_EXPORTS',JSON.stringify({root:typeof sdk.createDirectSessionRuntime,nested:typeof sdk.computeChannel?.createDirectSessionRuntime,modelHash:typeof sdk.computeChannel?.modelIdentityHash}));

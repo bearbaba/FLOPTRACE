@@ -56,7 +56,8 @@ async function identityAtFinality(api,model,hash,precision){
    if(!root.isSome)continue;
    identities.push({requestedSlug:model,registryModel:entryName,
      registryVersion:textField(entry.get?.('version')??entry.version),
-     modelHash,measuredRoot:Buffer.from(root.unwrap().toU8a()),decodePolicyHash:policy,precision});
+     modelHash,measuredRoot:Buffer.from(root.unwrap().toU8a()),decodePolicyHash:policy,precision,
+     backendModelName:entryName});
   }
  }
  if(identities.length!==1)throw Error('Model identity not unique and verified at finalized head');
@@ -144,6 +145,7 @@ function createServer(){
     api=localApi;
     send(ws,{type:'stage',stage:'verifying',message:'Checking finalized offers, miner proof and wallet balance…'});
     const t=await preflight(data,localApi,sdk,util);
+    if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Miner proof verified in read-only mode; live payments remain disabled until SDK runtime and recovery are validated. No channel opened.');
     connectedWallet=t.wallet;
     send(ws,{type:'stage',stage:'ready',message:'Miner offer, calibration and endpoint proof checked. Please review every SubWallet signature.'});
     if(typeof sdk.computeChannel.channelIdV1!=='function')throw Error('SDK cannot persist offer channel intent safely; no payment made');
