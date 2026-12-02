@@ -72,6 +72,49 @@ npm.cmd start</pre>
 <p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện mới sử dụng <strong>sidebar bên trái</strong> với nút New chat và các hội thoại riêng biệt, <strong>khung chat chính ở giữa</strong>, và <strong>bảng ví/Voucher bên phải</strong> (trên điện thoại có thể mở bằng nút menu/ví). Các hội thoại chỉ được lưu trong RAM của ứng dụng local, không lưu vĩnh viễn. Giao diện truy vấn miner đang quảng bá mức tối thiểu không vượt quá 0,95 Test FLOP, nếu có. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
 <div class="note"><strong>Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end bằng giao dịch thật:</strong> nếu chọn một miner còn sẵn, mỗi prompt sẽ mở một phiên Direct Session có thể thanh toán Test FLOP. Sau khi SDK trả về settlement, SafeChat hiển thị receipt và so sánh số dư Agent Voucher <em>on-chain</em> trước và sau phiên. Chỉ kết luận Voucher tăng khi chính blockchain thể hiện số dư tăng. Không coi CI PASS là bằng chứng mint Voucher thành công ngoài đời.</div>
 </section>
+<section class="card" id="setup-faucet">
+<h2><span class="step">F</span>Faucet FLOP Testnet — nhận FLOP để chat</h2>
+<p><strong>Faucet chính thức:</strong> <a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">https://faucet.flop.network/</a>. Chỉ sử dụng địa chỉ <strong>SS58 Testnet</strong> của chính bạn; DID trên TechnoCore không phải địa chỉ ví. Đây là Test FLOP, không có giá trị tiền thật. Không đưa seed/private key, mật khẩu hoặc file keystore lên website lạ.</p>
+<h3 class="subhead">A. Kiểm tra mạng và hạn mức (PowerShell, chỉ đọc)</h3>
+<pre>Invoke-RestMethod "https://faucet.flop.network/chain" | ConvertTo-Json -Depth 5
+Invoke-RestMethod "https://faucet.flop.network/limits" | ConvertTo-Json -Depth 10</pre>
+<p>Trước khi yêu cầu, xác nhận <code>network=testnet</code> và genesis là <code>0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800</code>. Đọc <code>status</code>, <code>pendingGrants</code> và <code>cooldownSeconds</code>; không dựa vào một số tiền cấp phát cố định trong hướng dẫn.</p>
+<h3 class="subhead">B. Nhận bằng website (dễ nhất, không cần CLI)</h3>
+<ol>
+<li>Mở <a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet</a>, xem tùy chọn nhận theo địa chỉ ví đang mở.</li>
+<li>Dán <strong>địa chỉ công khai SS58</strong> của ví FLOP Testnet, làm các bước xác minh hợp lệ nếu faucet yêu cầu.</li>
+<li>Chỉ coi là nhận thành công khi faucet báo giao dịch xác nhận và số dư ví hoặc <a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOPScan</a> phản ánh đúng. Nếu faucet báo cooldown/503, đừng gửi liên tục.</li>
+</ol>
+<h3 class="subhead">C. Lệnh Faucet CLI có chữ ký (nâng cao)</h3>
+<p>Chỉ dành cho người <strong>đã có keystore CLI FLOP hợp lệ</strong> của ví riêng. CLI không tự kết nối SubWallet trong trình duyệt; không xuất seed SubWallet để làm theo bước này. Yêu cầu được ký ngay trên máy. Gõ trong <strong>PowerShell</strong>:</p>
+<pre>npx.cmd --yes --package @flop-labs/cli@0.10.5 flop --version
+
+# Đổi đường dẫn dưới đây thành keystore CLI của CHÍNH BẠN
+$wallet = "$HOME\FLOP-FAUCET\wallet\flop-cli.json"
+Test-Path $wallet
+
+# Nhập mật khẩu không hiện trên màn hình
+$secret = Read-Host "Mat khau keystore CLI" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+try { $env:FLOP_PW = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+
+npx.cmd --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore $wallet --password-env FLOP_PW faucet request
+
+Remove-Item Env:\FLOP_PW -ErrorAction SilentlyContinue</pre>
+<p class="note">Nếu <code>Test-Path $wallet</code> trả về <code>False</code>, hãy dừng lại; đừng đoán đường dẫn và đừng nhập file keystore của định dạng khác. Lệnh ký yêu cầu faucet, <strong>không phải lệnh nhận miễn phí nhiều lần</strong>. Bản CLI và quy định có thể thay đổi; luôn kiểm tra <a href="https://www.npmjs.com/package/@flop-labs/cli" target="_blank" rel="noopener noreferrer">tài liệu @flop-labs/cli</a> trước khi chạy.</p>
+<h3 class="subhead">D. Dùng Git Bash (nếu đã có keystore CLI)</h3>
+<pre>cd "$HOME/FLOP-FAUCET" || exit 1
+test -f wallet/flop-cli.json || { echo "Chua co keystore CLI hop le"; exit 1; }
+curl -fsS https://faucet.flop.network/chain
+curl -fsS https://faucet.flop.network/limits
+
+read -rsp "Keystore password: " FLOP_PW; echo
+export FLOP_PW
+npx --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore wallet/flop-cli.json --password-env FLOP_PW faucet request
+unset FLOP_PW</pre>
+<p><strong>Hạn mức Testnet:</strong> Faucet công bố grant đầu cho agent, các grant kế tiếp, giới hạn 24 giờ và điều kiện đã trả phí inference tại <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a>. Không nhầm cấp phát bằng trang web theo địa chỉ với <strong>signed agent claim</strong>. Có thể gặp <code>503 faucet_busy</code>, <code>429</code> hoặc cooldown; không vòng lặp claim, không tạo ví hàng loạt để né giới hạn. Không xóa session journal của SafeChat để sửa lỗi Faucet.</p>
+</section>
 <section class="card" id="setup-step-4">
 <h2><span class="step">4</span>Lần sau mở lại</h2>
 <pre>cd "$HOME\FLOP-SAFECHAT"
@@ -106,6 +149,7 @@ npm.cmd start</pre>
 <h2>Nguồn tham khảo</h2>
 <p><a href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/develop" target="_blank" rel="noopener noreferrer">FLOP SafeChat · GitHub develop ↗</a></p>
 <p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet ↗</a></p>
+<p><a href="#setup-faucet">Hướng dẫn lệnh Faucet &amp; CLI ↗</a></p>
 <p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></p>
 <p class="small">Trang hướng dẫn này là tài liệu dành cho nhà phát triển và thử nghiệm. Không phải khuyến nghị gửi thanh toán hoặc bảo đảm bảo mật.</p>
 </section>
