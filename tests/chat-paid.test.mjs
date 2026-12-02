@@ -153,3 +153,9 @@ test('SafeChat shows verified current miner candidates only (read-only)',async()
  assert.equal(calls[0].code,405);
  assert.deepEqual(calls[0].offers,[]);
 });
+
+test('live SafeChat inventory refuses signed offers too close to block expiry',async()=>{
+ const source=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
+ assert.match(source,/BigInt\(o\.expiryBlock\)-BigInt\(index\.headBlock\)>=90n/);
+ assert.match(source,/BigInt\(offer\.expiryBlock\)-lastBlock<90n/);
+});

@@ -105,7 +105,7 @@ window.addEventListener('floptrace:verification-state',cost);
 $('send').disabled=true;
 refreshOffers();
 setInterval(()=>{
- if(lastVerifiedAt&&Date.now()-lastVerifiedAt>60000){
+ if(lastVerifiedAt&&Date.now()-lastVerifiedAt>30000){
   renderOffers({status:'NONE_VERIFIED',offers:[]});
   $('offerStatus').textContent='Bằng chứng cũ · bấm làm mới';
  }

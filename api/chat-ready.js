@@ -16,7 +16,8 @@ async function findReady(){
   api=await sdk.connectFlopApi(p.rpc,undefined,{expectedGenesisHash:p.expectedGenesisHash});
   const index=await discovery.discover();
   if(index.status!=='READ_ONLY')throw Error('Offer source unavailable');
-  const candidates=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP).slice(0,8);
+  const candidates=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP &&
+   BigInt(o.expiryBlock)-BigInt(index.headBlock)>=90n).slice(0,8);
   const verified=[];
   for(let i=0;i<candidates.length&&verified.length<3;i+=2){
    const result=await Promise.allSettled(candidates.slice(i,i+2).map(async offer=>{
@@ -29,7 +30,15 @@ async function findReady(){
     return {...offer,signatureVerified:true,endpointVerified:true,finalizedChainChecked:true,
      preflightVerifiedAt:new Date().toISOString(),paymentEnabled:false};
    }));
-   for(const item of result)if(item.status==='fulfilled'&&verified.length<3)verified.push(item.value);
+   const finalHash=await api.rpc.chain.getFinalizedHead();
+   const lastBlock=BigInt((await api.rpc.chain.getHeader(finalHash)).number.toString());
+   for(const item of result)if(item.status==='fulfilled'&&verified.length<3){
+    const offer=item.value;
+    // Ensure a human can still inspect and authorize a signed offer before expiry.
+    // A pass with only a dozen remaining blocks must never be advertised as ready.
+    if(BigInt(offer.expiryBlock)-lastBlock<90n)continue;
+    verified.push({...offer,remainingBlocksAtCheck:(BigInt(offer.expiryBlock)-lastBlock).toString()});
+   }
   }
   return {status:verified.length?'VERIFIED_READ_ONLY':'NONE_VERIFIED',
    offers:verified,examined:candidates.length,observedAt:new Date().toISOString(),
