@@ -1,0 +1,22 @@
+name: FLOP Testnet verified offers (no wallet)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/sdk-probe/**'
+      - '.github/workflows/flop-offer-verify.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix tools/sdk-probe --ignore-scripts --no-audit --no-fund
+      - run: node --check tools/sdk-probe/verify.mjs
+      - name: Inspect signed Testnet offers and finalized nonces (NO WALLET)
+        run: node tools/sdk-probe/verify.mjs
