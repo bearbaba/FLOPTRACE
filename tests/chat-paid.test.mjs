@@ -43,3 +43,31 @@ test('no production secret wallet or central payment is ever configured',async()
  const js=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
  assert.doesNotMatch(js,/addFromUri|addFromSeed|privateKey:|mnemonic:|new Keyring/);
 });
+
+test('WebSocket relay accepts same-origin visitor only and rejects malformed messages',async()=>{
+ const wsPkg=require('ws');
+ const server=backend.createServer();
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const port=server.address().port;
+ try{
+  const connection=new wsPkg.WebSocket('ws://127.0.0.1:'+port+'/',{
+   origin:'https://demo.vercel.app',headers:{Host:'demo.vercel.app'}
+  });
+  const out=await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error('websocket message deadline')),1500);
+   connection.on('error',reject);
+   connection.on('open',()=>connection.send('not-json'));
+   connection.on('message',raw=>{clearTimeout(timer);resolve(JSON.parse(String(raw)))});
+  });
+  assert.equal(out.type,'error');
+  assert.equal(out.error,'Malformed message');
+  connection.close();
+ }finally{await new Promise(resolve=>server.close(resolve))}
+});
+test('WebSocket has no auto-sign or auto-payment route',async()=>{
+ const code=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
+ assert.match(code,/maxPayload:16000/);
+ assert.match(code,/origin==='https:\/\/'\+host/);
+ assert.match(code,/requiresReview:true/);
+ assert.doesNotMatch(code,/Keyring\(|mnemonicToMiniSecret|signAndSend\(.*privateKey/);
+});
