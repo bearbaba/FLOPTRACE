@@ -22,7 +22,7 @@ function safeUrl(value){
     const url=new URL(value);
     if(url.protocol!=='https:'||url.username||url.password||url.hash||url.search||url.port||url.pathname!=='/')return false;
     const host=url.hostname.toLowerCase();
-    return host.includes('.')&&!host.endsWith('.local')&&!host.endsWith('.internal')&&!host.endsWith('.onion')&&
+    return host.includes('.')&&!host.endsWith('.local')&&!host.endsWith('.internal')&&!host.endsWith('.onion')&&!host.endsWith('.test')&&!host.endsWith('.invalid')&&!host.endsWith('.localhost')&&
       !/^\d+\.\d+\.\d+\.\d+$/.test(host)&&!host.includes(':');
   }catch{return false;}
 }
