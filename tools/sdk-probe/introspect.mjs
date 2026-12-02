@@ -13,3 +13,17 @@ for(const sub of ['@flop-labs/sdk/browser','@flop-labs/sdk/react']){
   try {const m=await import(sub);console.log('SUBPATH',sub,'works',Object.keys(m).slice(0,25));}
   catch(e){console.log('SUBPATH',sub,'ERROR',String(e.message).slice(0,240));}
 }
+
+const browserFile=root+'/'+(pkg.browser||'dist/bundle/index.esm.js');
+const stat=fs.statSync(browserFile);
+const bundleStart=fs.readFileSync(browserFile,'utf8').slice(0,650);
+console.log('BROWSER_BUNDLE',JSON.stringify({bytes:stat.size,first:bundleStart.slice(0,350),
+  browserFile,hasDirectSession:bundleStart.includes('runDirectSession')}));
+const mod=await import('@flop-labs/sdk/browser');
+console.log('BROWSER_RUNTIME',JSON.stringify({
+  hasRunDirectSession:typeof mod.runDirectSession==='function',
+  hasOffers:typeof mod.listDirectSessionOffers==='function',
+  hasProof:typeof mod.computeChannel?.fetchSessionInfoEvidence==='function',
+  hasConnect:typeof mod.connectFlopApi==='function',
+}));
+console.log('PROOF_VERIFY_FUNC',String(sdk.computeChannel.verifySessionInfoEvidence).slice(0,6500));
