@@ -24,3 +24,18 @@ for(const url of ['https://flopmesh.com/api/session-offers?limit=1','https://flo
     sample:typeof raw==='string'?raw.slice(0,140):''}));
  }catch(e){console.log('FEED_ERR',new URL(url).host,String(e?.message||e).slice(0,140))}
 }
+
+const base=root+'/dist/compute-channel';
+for(const name of fs.readdirSync(base,{recursive:true}).filter(x=>x.endsWith('.js'))){
+ try{
+  const source=fs.readFileSync(base+'/'+name,'utf8');
+  for(const needle of ['function modelIdentityHash(','function verifySessionInfoProof(','async function createDirectSessionRuntime(']){
+   const pos=source.indexOf(needle);
+   if(pos>=0)console.log('SDK_IMPL',name,needle,JSON.stringify(source.slice(pos,pos+3000)));
+  }
+  if(name==='direct-session.js'){
+   const pos=source.indexOf('const signed =');
+   if(pos>=0)console.log('OFFER_FLOW',JSON.stringify(source.slice(pos,pos+5500)));
+  }
+ }catch(e){}
+}
