@@ -3,11 +3,13 @@ const button=document.getElementById('verifyMiner');
 const info=document.getElementById('minerVerifyResult');
 const $=id=>document.getElementById(id);
 let generation=0,checking=false;
+function clearProof(){window.FLOPTRACE_VERIFIED=null;window.dispatchEvent(new Event('floptrace:verification-state'))}
 function notice(text,kind=''){
  info.textContent=text;
  info.className='hint'+(kind?' '+kind:'');
 }
 function reset(){
+ clearProof();
  generation++;
  checking=false;
  button.disabled=false;
@@ -21,7 +23,7 @@ async function check(){
  const amount=$('flopAmount').value.trim();
  if(!wallet)return notice('Kết nối SubWallet trước khi xác minh số dư và miner. Không cần ký.', 'warn');
  if(!selected)return notice('Chọn miner trước khi xác minh.', 'warn');
- if(!/^(0|[1-9]\d{0,2})(?:\.\d{1,18})?$/.test(amount))return notice('Số FLOP không hợp lệ (0–5 FLOP).','warn');
+ if(!/^(0|[1-9]\d{0,2})(?:\.\d{1,18})?$/.test(amount))return notice('Số FLOP không hợp lệ (0–3 FLOP khi thử trả phí).','warn');
  if(!/^0x[0-9a-f]{128}$/i.test(selected.minerSignature||''))return notice('Offer thiếu chữ ký để xác minh.','warn');
  const token=++generation;
  checking=true;
@@ -38,7 +40,11 @@ async function check(){
   if(token!==generation)return;
   if(res.ok&&data.status==='VERIFIED_READ_ONLY'&&data.miner===selected.miner){
    const clock=new Date(data.observedAt||Date.now()).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-   notice('ĐÃ XÁC MINH LÚC '+clock+': chữ ký/nonce, model, endpoint và số dư Testnet đạt yêu cầu tại thời điểm kiểm tra. Không phát sinh giao dịch. Chat trả phí vẫn chưa được mở.','good');
+   window.FLOPTRACE_VERIFIED={wallet,miner:selected.miner,endpoint:selected.endpoint,
+    modelHash:selected.modelHash,minerSignature:selected.minerSignature,
+    offerNonce:selected.offerNonce,flop:amount,verifiedAt:Date.now()};
+   window.dispatchEvent(new Event('floptrace:verification-state'));
+   notice('ĐÃ XÁC MINH LÚC '+clock+': chữ ký/nonce, model, endpoint và số dư Testnet đạt yêu cầu. Không có giao dịch. Kết quả dùng để mở nút thử chat trong 60 giây; backend sẽ kiểm tra lại.','good');
   }else if(res.status===429)notice('Bạn vừa kiểm tra miner này. Hãy thử lại sau.','warn');
   else notice('CHƯA XÁC MINH: '+String(data.message||data.reason||'Không có bằng chứng hợp lệ.').slice(0,220)+' Không gửi giao dịch.','warn');
  }catch(e){
@@ -49,6 +55,7 @@ async function check(){
  }
 }
 button.addEventListener('click',check);
+window.addEventListener('floptrace:offers-refreshed',reset);
 $('miner').addEventListener('change',reset);
 $('flopAmount').addEventListener('input',reset);
 $('accounts').addEventListener('change',reset);

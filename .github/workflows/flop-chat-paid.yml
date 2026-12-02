@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - 'api/chat-ws.js'
+      - 'api/chat-offers.js'
       - 'api/chat-preflight.js'
+      - 'lib/miner-hosts.cjs'
       - 'chat/**'
       - 'package.json'
       - 'tests/chat-paid.test.mjs'
@@ -21,6 +23,8 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node --check api/chat-ws.js
+      - run: node --check api/chat-offers.js
+      - run: node --check lib/miner-hosts.cjs
       - run: node --check chat/pay.js
       - run: node --check chat/verify.js
       - run: node --check api/chat-preflight.js

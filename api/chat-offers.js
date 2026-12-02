@@ -8,6 +8,7 @@ const SCALE=10n**18n;
 const HASH=/^0x[0-9a-f]{64}$/i;
 const SIG=/^0x[0-9a-f]{128}$/i;
 const SS58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
+const {hostAllowed}=require('../lib/miner-hosts.cjs');
 const MODEL=/^[a-z0-9./_-]{3,100}$/i;
 function decimalUnits(x) {
   if(typeof x!=='string'||!/^(0|[1-9]\d{0,38})$/.test(x))return null;
@@ -55,7 +56,7 @@ function parse(catalog,index,head){
     const model=models.get(o.modelHash.toLowerCase()+':'+o.precision);
     const escrow=decimalUnits(o.minEscrow),expiry=decimalUnits(o.expiry),nonce=decimalUnits(o.nonce);
     if(!model||escrow===null||escrow===0n||expiry===null||expiry<=BigInt(head)||nonce===null)continue;
-    if(!safeUrl(row.endpoint)||row.routable!==true||row.capacity_fits!==true||
+    if(!safeUrl(row.endpoint)||!hostAllowed(row.endpoint)||row.routable!==true||row.capacity_fits!==true||
         !Number.isFinite(row.capacity_free_slots)||row.capacity_free_slots<1)continue;
     const key=o.miner+'|'+o.modelHash+'|'+row.endpoint;
     if(seen.has(key))continue;seen.add(key);
@@ -95,7 +96,7 @@ async function handler(req,res) {
   try{
     const state=await discover();
     return res.status(200).json({...state,source:'third-party-unsigned-view',
-      disclaimer:'Offers have NOT been cryptographically verified. No wallet action or payment is possible through this page.',
+      disclaimer:'Miner offers shown use reviewed HTTPS host patterns but have NOT yet been cryptographically verified; read-only discovery never charges a wallet.',
       paymentEnabled:false,chatEnabled:false});
   }catch{return res.status(503).json({status:'UNAVAILABLE',offers:[],paymentEnabled:false,chatEnabled:false});}
 }

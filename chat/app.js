@@ -19,13 +19,14 @@ function cost(){
  if(v===null||v<=0n){el.textContent='Số FLOP không hợp lệ.';el.className='hint warn';return}
  const enough=v>=units(offer.minimumFlop);
  el.textContent=(enough?'Số nhập đạt mức ký quỹ công bố.':'Dưới mức ký quỹ tối thiểu ('+offer.minimumFlop+' FLOP).')+
-   ' Chưa xác minh offer đã chọn; không thể thanh toán.';
+   (window.FLOPTRACE_VERIFIED?.miner===offer.miner?' Đã kiểm tra miner gần đây; backend sẽ xác minh lại trước ký.':' Hãy kiểm tra miner miễn phí trước khi ký thanh toán.');
  el.className='hint'+(enough?' good':' warn');
 }
 function renderOffers(data){
+ const previous=currentOffer();
  offers=data.status==='READ_ONLY'&&Array.isArray(data.offers)?data.offers:[];
  const select=$('miner');
- const old=select.value,options=[];
+ const options=[];
  for(let i=0;i<offers.length;i++){
    const o=offers[i];
    const option=document.createElement('option');option.value=String(i);
@@ -34,14 +35,17 @@ function renderOffers(data){
  }
  select.replaceChildren();
  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Chọn miner / model';select.append(placeholder,...options);
- if(old!==''&&Number(old)<offers.length)select.value=old;
- if(!offers.length)select.value='';
+ const kept=previous?offers.findIndex(x=>x.miner===previous.miner&&
+   x.offerNonce===previous.offerNonce&&x.minerSignature===previous.minerSignature&&
+   x.endpoint===previous.endpoint):-1;
+ select.value=kept>=0?String(kept):'';
  const detail=offers.length
   ?offers.length+' offers phù hợp cấu trúc · chưa xác minh chữ ký, endpoint hoặc khả năng thanh toán.'
   :data.status==='READ_ONLY'?'Chưa tìm thấy offer phù hợp. Hãy thử làm mới sau.':'Chưa xác minh được Testnet hoặc nguồn dữ liệu đang lỗi.';
  $('offerStatus').textContent=data.status==='READ_ONLY'?(offers.length+' offers · chưa xác minh'):'Testnet data unavailable';
  ui(detail,offers.length?'':'warn');
  cost();
+ window.dispatchEvent(new Event('floptrace:offers-refreshed'));
 }
 async function refreshOffers(){
  $('refresh').disabled=true;$('offerStatus').textContent='Đang kiểm tra Testnet…';
@@ -95,6 +99,7 @@ $('miner').addEventListener('change',()=>{
  cost();
 });
 $('flopAmount').addEventListener('input',cost);
+window.addEventListener('floptrace:verification-state',cost);
 $('send').disabled=true;
 refreshOffers();
 

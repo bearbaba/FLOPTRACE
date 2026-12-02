@@ -7,18 +7,12 @@ const {randomBytes}=require('node:crypto');
 const NET_GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const MAX_FLOP=5000000000000000000n, FEE_RESERVE=100000000000000000n;
 const INDEX='https://flopmesh.com',CATALOG='https://gateway.testnet.flop.network/v1/models';
-const SAFE_HOSTS=['.flopmesh.com','.f.tensormesh.app','.technocore-lab.com','.outcrop.vc','.gpupark.xyz'];
+const {hostAllowed}=require('../lib/miner-hosts.cjs');
 const SS58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/,HEX=/^0x[0-9a-f]{64}$/i,SIG=/^0x[0-9a-f]{128}$/i;
 const activeIPs=new Map();
 function fromDecimal(v){
  if(typeof v!=='string'||!/^(?:0|[1-9]\d{0,2})(?:\.\d{1,18})?$/.test(v))throw Error('Invalid FLOP amount');
  const [a,b='']=v.split('.');return BigInt(a)*10n**18n+BigInt(b.padEnd(18,'0'));
-}
-function hostAllowed(x){
- try{const u=new URL(x);const h=u.hostname.toLowerCase();
-   return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&(!u.port||u.port==='443')&&u.pathname==='/'&&
-     SAFE_HOSTS.some(s=>h.endsWith(s))&&h.split('.').length>=3;
- }catch{return false}
 }
 function bytes(x){if(!HEX.test(x||''))throw Error('Invalid on-chain identity hash');return Buffer.from(x.slice(2),'hex')}
 function toHex(x){return typeof x==='string'?x.toLowerCase():'0x'+Buffer.from(x).toString('hex')}
@@ -65,7 +59,8 @@ async function identityAtFinality(api,model,hash,precision){
 }
 async function preflight(data,api,sdk,util){
  if(!data||!SS58.test(data.wallet||'')||!SS58.test(data.miner||'')||typeof data.model!=='string'||data.model.length>110)throw Error('Invalid wallet/miner/model');
- if(!hostAllowed(data.endpoint)||!SIG.test(data.minerSignature||'')||!HEX.test(data.modelHash||'')||!HEX.test(data.enclaveKey||''))throw Error('Untrusted miner venue or signed-offer identity');
+ if(!hostAllowed(data.endpoint))throw Error('Miner endpoint is not in the reviewed HTTPS host list. No payment made.');
+ if(!SIG.test(data.minerSignature||'')||!HEX.test(data.modelHash||'')||!HEX.test(data.enclaveKey||''))throw Error('Malformed signed-offer identity. No payment made.');
  if(!Number.isInteger(data.precision)||data.precision<0||data.precision>5||typeof data.prompt!=='string'||!data.prompt.trim()||data.prompt.length>1000)throw Error('Invalid prompt/precision');
  const escrow=fromDecimal(data.flop);
  if(escrow>MAX_FLOP||escrow<10000000000000000n)throw Error('Allowed escrow: 0.01–5 FLOP. No payment made');

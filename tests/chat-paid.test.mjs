@@ -105,3 +105,33 @@ test('paid pilot locked to exact Testnet address and 3 FLOP maximum',async()=>{
  assert.match(browser,/amount<=3n\*10n\*\*18n/);
  assert.match(config,/wallet===process.env.FLOPTRACE_ALLOWED_WALLET/);
 });
+
+test('pilot host policy allows only exact reviewed new endpoint and rejects lookalikes',async()=>{
+ const offer=require('../api/chat-offers.js');
+ assert.equal(backend.hostAllowed('https://neuf-05.trenddddd.com/'),true);
+ for(const x of [
+   'https://neuf-04.trenddddd.com/',
+   'https://ada-02.trenddddd.com/',
+   'https://neuf-05.trenddddd.com.evil.example/',
+   'https://neuf-05.trenddddd.com:8080/',
+   'http://neuf-05.trenddddd.com/',
+   'https://neuf-05.trenddddd.com/steal',
+   'https://127.0.0.1/',
+   'https://miner-01.technocore-lab.com.attacker.net/'
+ ])assert.equal(backend.hostAllowed(x),false,x);
+ const src=await readFile(new URL('../api/chat-offers.js',import.meta.url),'utf8');
+ assert.match(src,/!hostAllowed\(row\.endpoint\)/);
+ assert.equal(typeof offer.parse,'function');
+});
+test('UI requires fresh preflight proof; no speculative chat bubble before a confirmed reply',async()=>{
+ const pay=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
+ const verify=await readFile(new URL('../chat/verify.js',import.meta.url),'utf8');
+ const app=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
+ assert.match(pay,/proofMatches\(offer,wallet/);
+ assert.match(pay,/Date\.now\(\)-p\.verifiedAt<60000/);
+ assert.match(pay,/if\(!proofMatches\(o,wallet,budget\)\)/);
+ assert.doesNotMatch(pay,/status\('Đang kết nối phiên Testnet…'\);\s*message\('user',prompt\)/);
+ assert.match(pay,/if\(data\.reply\)\{/);
+ assert.match(verify,/window\.FLOPTRACE_VERIFIED=/);
+ assert.match(app,/floptrace:offers-refreshed/);
+});

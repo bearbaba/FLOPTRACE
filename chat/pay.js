@@ -15,6 +15,13 @@ function raw(v){
  return BigInt(a)*10n**18n+BigInt(b.padEnd(18,'0'));
 }
 function safeSend(message){if(socket?.readyState===1)socket.send(JSON.stringify(message))}
+function proofMatches(o,wallet,flop){
+ const p=window.FLOPTRACE_VERIFIED;
+ return !!p&&!!o&&!!wallet&&p.wallet===wallet&&p.miner===o.miner&&
+  p.endpoint===o.endpoint&&p.modelHash===o.modelHash&&
+  p.minerSignature===o.minerSignature&&p.offerNonce===o.offerNonce&&
+  p.flop===flop&&Date.now()-p.verifiedAt>=0&&Date.now()-p.verifiedAt<60000;
+}
 function status(message,warning=false){
  const out=$('paymentStatus');
  out.textContent=message;out.dataset.warning=String(warning);
@@ -30,9 +37,10 @@ function readiness(){
  const wallet=app()?.getWallet?.();
  const locked=!!journal();
  const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=3n*10n**18n;
+ const verified=proofMatches(offer,wallet,$('flopAmount').value.trim());
  const button=$('send');
- button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
- button.textContent=!paymentEnabled?'Chat thử chỉ dành cho ví được cấp phép':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':valid?'Chat với miner · Ký SubWallet':'Chọn ví, miner và FLOP';
+ button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!verified||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
+ button.textContent=!paymentEnabled?'Chat thử chỉ dành cho ví được cấp phép':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':!valid?'Chọn ví, miner và FLOP':!verified?'Kiểm tra miner miễn phí trước khi gửi':'Chat với miner · Ký SubWallet';
  if(locked&&!active){
   const saved=journal();
   const id=/^0x[0-9a-f]{64}$/i.test(saved?.channelId||'')?saved.channelId:null;
@@ -50,6 +58,7 @@ async function start(){
  if(!wallet||!ext||!validOffer(o)||!prompt||prompt.length>1000)return;
  const amount=raw(budget),min=raw(o.minimumFlop);
  if(amount===null||amount<min||amount>3n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn thử nghiệm 3 Test FLOP.',true);
+ if(!proofMatches(o,wallet,budget))return status('Hãy bấm kiểm tra miner miễn phí và nhận ĐÃ XÁC MINH trước khi gửi. Kết quả có hiệu lực 60 giây.',true);
  const terms=[
   'Bạn đang thử một phiên AI THẬT trên FLOP TESTNET.',
   'Ví: '+wallet,'Miner: '+o.miner,'Model: '+o.model,'Endpoint: '+o.endpoint,
@@ -58,8 +67,8 @@ async function start(){
   'Mọi chữ ký đều cần bạn xác nhận riêng trong SubWallet. Tiếp tục?'].join('\n');
  if(!window.confirm(terms))return;
  active=true;readiness();
- status('Đang kết nối phiên Testnet…');
- message('user',prompt);
+ status('Đang kết nối và xác minh phiên Testnet. Chưa gửi prompt hoặc thanh toán.');
+ let displayed=false;
  try{
   socket=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/chat-ws');
   const timeout=setTimeout(()=>{if(socket?.readyState!==1)socket?.close()},12000);
@@ -94,7 +103,10 @@ async function start(){
    }
    if(data.type==='result'){
     $('approvePay').hidden=true;signRequest=null;
-    if(data.reply)message('assistant',String(data.reply).slice(0,10000));
+    if(data.reply){
+      if(!displayed){message('user',prompt);displayed=true}
+      message('assistant',String(data.reply).slice(0,10000));
+    }
     if(data.finalized===true){
       const saved=journal();
       if(saved&&saved.channelId===data.channelId)localStorage.removeItem(JOURNAL);
@@ -159,6 +171,7 @@ window.addEventListener('load',()=>{
  }
  void updateEligibility();
  setInterval(updateEligibility,1200);
+ window.addEventListener('floptrace:verification-state',readiness);
  $('send').addEventListener('click',start);
  $('approvePay').addEventListener('click',approve);
  for(const id of ['miner','flopAmount','prompt','accounts'])$(id)?.addEventListener('input',readiness);

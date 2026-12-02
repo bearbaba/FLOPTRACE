@@ -9,6 +9,8 @@ let active=0;
 const recent=new Map();
 const safeError=e=>{
  const s=String(e?.message||e||'');
+ if(/not in the reviewed HTTPS host list|endpoint is not/i.test(s))return ['ENDPOINT_UNSUPPORTED','Endpoint HTTPS của miner chưa được hỗ trợ. Không có giao dịch.'];
+ if(/malformed signed-offer identity/i.test(s))return ['OFFER_INVALID','Offer thiếu thông tin chữ ký/danh tính hợp lệ. Không có giao dịch.'];
  if(/not enough|balance|fee buffer/i.test(s))return ['BALANCE_INSUFFICIENT','Ví chưa đủ Test FLOP để trả ký quỹ và dự phòng phí mạng.'];
  if(/nonce|offer|capacity|calibration|expiry|expired|routable|matching/i.test(s))return ['OFFER_NOT_CURRENT','Offer hết hạn hoặc chưa được xác minh tại block finalized.'];
  if(/proof|enclave|session.info|endpoint/i.test(s))return ['ENDPOINT_UNVERIFIED','Không xác minh được bằng chứng endpoint của miner.'];
