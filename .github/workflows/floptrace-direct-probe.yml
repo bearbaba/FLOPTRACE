@@ -1,0 +1,26 @@
+name: FLOPTRACE direct offers safe checks
+on:
+  pull_request:
+    paths:
+      - 'scripts/flop-direct-probe.mjs'
+      - 'tests/flop-direct-probe.test.mjs'
+      - '.github/workflows/floptrace-direct-probe.yml'
+  push:
+    paths:
+      - 'scripts/flop-direct-probe.mjs'
+      - 'tests/flop-direct-probe.test.mjs'
+      - '.github/workflows/floptrace-direct-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/flop-direct-probe.mjs
+      - run: node --test tests/flop-direct-probe.test.mjs
