@@ -33,3 +33,10 @@ console.log('CHANNEL_ID_API',JSON.stringify({inNamespace:typeof sdk.computeChann
 console.log('OFFER_OPEN_CALL',String(sdk.computeChannel.offerOpenCall).slice(0,2500));
 
 console.log('RUNTIME_EXPORTS',JSON.stringify({root:typeof sdk.createDirectSessionRuntime,nested:typeof sdk.computeChannel?.createDirectSessionRuntime,modelHash:typeof sdk.computeChannel?.modelIdentityHash}));
+
+const directFile=root+'/dist/compute-channel/direct-session.js';
+const d=fs.readFileSync(directFile,'utf8');
+for(const term of ['const signed = offers.find','const signed=','if (signed) {','via === "offer"','onVerified','const result =','onPrepared']){
+ const k=d.indexOf(term);if(k>=0)console.log('DIRECT_IMPL',JSON.stringify({term,code:d.slice(Math.max(0,k-400),Math.min(d.length,k+3600))}));
+}
+console.log('CHANNEL_ID_FN',String(sdk.computeChannel.channelIdV1).slice(0,1400));
