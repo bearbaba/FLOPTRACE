@@ -8,6 +8,7 @@
 <meta name="description" content="FLOPTRACE Testnet wallet and miner offer discovery — community preview without paid transactions.">
 <link rel="stylesheet" href="/chat/style.css">
 <script type="module" src="/chat/app.js"></script>
+<script type="module" src="/chat/pay.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Đến nội dung</a>
@@ -28,18 +29,21 @@
 <header class="top"><div><span class="crumb">FLOPTRACE /</span> <strong>AI Chat</strong><span class="pill">Testnet</span></div><div id="topWallet" class="user-pill">Chưa kết nối ví</div></header>
 <main id="main">
 <section class="intro"><div class="mini">AI COMPUTE · PUBLIC PREVIEW</div><h1>Chat với miner,<br><em>ví của bạn tự trả phí.</em></h1>
-<p>Chọn ví SubWallet, xem miner đang công bố và ước tính FLOP. Đây là bản kiểm tra công khai: chưa thực hiện thanh toán hoặc gửi yêu cầu AI.</p>
+<p>Chọn ví SubWallet, xem miner đang công bố và ước tính FLOP. Bản beta Testnet: người dùng tự xác nhận từng chữ ký bằng SubWallet. Một phiên có thể tốn toàn bộ escrow, không bảo đảm hoàn tiền.</p>
 </section>
 <div class="layout">
 <div class="panel chat">
 <div class="panelhead"><h2>Cuộc trò chuyện</h2><span class="status" id="offerStatus">Đang tải offers…</span></div>
 <div class="conversation">
-<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash hoặc cài Node.js. Mỗi người tự dùng ví của mình. Chức năng gửi trả phí đang được khóa cho đến khi xác minh xong chữ ký miner, trình duyệt và thanh toán Testnet.</p>
+<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash hoặc cài Node.js. Mỗi người tự dùng ví của mình. Trước khi trả phí, hệ thống kiểm tra offer đã ký, trạng thái chain và bằng chứng endpoint. Kết quả và settlement vẫn cần được đối chiếu on-chain.</p>
 <div class="steps"><span>1 · Connect Wallet</span><span>2 · Chọn miner</span><span>3 · Chọn FLOP</span><span>4 · Chat sau khi xác minh</span></div></div>
 <div class="composer">
 <label for="prompt">Câu hỏi của bạn <small>(chỉ lưu trong tab này, không được gửi lên server)</small></label>
 <textarea id="prompt" maxlength="1000" rows="3" placeholder="Ask anything about FLOP Network…"></textarea>
-<div class="composer-bottom"><span id="privacy">Không chuyển prompt hoặc khóa ví ra ngoài.</span><button id="send" disabled aria-disabled="true" type="button">Chưa bật gửi trả phí</button></div>
+<div class="composer-bottom"><span id="privacy">Ký ví tại SubWallet; prompt sẽ đi qua máy chủ FLOPTRACE rồi đến miner khi bạn xác nhận.</span><button id="send" disabled type="button">Kiểm tra ví và miner…</button></div>
+<div id="paymentStatus" class="payment-status" role="status" aria-live="polite">Chỉ sử dụng ví Testnet riêng và kiểm tra phí mỗi lần ký.</div>
+<button id="approvePay" class="primary" hidden type="button">Kiểm tra & ký bằng SubWallet</button>
+<a id="reviewSession" hidden target="_blank" rel="noopener noreferrer" class="faucet" href="https://testnet.flopscan.io/">Kiểm tra channel chưa xác minh trên Explorer ↗</a>
 </div></div>
 <div class="panel controls">
 <div class="panelhead"><h2>Kết nối & lựa chọn</h2><span class="small-dot"></span></div>
@@ -63,7 +67,7 @@
  <div class="amount"><input id="flopAmount" inputmode="decimal" type="text" value="1" maxlength="20" aria-describedby="costStatus"><strong>FLOP</strong></div>
  <div id="costStatus" class="hint">Chưa chọn miner.</div>
 </div>
-<div class="warning"><strong>Thanh toán chưa mở</strong><p>Danh sách chỉ để kiểm tra. FLOPTRACE chưa thực hiện inference, chưa xác nhận settlement hay Agent Voucher. Không chia sẻ mã khôi phục ví.</p></div>
+<div class="warning"><strong>Thử nghiệm trả phí Testnet · Có rủi ro mất escrow</strong><p>Không tự động ký. Miner có thể nhận prompt, và FLOPTRACE xử lý dữ liệu phiên trong lúc chạy. Nếu WebSocket mất kết nối hoặc settlement chưa rõ, app sẽ khóa trả phí tiếp và yêu cầu kiểm tra trên Explorer. Không dùng ví có tiền thật; tuyệt đối không nhập seed phrase.</p></div>
 <a class="faucet" href="https://faucet.flop.network/" rel="noopener noreferrer" target="_blank">FLOP Faucet chính thức ↗</a>
 </div>
 </div>

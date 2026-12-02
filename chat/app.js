@@ -1,7 +1,7 @@
 // FLOPTRACE Testnet portal — wallet permissions and public miner metadata ONLY.
 // No wallet signing, payments, or inference requests.
 const $=id=>document.getElementById(id);
-let offers=[],accounts=[],connected='';
+let offers=[],accounts=[],connected='',walletExt=null;
 const B58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
 function short(s){return s?s.slice(0,8)+'…'+s.slice(-7):'—'}
 function ui(text,kind=''){const el=$('minerInfo');el.textContent=text;el.className='hint'+(kind?' '+kind:'')}
@@ -60,6 +60,7 @@ async function connect(){
   const provider=window.injectedWeb3?.['subwallet-js'];
   if(!provider)throw Error('Không tìm thấy tiện ích SubWallet. Hãy cài SubWallet và mở lại trang.');
   const ext=await provider.enable('FLOPTRACE Testnet');
+  walletExt=ext;
   const visible=await ext.accounts.get();
   accounts=Array.isArray(visible)?visible.filter(x=>B58.test(x?.address||'')&&x.type!=='ethereum'):[];
   if(!accounts.length)throw Error('SubWallet chưa cấp tài khoản SS58. Hãy chọn ví Substrate Testnet.');
@@ -77,7 +78,7 @@ async function connect(){
  finally{btn.disabled=false}
 }
 function disconnect(){
- connected='';accounts=[];$('accounts').replaceChildren();$('accounts').hidden=true;
+ connected='';walletExt=null;accounts=[];$('accounts').replaceChildren();$('accounts').hidden=true;
  $('connect').hidden=false;$('disconnect').hidden=true;$('topWallet').textContent='Chưa kết nối ví';
  msg('Đã ngắt trong FLOPTRACE. Muốn thu hồi quyền truy cập, vào Manage website access trong SubWallet.');
 }
@@ -96,3 +97,5 @@ $('miner').addEventListener('change',()=>{
 $('flopAmount').addEventListener('input',cost);
 $('send').disabled=true;
 refreshOffers();
+
+window.FLOPTRACE_CHAT={getWallet:()=>connected,getExtension:()=>walletExt,currentOffer};
