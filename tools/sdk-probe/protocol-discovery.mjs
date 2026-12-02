@@ -39,3 +39,14 @@ for(const name of fs.readdirSync(base,{recursive:true}).filter(x=>x.endsWith('.j
   }
  }catch(e){}
 }
+
+for(const name of fs.readdirSync(base,{recursive:true}).filter(x=>x.endsWith('.js'))){
+  try{
+    const content=fs.readFileSync(base+'/'+name,'utf8');
+    for(const term of ['modelIdentityHash','verifySessionInfoEvidence','resolveIdentity()']){
+      const pos=content.indexOf(term);
+      if(pos>=0 && (name.includes('session-info')||name.includes('direct-session-chain')))
+        console.log('MODEL_CODE',name,term,JSON.stringify(content.slice(Math.max(0,pos-450),pos+4200)));
+    }
+  }catch{}
+}
