@@ -24,6 +24,9 @@ test('web client requires user-approved SubWallet signatures and persists journa
  assert.match(js,/localStorage\.setItem\(JOURNAL/);
  assert.match(js,/intent-persisted/);
  assert.match(api,/await requirePersisted/);
+ assert.match(api,/const predictedChannelId=toHex/);
+ assert.match(api,/signedOffer!==t.signature/);
+ assert.doesNotMatch(api,/beforeOpen:async/);
  assert.match(api,/via:'offer'/);
  assert.match(api,/fetchSessionInfoEvidence/);
  assert.match(api,/listDirectSessionOffers/);
@@ -90,4 +93,14 @@ test('public read-only offer preflight is same-origin and never signs a wallet',
  assert.match(js,/api\/chat-preflight/);
  assert.match(js,/ĐÃ XÁC MINH/);
  assert.doesNotMatch(js,/\.signPayload|\.signRaw|signAndSend/);
+});
+
+test('paid pilot locked to exact Testnet address and 3 FLOP maximum',async()=>{
+ const api=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
+ const browser=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
+ const config=await readFile(new URL('../api/chat-config.js',import.meta.url),'utf8');
+ assert.match(api,/FLOPTRACE_ALLOWED_WALLET/);
+ assert.match(api,/3000000000000000000n/);
+ assert.match(browser,/amount<=3n\*10n\*\*18n/);
+ assert.match(config,/wallet===process.env.FLOPTRACE_ALLOWED_WALLET/);
 });

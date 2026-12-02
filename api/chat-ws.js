@@ -145,7 +145,9 @@ function createServer(){
     api=localApi;
     send(ws,{type:'stage',stage:'verifying',message:'Checking finalized offers, miner proof and wallet balance…'});
     const t=await preflight(data,localApi,sdk,util);
-    if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Miner proof verified in read-only mode; live payments remain disabled until SDK runtime and recovery are validated. No channel opened.');
+    if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Paid pilot is not enabled. No channel opened.');
+    if(!process.env.FLOPTRACE_ALLOWED_WALLET || t.wallet!==process.env.FLOPTRACE_ALLOWED_WALLET)throw Error('This paid Testnet pilot is restricted to the test wallet owner. No channel opened.');
+    if(t.escrow>3000000000000000000n)throw Error('Pilot escrow cap is 3 Test FLOP. No channel opened.');
     connectedWallet=t.wallet;
     send(ws,{type:'stage',stage:'ready',message:'Miner offer, calibration and endpoint proof checked. Please review every SubWallet signature.'});
     if(typeof sdk.computeChannel.channelIdV1!=='function')throw Error('SDK cannot persist offer channel intent safely; no payment made');
@@ -154,6 +156,10 @@ function createServer(){
       if(payload.address!==t.wallet||String(payload.genesisHash).toLowerCase()!==NET_GENESIS)throw Error('Wallet/genesis mismatch in SDK signer');
       const call=localApi.registry.createType('Call',payload.method);
       if(String(call.section)!=='computeChannel'||!['openChannelWithOffer','openChannelWithProfiledOffer','settle','forceSettle','finalize','timeout','expireForceOpen'].includes(String(call.method)))throw Error('Non-computeChannel signing request rejected');
+      if(['openChannelWithOffer','openChannelWithProfiledOffer'].includes(String(call.method))){
+       const signedOffer=call.args[1]?.toHex?.()?.toLowerCase();
+       if(signedOffer!==t.signature)throw Error('SDK selected a different offer: payment signature refused');
+      }
       return ask('payload',payload);
      },
      signRaw:async payload=>{
@@ -161,19 +167,16 @@ function createServer(){
       return ask('raw',payload);
      }
     }};
+    // Persist deterministic channel ID before ANY signature. The current SDK has no offer-mode onPrepared hook.
+    const predictedChannelId=toHex(sdk.computeChannel.channelIdV1(localApi.genesisHash.toU8a(),
+      util.decodeAddress(t.wallet),util.decodeAddress(t.miner),BigInt(t.offer.nonce.toString())));
+    await requirePersisted({channelId:predictedChannelId,wallet:t.wallet,miner:t.miner,model:data.model,
+      escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
     let verifiedReply='';
     const result=await sdk.runDirectSession({api:localApi,signer,miner:t.miner,model:data.model,
      endpoint:data.endpoint,indexerUrl:INDEX,via:'offer',maxFlop:t.escrow,
      maxTokens:64,chat:{version:'flop.chat-turn.v2',model:data.model,
        messages:[{role:'system',content:'Answer concisely and accurately.'},{role:'user',content:data.prompt.trim()}],max_tokens:64},
-     beforeOpen:async(method,args)=>{
-      if(!['openChannelWithOffer','openChannelWithProfiledOffer'].includes(method)||toHex(args[1])!==t.signature)
-        throw Error('Selected signed offer changed before payment');
-      const channelId=toHex(sdk.computeChannel.channelIdV1(localApi.genesisHash.toU8a(),
-        util.decodeAddress(t.wallet),util.decodeAddress(t.miner),BigInt(t.offer.nonce.toString())));
-      await requirePersisted({channelId,wallet:t.wallet,miner:t.miner,model:data.model,
-        escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
-     },
      onVerified:async receipt=>{
       try{const raw=new TextDecoder().decode(receipt.output),obj=JSON.parse(raw.slice(raw.indexOf('{')));
         verifiedReply=String(obj?.content??obj?.message?.content??obj?.choices?.[0]?.message?.content??'').slice(0,10000);
@@ -183,6 +186,7 @@ function createServer(){
     });
     send(ws,{type:'stage',stage:'settlement-reported',message:'SDK reported settlement. Checking finalized chain…'});
     const id=toHex(result.channelId);
+    if(id!==predictedChannelId)throw Error('SDK returned unexpected channel id; keep recovery journal locked');
     const final=await confirmSettlement(localApi,id,result.settleTx||result.settlement?.txHash);
     send(ws,{type:'result',finalized:final,channelId:id,reply:String(result.reply||verifiedReply||'').slice(0,10000),
       settleTx:String(result.settleTx||result.settlement?.txHash||''),

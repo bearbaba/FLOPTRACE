@@ -2,7 +2,7 @@
 const JOURNAL='floptrace:pending-paid-session:v1';
 const GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const $=id=>document.getElementById(id);
-let active=false,socket=null,signRequest=null,paymentEnabled=false;
+let active=false,socket=null,signRequest=null,paymentEnabled=false,lastWallet='',configPending=0;
 const app=()=>window.FLOPTRACE_CHAT;
 function journal(){try{return JSON.parse(localStorage.getItem(JOURNAL)||'null')}catch{return{unknown:true}}}
 function validOffer(o){return !!o&&/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/.test(o.miner||'')&&
@@ -29,10 +29,10 @@ function readiness(){
  const amount=raw($('flopAmount')?.value.trim());
  const wallet=app()?.getWallet?.();
  const locked=!!journal();
- const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=5n*10n**18n;
+ const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=3n*10n**18n;
  const button=$('send');
  button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
- button.textContent=!paymentEnabled?'Thanh toán chưa mở · Testnet preview':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':valid?'Chat với miner · Ký SubWallet':'Chọn ví, miner và FLOP';
+ button.textContent=!paymentEnabled?'Chat thử chỉ dành cho ví được cấp phép':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':valid?'Chat với miner · Ký SubWallet':'Chọn ví, miner và FLOP';
  if(locked&&!active){
   const saved=journal();
   const id=/^0x[0-9a-f]{64}$/i.test(saved?.channelId||'')?saved.channelId:null;
@@ -49,7 +49,7 @@ async function start(){
  const budget=$('flopAmount').value.trim(),prompt=$('prompt').value.trim();
  if(!wallet||!ext||!validOffer(o)||!prompt||prompt.length>1000)return;
  const amount=raw(budget),min=raw(o.minimumFlop);
- if(amount===null||amount<min||amount>5n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn 5 Test FLOP.',true);
+ if(amount===null||amount<min||amount>3n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn thử nghiệm 3 Test FLOP.',true);
  const terms=[
   'Bạn đang thử một phiên AI THẬT trên FLOP TESTNET.',
   'Ví: '+wallet,'Miner: '+o.miner,'Model: '+o.model,'Endpoint: '+o.endpoint,
@@ -140,11 +140,25 @@ async function approve(){
  }finally{signRequest=null;$('approvePay').hidden=true;$('approvePay').disabled=false}
 }
 window.addEventListener('load',()=>{
- fetch('/api/chat-config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{
-   paymentEnabled=x?.paymentsEnabled===true;
-   if(!paymentEnabled)status('Preflight miner đang hoạt động; chat trả phí chưa được mở cho đến khi xác minh được giao dịch và recovery trên Testnet.',true);
-   readiness();
- }).catch(()=>{paymentEnabled=false;readiness()});
+ async function updateEligibility(){
+  const wallet=app()?.getWallet?.()||'';
+  if(wallet===lastWallet)return;
+  lastWallet=wallet; paymentEnabled=false;readiness();
+  const n=++configPending;
+  if(!wallet)return;
+  try{
+    const res=await fetch('/api/chat-config?wallet='+encodeURIComponent(wallet),{cache:'no-store'});
+    const info=res.ok?await res.json():null;
+    if(n!==configPending)return;
+    paymentEnabled=info?.paymentsEnabled===true&&info.network==='testnet'&&info.pilotOnly===true;
+    status(paymentEnabled?'Chế độ thử nghiệm 1 ví đã mở. Test FLOP có thể bị khóa hoặc mất nếu phiên lỗi; ký từng giao dịch bằng SubWallet.':'Chỉ cho phép ví thử nghiệm đã cấp phép. Chưa có giao dịch.');
+    readiness();
+  }catch{
+    if(n===configPending){paymentEnabled=false;readiness()}
+  }
+ }
+ void updateEligibility();
+ setInterval(updateEligibility,1200);
  $('send').addEventListener('click',start);
  $('approvePay').addEventListener('click',approve);
  for(const id of ['miner','flopAmount','prompt','accounts'])$(id)?.addEventListener('input',readiness);

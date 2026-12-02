@@ -30,16 +30,16 @@
 <header class="top"><div><span class="crumb">FLOPTRACE /</span> <strong>AI Chat</strong><span class="pill">Testnet</span></div><div id="topWallet" class="user-pill">Chưa kết nối ví</div></header>
 <main id="main">
 <section class="intro"><div class="mini">AI COMPUTE · PUBLIC PREVIEW</div><h1>Khám phá miner,<br><em>xác minh trước khi chat.</em></h1>
-<p>Chọn SubWallet, duyệt offer và xác minh miner trên Testnet mà không ký hoặc chuyển FLOP. Chat trả phí đang khóa cho đến khi có một phiên inference và settlement thực sự được kiểm chứng.</p>
+<p>Chọn SubWallet, duyệt offer và xác minh miner trên Testnet mà không ký hoặc chuyển FLOP. Thanh toán Testnet thử nghiệm chỉ mở cho ví được cấp phép; mỗi chữ ký do chủ ví xác nhận. Có rủi ro mất escrow nếu phiên thất bại.</p>
 </section>
 <div class="layout">
 <div class="panel chat">
 <div class="panelhead"><h2>Cuộc trò chuyện</h2><span class="status" id="offerStatus">Đang tải offers…</span></div>
 <div class="conversation">
-<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash hoặc cài Node.js. Mỗi người tự dùng ví của mình. Bạn có thể kiểm tra chữ ký offer và bằng chứng endpoint không tốn FLOP. Chưa hỗ trợ gửi inference từ trang này; khi mở thanh toán sau này, cần xác minh settlement on-chain.</p>
+<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash hoặc cài Node.js. Mỗi người tự dùng ví của mình. Bạn có thể kiểm tra chữ ký offer và bằng chứng endpoint không tốn FLOP. Nếu ví được cấp phép, bạn có thể thử một phiên thật với miner đã xác minh. Nếu không, chỉ dùng chức năng kiểm tra miễn phí.</p>
 <div class="steps"><span>1 · Connect Wallet</span><span>2 · Chọn miner</span><span>3 · Chọn FLOP</span><span>4 · Chat sau khi xác minh</span></div></div>
 <div class="composer">
-<label for="prompt">Câu hỏi của bạn <small>(không gửi lên server khi thanh toán đang khóa)</small></label>
+<label for="prompt">Câu hỏi của bạn <small>(chỉ gửi cho miner sau khi chủ ví phê duyệt phiên thử nghiệm)</small></label>
 <textarea id="prompt" maxlength="1000" rows="3" placeholder="Ask anything about FLOP Network…"></textarea>
 <div class="composer-bottom"><span id="privacy">Ký ví tại SubWallet; prompt sẽ đi qua máy chủ FLOPTRACE rồi đến miner khi bạn xác nhận.</span><button id="send" disabled type="button">Kiểm tra ví và miner…</button></div>
 <div id="paymentStatus" class="payment-status" role="status" aria-live="polite">Chỉ sử dụng ví Testnet riêng và kiểm tra phí mỗi lần ký.</div>
