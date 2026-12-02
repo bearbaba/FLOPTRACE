@@ -24,9 +24,10 @@ test('web client requires user-approved SubWallet signatures and persists journa
  assert.match(js,/localStorage\.setItem\(JOURNAL/);
  assert.match(js,/intent-persisted/);
  assert.match(api,/await requirePersisted/);
- assert.match(api,/const predictedChannelId=toHex/);
+ assert.match(api,/args\[0\]\?\.nonce/);
+ assert.match(api,/predictedChannelId=toHex/);
  assert.match(api,/signedOffer!==t.signature/);
- assert.doesNotMatch(api,/beforeOpen:async/);
+ assert.match(api,/beforeOpen:async/);
  assert.match(api,/via:'offer'/);
  assert.match(api,/fetchSessionInfoEvidence/);
  assert.match(api,/listDirectSessionOffers/);

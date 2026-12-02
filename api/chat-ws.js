@@ -167,16 +167,22 @@ function createServer(){
       return ask('raw',payload);
      }
     }};
-    // Persist deterministic channel ID before ANY signature. The current SDK has no offer-mode onPrepared hook.
-    const predictedChannelId=toHex(sdk.computeChannel.channelIdV1(localApi.genesisHash.toU8a(),
-      util.decodeAddress(t.wallet),util.decodeAddress(t.miner),BigInt(t.offer.nonce.toString())));
-    await requirePersisted({channelId:predictedChannelId,wallet:t.wallet,miner:t.miner,model:data.model,
-      escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
+    let predictedChannelId='';
     let verifiedReply='';
     const result=await sdk.runDirectSession({api:localApi,signer,miner:t.miner,model:data.model,
      endpoint:data.endpoint,indexerUrl:INDEX,via:'offer',maxFlop:t.escrow,
      maxTokens:64,maxDurationSeconds:120,chat:{version:'flop.chat-turn.v2',model:data.model,
        messages:[{role:'system',content:'Answer concisely and accurately.'},{role:'user',content:data.prompt.trim()}],max_tokens:64},
+     beforeOpen:async(method,args)=>{
+      if(!['openChannelWithOffer','openChannelWithProfiledOffer'].includes(method)||
+        toHex(args[1])!==t.signature||
+        BigInt(args[0]?.nonce?.toString?.()??'-1')!==BigInt(t.offer.nonce.toString()))
+       throw Error('SDK offer changed before payment. No wallet signature requested.');
+      predictedChannelId=toHex(sdk.computeChannel.channelIdV1(localApi.genesisHash.toU8a(),
+        util.decodeAddress(t.wallet),util.decodeAddress(t.miner),BigInt(t.offer.nonce.toString())));
+      await requirePersisted({channelId:predictedChannelId,wallet:t.wallet,miner:t.miner,model:data.model,
+        escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
+     },
      onVerified:async receipt=>{
       try{const raw=new TextDecoder().decode(receipt.output),obj=JSON.parse(raw.slice(raw.indexOf('{')));
         verifiedReply=String(obj?.content??obj?.message?.content??obj?.choices?.[0]?.message?.content??'').slice(0,10000);
