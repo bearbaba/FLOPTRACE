@@ -26,3 +26,5 @@ jobs:
       - run: node --test tests/flop-direct-probe.test.mjs
       - name: Read-only Testnet live metadata probe (no wallet)
         run: node scripts/flop-direct-probe.mjs --max-flop 1 --model qwen/qwen3-8b
+      - name: Compare public offers against hypothetical 4 FLOP budget (no payment)
+        run: node scripts/flop-direct-probe.mjs --max-flop 4 --model qwen/qwen3-8b
