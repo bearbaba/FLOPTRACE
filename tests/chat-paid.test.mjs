@@ -156,7 +156,7 @@ test('SafeChat shows verified current miner candidates only (read-only)',async()
 
 test('live SafeChat inventory refuses signed offers too close to block expiry',async()=>{
  const source=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
- assert.match(source,/BigInt\(o\.expiryBlock\)-BigInt\(index\.headBlock\)>=MIN_BLOCKS_BEFORE_PROOF/);
+ assert.match(source,/BigInt\(o\.expiryBlock\)-BigInt\(head\)>=MIN_BLOCKS_BEFORE_PROOF/);
  assert.match(source,/BigInt\(offer\.expiryBlock\)-lastBlock<MIN_BLOCKS_AFTER_PROOF/);
  assert.match(source,/MIN_BLOCKS_BEFORE_PROOF=30n/);
  assert.match(source,/MIN_BLOCKS_AFTER_PROOF=16n/);
@@ -177,7 +177,7 @@ test('Auto-scanner retries only free read-only discovery; no automatic payment',
  assert.match(js,/if\(document\.hidden\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE\)/);
  assert.match(js,/fetch\('\/api\/chat-ready'/);
  assert.match(js,/scanStatus\(data\)/);
- assert.match(backend,/discovery:\{candidateOffers:all\.offers\.length,underBudget:affordable\.length/);
+ assert.match(backend,/discovery:\{candidateOffers:all\.length,underBudget:affordable\.length/);
  assert.doesNotMatch(js,/fetch\('\/api\/chat-ws'/);
 });
 
