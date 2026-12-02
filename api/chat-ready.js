@@ -49,7 +49,7 @@ async function handler(req,res){
  if(recent.size>1000)for(const [key,t]of recent)if(now-t>60000)recent.delete(key);
  active++;
  try{return res.status(200).json(await findReady())}
- catch{return res.status(503).json({status:'UPSTREAM_UNAVAILABLE',offers:[],
+ catch(e){console.warn('[chat-ready] verification unavailable:',String(e?.message||e).slice(0,170));return res.status(503).json({status:'UPSTREAM_UNAVAILABLE',offers:[],
     reason:'Cannot verify current live miner offers',paymentAttempted:false})}
  finally{active--}
 }
