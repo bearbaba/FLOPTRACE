@@ -1,5 +1,5 @@
-// FLOPTRACE Testnet portal — wallet permissions and public miner metadata ONLY.
-// No wallet signing, payments, or inference requests.
+// FLOPTRACE Testnet portal — wallet permissions and public miner metadata. Paid flow is feature-gated in pay.js.
+// This module does not sign, pay, or send inference requests.
 const $=id=>document.getElementById(id);
 let offers=[],accounts=[],connected='',walletExt=null;
 const B58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
@@ -18,8 +18,8 @@ function cost(){
  if(!offer){el.textContent='Chưa có miner được chọn.';el.className='hint';return}
  if(v===null||v<=0n){el.textContent='Số FLOP không hợp lệ.';el.className='hint warn';return}
  const enough=v>=units(offer.minimumFlop);
- el.textContent=(enough?'Đủ mức ký quỹ được công bố.':'Dưới mức ký quỹ tối thiểu ('+offer.minimumFlop+' FLOP).')+
-   ' Chưa xác minh offer/chữ ký/settlement; chưa thể thanh toán.';
+ el.textContent=(enough?'Số nhập đạt mức ký quỹ công bố.':'Dưới mức ký quỹ tối thiểu ('+offer.minimumFlop+' FLOP).')+
+   ' Chưa xác minh offer đã chọn; không thể thanh toán.';
  el.className='hint'+(enough?' good':' warn');
 }
 function renderOffers(data){
@@ -73,7 +73,7 @@ async function connect(){
   dropdown.hidden=accounts.length===1;
   $('topWallet').textContent=short(connected);
   $('connect').hidden=true;$('disconnect').hidden=false;
-  msg('Đã kết nối · '+short(connected)+'. Chỉ đọc địa chỉ công khai, không yêu cầu chữ ký.');
+  msg('Đã kết nối · '+short(connected)+'. Chỉ chia sẻ địa chỉ ví công khai. Không thực hiện chữ ký hoặc thanh toán.');
  }catch(e){connected='';msg(String(e?.message||e))}
  finally{btn.disabled=false}
 }

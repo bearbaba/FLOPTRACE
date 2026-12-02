@@ -6,3 +6,7 @@
 .paid-message.user{align-self:flex-end;background:#325044;color:#eafdd4}
 .paid-message.assistant{align-self:flex-start;background:#233244;border:1px solid #3b4a58}
 .conversation.started{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;max-height:480px;overflow:auto}
+
+#verifyMiner{border-color:#667e66;background:#2a3c35;color:#dbf6c4}
+#verifyMiner:disabled{opacity:.65}
+#minerVerifyResult{border-top:1px solid #32475b;padding-top:10px;min-height:55px}

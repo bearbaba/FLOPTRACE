@@ -71,3 +71,23 @@ test('WebSocket has no auto-sign or auto-payment route',async()=>{
  assert.match(code,/requiresReview:true/);
  assert.doesNotMatch(code,/Keyring\(|mnemonicToMiniSecret|signAndSend\(.*privateKey/);
 });
+
+test('public read-only offer preflight is same-origin and never signs a wallet',async()=>{
+ const check=require('../api/chat-preflight.js');
+ assert.equal(check.isOriginAllowed('https://flops.example.vercel.app','flops.example.vercel.app'),true);
+ assert.equal(check.isOriginAllowed('https://malicious.example','flops.example.vercel.app'),false);
+ assert.equal(check.isOriginAllowed('http://flops.example.vercel.app','flops.example.vercel.app'),false);
+ const responses=[];
+ const mock=()=>{
+  const res={headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(body){responses.push({code:this.code,body});return this}};
+  return res;
+ };
+ await check({method:'GET',headers:{}},mock());
+ await check({method:'POST',headers:{origin:'https://evil.example',host:'flops.example.vercel.app'}},mock());
+ await check({method:'POST',headers:{origin:'https://flops.example.vercel.app',host:'flops.example.vercel.app'},body:{wallet:'bad'}},mock());
+ assert.deepEqual(responses.map(x=>x.code),[405,403,400]);
+ const js=await readFile(new URL('../chat/verify.js',import.meta.url),'utf8');
+ assert.match(js,/api\/chat-preflight/);
+ assert.match(js,/ĐÃ XÁC MINH/);
+ assert.doesNotMatch(js,/\.signPayload|\.signRaw|signAndSend/);
+});

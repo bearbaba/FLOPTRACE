@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'api/chat-ws.js'
+      - 'api/chat-preflight.js'
       - 'chat/**'
       - 'package.json'
       - 'tests/chat-paid.test.mjs'
@@ -21,6 +22,8 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node --check api/chat-ws.js
       - run: node --check chat/pay.js
+      - run: node --check chat/verify.js
+      - run: node --check api/chat-preflight.js
       - run: node --test tests/chat-paid.test.mjs
       - name: Inspect no-wallet miner info-proof response structure
         continue-on-error: true
