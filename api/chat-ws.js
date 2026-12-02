@@ -175,7 +175,7 @@ function createServer(){
     let verifiedReply='';
     const result=await sdk.runDirectSession({api:localApi,signer,miner:t.miner,model:data.model,
      endpoint:data.endpoint,indexerUrl:INDEX,via:'offer',maxFlop:t.escrow,
-     maxTokens:64,chat:{version:'flop.chat-turn.v2',model:data.model,
+     maxTokens:64,maxDurationSeconds:120,chat:{version:'flop.chat-turn.v2',model:data.model,
        messages:[{role:'system',content:'Answer concisely and accurately.'},{role:'user',content:data.prompt.trim()}],max_tokens:64},
      onVerified:async receipt=>{
       try{const raw=new TextDecoder().decode(receipt.output),obj=JSON.parse(raw.slice(raw.indexOf('{')));
