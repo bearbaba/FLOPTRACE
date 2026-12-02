@@ -174,7 +174,7 @@ test('Auto-scanner retries only free read-only discovery; no automatic payment',
  assert.match(js,/MAX_EMPTY_SCANS=12,SCAN_INTERVAL_MS=16000/);
  assert.match(js,/if\(scanAttempts>=MAX_EMPTY_SCANS\)/);
  assert.match(js,/if\(scanBusy\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE/);
- assert.match(js,/if\(document\.hidden\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE\)/);
+ assert.match(js,/if\(document\.hidden\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE\|\|verifiedSelectionIsFresh\(\)\)/);
  assert.match(js,/fetch\('\/api\/chat-ready'/);
  assert.match(js,/scanStatus\(data\)/);
  assert.match(backend,/discovery:\{candidateOffers:all\.length,underBudget:affordable\.length/);
