@@ -1,5 +1,5 @@
 // FLOPTRACE Testnet portal — wallet permissions and public miner metadata ONLY.
-// No calls to signPayload, signRaw, transfer, session open, or inference.
+// No wallet signing, payments, or inference requests.
 const $=id=>document.getElementById(id);
 let offers=[],accounts=[],connected='';
 const B58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
