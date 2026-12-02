@@ -29,3 +29,5 @@ console.log('BROWSER_RUNTIME',JSON.stringify({
 console.log('PROOF_VERIFY_FUNC',String(sdk.computeChannel.verifySessionInfoEvidence).slice(0,6500));
 
 console.log('CHANNEL_ID_API',JSON.stringify({inNamespace:typeof sdk.computeChannel?.channelIdV1,topLevel:typeof sdk.channelIdV1}));
+
+console.log('OFFER_OPEN_CALL',String(sdk.computeChannel.offerOpenCall).slice(0,2500));
