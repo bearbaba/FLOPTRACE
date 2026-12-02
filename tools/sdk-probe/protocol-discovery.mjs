@@ -50,3 +50,17 @@ for(const name of fs.readdirSync(base,{recursive:true}).filter(x=>x.endsWith('.j
     }
   }catch{}
 }
+
+const dist=root+'/dist';
+let found=0;
+for(const name of fs.readdirSync(dist,{recursive:true}).filter(x=>x.endsWith('.js')&&!x.includes('bundle'))){
+ try{
+  const c=fs.readFileSync(dist+'/'+name,'utf8');
+  for(const pattern of ['function verifySessionInfoProof(','function modelIdentityHash(','async function fetchSessionInfoProof(',
+    'function verifyReadyInfoProof(','function verifySessionInfoEvidence(']){
+   let i=c.indexOf(pattern);
+   if(i!==-1){console.log('PROOF_IMPL',name,pattern,JSON.stringify(c.slice(i,i+5000)));found++}
+  }
+ }catch{}
+}
+console.log('PROOF_MATCHES',found);
