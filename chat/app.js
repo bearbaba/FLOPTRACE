@@ -22,9 +22,11 @@ function cost(){
    (window.FLOPTRACE_VERIFIED?.miner===offer.miner?' Đã kiểm tra miner gần đây; backend sẽ xác minh lại trước ký.':' Hãy kiểm tra miner miễn phí trước khi ký thanh toán.');
  el.className='hint'+(enough?' good':' warn');
 }
+let lastVerifiedAt=0;
 function renderOffers(data){
  const previous=currentOffer();
- offers=data.status==='READ_ONLY'&&Array.isArray(data.offers)?data.offers:[];
+ offers=data.status==='VERIFIED_READ_ONLY'&&Array.isArray(data.offers)?data.offers.filter(o=>o.signatureVerified===true&&o.endpointVerified===true):[];
+ lastVerifiedAt=offers.length?Date.now():0;
  const select=$('miner');
  const options=[];
  for(let i=0;i<offers.length;i++){
@@ -40,17 +42,17 @@ function renderOffers(data){
    x.endpoint===previous.endpoint):-1;
  select.value=kept>=0?String(kept):'';
  const detail=offers.length
-  ?offers.length+' offers phù hợp cấu trúc · chưa xác minh chữ ký, endpoint hoặc khả năng thanh toán.'
-  :data.status==='READ_ONLY'?'Chưa tìm thấy offer phù hợp. Hãy thử làm mới sau.':'Chưa xác minh được Testnet hoặc nguồn dữ liệu đang lỗi.';
- $('offerStatus').textContent=data.status==='READ_ONLY'?(offers.length+' offers · chưa xác minh'):'Testnet data unavailable';
+  ?offers.length+' miner vượt qua xác minh offer, nonce, calibration, model và endpoint tại thời điểm quét. Chưa chứng minh chat và settlement.'
+  :data.status==='NONE_VERIFIED'?'0 miner đủ điều kiện tại thời điểm quét; không nên thanh toán.':'Không lấy được bằng chứng hiện tại; không hiển thị offer chưa xác minh.';
+ $('offerStatus').textContent=offers.length?(offers.length+' miner · preflight đạt'):'0 miner đủ điều kiện';
  ui(detail,offers.length?'':'warn');
  cost();
  window.dispatchEvent(new Event('floptrace:offers-refreshed'));
 }
 async function refreshOffers(){
- $('refresh').disabled=true;$('offerStatus').textContent='Đang kiểm tra Testnet…';
+ $('refresh').disabled=true;$('offerStatus').textContent='Đang kiểm tra chữ ký và endpoint…';
  try{
-  const response=await fetch('/api/chat-offers',{cache:'no-store',headers:{accept:'application/json'},signal:AbortSignal.timeout(14000)});
+  const response=await fetch('/api/chat-ready',{cache:'no-store',headers:{accept:'application/json'},signal:AbortSignal.timeout(85000)});
   if(!response.ok)throw Error('API '+response.status);
   const body=await response.json();
   renderOffers(body);
@@ -95,12 +97,18 @@ $('accounts').addEventListener('change',()=>{
 $('refresh').addEventListener('click',refreshOffers);
 $('miner').addEventListener('change',()=>{
  const offer=currentOffer();
- if(offer){$('flopAmount').value=offer.minimumFlop;ui('Offer từ nguồn độc lập · '+short(offer.miner)+' · '+offer.endpoint+' · chưa xác minh.', 'warn')}
+ if(offer){$('flopAmount').value=offer.minimumFlop;ui('Preflight đạt tại thời điểm quét · '+short(offer.miner)+' · '+offer.endpoint+' · cần xác minh lại trước ký.', 'good')}
  cost();
 });
 $('flopAmount').addEventListener('input',cost);
 window.addEventListener('floptrace:verification-state',cost);
 $('send').disabled=true;
 refreshOffers();
+setInterval(()=>{
+ if(lastVerifiedAt&&Date.now()-lastVerifiedAt>60000){
+  renderOffers({status:'NONE_VERIFIED',offers:[]});
+  $('offerStatus').textContent='Bằng chứng cũ · bấm làm mới';
+ }
+},5000);
 
 window.FLOPTRACE_CHAT={getWallet:()=>connected,getExtension:()=>walletExt,currentOffer};

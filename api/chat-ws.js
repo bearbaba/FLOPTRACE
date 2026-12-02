@@ -57,7 +57,7 @@ async function identityAtFinality(api,model,hash,precision){
  if(identities.length!==1)throw Error('Model identity not unique and verified at finalized head');
  return {identity:identities[0],at,finalized};
 }
-async function preflight(data,api,sdk,util){
+async function preflight(data,api,sdk,util,options={}){
  if(!data||!SS58.test(data.wallet||'')||!SS58.test(data.miner||'')||typeof data.model!=='string'||data.model.length>110)throw Error('Invalid wallet/miner/model');
  if(!hostAllowed(data.endpoint))throw Error('Miner endpoint is not in the reviewed HTTPS host list. No payment made.');
  if(!SIG.test(data.minerSignature||'')||!HEX.test(data.modelHash||'')||!HEX.test(data.enclaveKey||''))throw Error('Malformed signed-offer identity. No payment made.');
@@ -93,8 +93,10 @@ async function preflight(data,api,sdk,util){
     enclaveKey:bytes(data.enclaveKey),modelIdentity:identity};
  const evidence=await sdk.computeChannel.fetchSessionInfoEvidence(data.endpoint,expected,fetch,AbortSignal.timeout(13000));
  if(!evidence)throw Error('Miner failed a fresh signed endpoint challenge');
- const balance=(await api.query.system.account(wallet)).data.free.toBigInt();
- if(balance<escrow+FEE_RESERVE)throw Error('Not enough Test FLOP for escrow plus 0.1 FLOP fee buffer');
+ if(options.skipBalance!==true){
+  const balance=(await api.query.system.account(wallet)).data.free.toBigInt();
+  if(balance<escrow+FEE_RESERVE)throw Error('Not enough Test FLOP for escrow plus 0.1 FLOP fee buffer');
+ }
  return {wallet,miner,escrow,offer:chosen.offer,signature:data.minerSignature.toLowerCase(),identity};
 }
 function createServer(){

@@ -135,3 +135,21 @@ test('UI requires fresh preflight proof; no speculative chat bubble before a con
  assert.match(verify,/window\.FLOPTRACE_VERIFIED=/);
  assert.match(app,/floptrace:offers-refreshed/);
 });
+
+test('SafeChat shows verified current miner candidates only (read-only)',async()=>{
+ const source=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
+ const client=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
+ assert.match(source,/relay\.preflight/);
+ assert.match(source,/skipBalance:true/);
+ assert.match(source,/verified\.length<3/);
+ assert.match(source,/signatureVerified:true,endpointVerified:true/);
+ assert.match(source,/paymentAttempted:false/);
+ assert.match(client,/fetch\('\/api\/chat-ready'/);
+ assert.match(client,/data\.status==='VERIFIED_READ_ONLY'/);
+ assert.doesNotMatch(client,/fetch\('\/api\/chat-offers'/);
+ const handler=require('../api/chat-ready.js');
+ const calls=[];
+ await handler({method:'POST',headers:{}},{setHeader(){},status(n){this.code=n;return this},json(x){calls.push({code:this.code,...x});return this}});
+ assert.equal(calls[0].code,405);
+ assert.deepEqual(calls[0].offers,[]);
+});
