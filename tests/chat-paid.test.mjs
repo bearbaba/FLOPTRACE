@@ -167,3 +167,16 @@ test('pilot signer rejects expiring offer before SubWallet approval',async()=>{
  assert.match(server,/BigInt\(t\.offer\.expiry\.toString\(\)\)-height<16n/);
  assert.match(server,/No payment made\. Refresh miner/);
 });
+
+test('Auto-scanner retries only free read-only discovery; no automatic payment',async()=>{
+ const js=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
+ const backend=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
+ assert.match(js,/MAX_EMPTY_SCANS=12,SCAN_INTERVAL_MS=16000/);
+ assert.match(js,/if\(scanAttempts>=MAX_EMPTY_SCANS\)/);
+ assert.match(js,/if\(scanBusy\)return/);
+ assert.match(js,/if\(document\.hidden\)/);
+ assert.match(js,/fetch\('\/api\/chat-ready'/);
+ assert.match(js,/scanStatus\(data\)/);
+ assert.match(backend,/discovery:\{candidateOffers:index\.offers\.length,underBudget:affordable\.length/);
+ assert.doesNotMatch(js,/fetch\('\/api\/chat-ws'/);
+});

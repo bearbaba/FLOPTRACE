@@ -19,7 +19,8 @@ async function findReady(){
   api=await sdk.connectFlopApi(p.rpc,undefined,{expectedGenesisHash:p.expectedGenesisHash});
   const index=await discovery.discover();
   if(index.status!=='READ_ONLY')throw Error('Offer source unavailable');
-  const candidates=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP &&
+  const affordable=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP);
+  const candidates=affordable.filter(o=>
    BigInt(o.expiryBlock)-BigInt(index.headBlock)>=MIN_BLOCKS_BEFORE_PROOF).slice(0,8);
   const verified=[];
   for(let i=0;i<candidates.length&&verified.length<3;i+=2){
@@ -45,6 +46,8 @@ async function findReady(){
   }
   return {status:verified.length?'VERIFIED_READ_ONLY':'NONE_VERIFIED',
    offers:verified,examined:candidates.length,observedAt:new Date().toISOString(),
+   discovery:{candidateOffers:index.offers.length,underBudget:affordable.length,
+      safeExpiryCandidates:candidates.length,verifiedCount:verified.length},
    minRemainingBlocksForDisplay:MIN_BLOCKS_AFTER_PROOF.toString(),
    headBlock:index.headBlock,source:'verified signed offers and miner proofs',
    statement:'Only preflight verified; no inference/settlement claimed',paymentAttempted:false};

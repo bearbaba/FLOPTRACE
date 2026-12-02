@@ -23,9 +23,38 @@ function cost(){
  el.className='hint'+(enough?' good':' warn');
 }
 let lastVerifiedAt=0;
-let oneAutomaticRetry=false;
+let scanBusy=false,scanTimer=null,scanAttempts=0,proofChoice=null;
+const MAX_EMPTY_SCANS=12,SCAN_INTERVAL_MS=16000;
+function clearScanTimer(){if(scanTimer!==null){clearTimeout(scanTimer);scanTimer=null}}
+function offerKey(o){return o?o.miner+'|'+o.offerNonce+'|'+o.minerSignature+'|'+o.endpoint:null}
+function scanStatus(data){
+ const n=data?.discovery||{};
+ if(data?.status==='NONE_VERIFIED'&&n.underBudget>0&&n.safeExpiryCandidates===0){
+  return n.underBudget+' offer dưới 3 FLOP nhưng sắp hết hạn; đang tìm offer mới. Không ký thanh toán.';
+ }
+ if(data?.status==='NONE_VERIFIED'&&n.safeExpiryCandidates>0){
+  return 'Đã kiểm tra '+n.safeExpiryCandidates+' offer, chưa có miner đạt chữ ký/endpoint/nonce hoặc đủ thời hạn. Không thanh toán.';
+ }
+ if(data?.status==='NONE_VERIFIED')return 'Chưa có offer hợp lệ ≤3 FLOP; tìm lại khi miner đăng offer mới.';
+ return 'Không lấy được bằng chứng live; không hiển thị miner chưa xác minh.';
+}
+function scheduleScan(){
+ clearScanTimer();
+ if(scanAttempts>=MAX_EMPTY_SCANS){
+  $('offerStatus').textContent='Chưa tìm được · bấm Làm mới miner';
+  ui('Đã thử '+scanAttempts+' lượt kiểm tra miễn phí. Không có offer đủ điều kiện; bạn có thể thử lại khi miner đăng offer mới.','warn');
+  return;
+ }
+ $('offerStatus').textContent='Đang tìm offer mới · lượt '+scanAttempts+'/'+MAX_EMPTY_SCANS;
+ scanTimer=setTimeout(()=>{
+  scanTimer=null;
+  if(document.hidden){scheduleScan();return}
+  void refreshOffers(true);
+ },SCAN_INTERVAL_MS);
+}
 function renderOffers(data){
  const previous=currentOffer();
+ const previousKey=offerKey(previous);
  offers=data.status==='VERIFIED_READ_ONLY'&&Array.isArray(data.offers)?data.offers.filter(o=>o.signatureVerified===true&&o.endpointVerified===true):[];
  lastVerifiedAt=offers.length?Date.now():0;
  const select=$('miner');
@@ -43,30 +72,34 @@ function renderOffers(data){
    x.endpoint===previous.endpoint):-1;
  select.value=kept>=0?String(kept):'';
  const detail=offers.length
-  ?offers.length+' miner có bằng chứng offer/nonce, model và endpoint hợp lệ tại thời điểm quét. Offer hết hạn nhanh; kiểm tra lại trước ký. Chưa xác minh được chat và settlement.'
-  :data.status==='NONE_VERIFIED'?'0 miner đủ điều kiện tại thời điểm quét; không nên thanh toán.':'Không lấy được bằng chứng hiện tại; không hiển thị offer chưa xác minh.';
+  ?offers.length+' miner vừa đạt xác minh offer/nonce, model và endpoint. Hãy kiểm tra lại trước ký vì offer hết hạn rất nhanh. Chưa chứng minh chat/settlement.'
+  :scanStatus(data);
  $('offerStatus').textContent=offers.length?(offers.length+' miner · offer đã xác minh'):'0 miner đủ điều kiện';
  ui(detail,offers.length?'':'warn');
  cost();
- window.dispatchEvent(new Event('floptrace:offers-refreshed'));
+ // Do not erase a recent wallet proof if a new inventory retained the exact same
+ // signed offer. Always erase when the selected offer changed or disappeared.
+ if(previousKey!==offerKey(currentOffer()))
+   window.dispatchEvent(new Event('floptrace:offers-refreshed'));
 }
-async function refreshOffers(){
- $('refresh').disabled=true;$('offerStatus').textContent='Đang kiểm tra chữ ký và endpoint…';
+async function refreshOffers(automatic=false){
+ if(scanBusy)return;
+ if(!automatic){scanAttempts=0;clearScanTimer()}
+ scanBusy=true;scanAttempts++;
+ $('refresh').disabled=true;$('offerStatus').textContent='Đang xác minh miner · lượt '+scanAttempts;
  try{
-  const response=await fetch('/api/chat-ready',{cache:'no-store',headers:{accept:'application/json'},signal:AbortSignal.timeout(85000)});
+  const response=await fetch('/api/chat-ready',{cache:'no-store',
+   headers:{accept:'application/json'},signal:AbortSignal.timeout(85000)});
   if(!response.ok)throw Error('API '+response.status);
-  const body=await response.json();
-  renderOffers(body);
-  // Offers refresh rapidly. On one empty signed-offer scan, retry once after
-  // the indexer can publish a fresh batch. Never retry payments or signatures.
-  if(body.status==='NONE_VERIFIED'&&!oneAutomaticRetry){
-   oneAutomaticRetry=true;
-   $('offerStatus').textContent='Chưa có offer hợp lệ · tự quét lại 1 lần';
-   setTimeout(()=>{if(!document.hidden&&!lastVerifiedAt)void refreshOffers()},12000);
-  }
+  const data=await response.json();
+  renderOffers(data);
+  if(!offers.length&&data.status==='NONE_VERIFIED')scheduleScan();
+  else if(offers.length){clearScanTimer();scanAttempts=0}
+  else {$('offerStatus').textContent='Không xác minh được Testnet · thử lại thủ công'}
  }catch{
   renderOffers({status:'UPSTREAM_UNAVAILABLE',offers:[]});
- }finally{$('refresh').disabled=false}
+  $('offerStatus').textContent='Lỗi nguồn dữ liệu · không có offer xác minh';
+ }finally{scanBusy=false;$('refresh').disabled=false}
 }
 async function connect(){
  const btn=$('connect');btn.disabled=true;
@@ -102,7 +135,7 @@ $('accounts').addEventListener('change',()=>{
  const value=$('accounts').value;
  if(accounts.some(x=>x.address===value)){connected=value;$('topWallet').textContent=short(connected);msg('Đã chọn '+short(connected))}
 });
-$('refresh').addEventListener('click',refreshOffers);
+$('refresh').addEventListener('click',()=>void refreshOffers(false));
 $('miner').addEventListener('change',()=>{
  const offer=currentOffer();
  if(offer){$('flopAmount').value=offer.minimumFlop;ui('Preflight đạt tại thời điểm quét · '+short(offer.miner)+' · '+offer.endpoint+' · cần xác minh lại trước ký.', 'good')}
@@ -111,11 +144,13 @@ $('miner').addEventListener('change',()=>{
 $('flopAmount').addEventListener('input',cost);
 window.addEventListener('floptrace:verification-state',cost);
 $('send').disabled=true;
-refreshOffers();
+void refreshOffers(false);
 setInterval(()=>{
  if(lastVerifiedAt&&Date.now()-lastVerifiedAt>15000){
   renderOffers({status:'NONE_VERIFIED',offers:[]});
-  $('offerStatus').textContent='Offer đã cũ · làm mới để thử';
+  $('offerStatus').textContent='Offer hết thời gian hiển thị · tìm offer mới';
+  scanAttempts=0;
+  scheduleScan();
  }
 },5000);
 
