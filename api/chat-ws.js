@@ -177,6 +177,11 @@ function createServer(){
        throw Error('SDK offer changed before payment. No wallet signature requested.');
       predictedChannelId=toHex(sdk.computeChannel.channelIdV1(localApi.genesisHash.toU8a(),
         util.decodeAddress(t.wallet),util.decodeAddress(t.miner),BigInt(t.offer.nonce.toString())));
+      // Refuse to prompt for payment if the signed offer is almost expired.
+      const finalHash=await localApi.rpc.chain.getFinalizedHead();
+      const height=BigInt((await localApi.rpc.chain.getHeader(finalHash)).number.toString());
+      if(BigInt(t.offer.expiry.toString())-height<16n)
+       throw Error('Offer expires too soon to request a wallet signature. No payment made. Refresh miner.');
       await requirePersisted({channelId:predictedChannelId,wallet:t.wallet,miner:t.miner,model:data.model,
         escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
      },

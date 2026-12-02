@@ -156,6 +156,14 @@ test('SafeChat shows verified current miner candidates only (read-only)',async()
 
 test('live SafeChat inventory refuses signed offers too close to block expiry',async()=>{
  const source=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
- assert.match(source,/BigInt\(o\.expiryBlock\)-BigInt\(index\.headBlock\)>=90n/);
- assert.match(source,/BigInt\(offer\.expiryBlock\)-lastBlock<90n/);
+ assert.match(source,/BigInt\(o\.expiryBlock\)-BigInt\(index\.headBlock\)>=MIN_BLOCKS_BEFORE_PROOF/);
+ assert.match(source,/BigInt\(offer\.expiryBlock\)-lastBlock<MIN_BLOCKS_AFTER_PROOF/);
+ assert.match(source,/MIN_BLOCKS_BEFORE_PROOF=30n/);
+ assert.match(source,/MIN_BLOCKS_AFTER_PROOF=16n/);
+});
+
+test('pilot signer rejects expiring offer before SubWallet approval',async()=>{
+ const server=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
+ assert.match(server,/BigInt\(t\.offer\.expiry\.toString\(\)\)-height<16n/);
+ assert.match(server,/No payment made\. Refresh miner/);
 });

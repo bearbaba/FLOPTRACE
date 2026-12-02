@@ -5,6 +5,9 @@
 const relay=require('./chat-ws.js');
 const discovery=require('./chat-offers.js');
 const MAX_FLOP=3n*10n**18n;
+// Signed Testnet offer lifetimes in the index feed are often only 40–60 blocks.
+const MIN_BLOCKS_BEFORE_PROOF=30n;
+const MIN_BLOCKS_AFTER_PROOF=16n;
 let active=0;
 const recent=new Map();
 async function findReady(){
@@ -17,7 +20,7 @@ async function findReady(){
   const index=await discovery.discover();
   if(index.status!=='READ_ONLY')throw Error('Offer source unavailable');
   const candidates=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP &&
-   BigInt(o.expiryBlock)-BigInt(index.headBlock)>=90n).slice(0,8);
+   BigInt(o.expiryBlock)-BigInt(index.headBlock)>=MIN_BLOCKS_BEFORE_PROOF).slice(0,8);
   const verified=[];
   for(let i=0;i<candidates.length&&verified.length<3;i+=2){
    const result=await Promise.allSettled(candidates.slice(i,i+2).map(async offer=>{
@@ -36,12 +39,13 @@ async function findReady(){
     const offer=item.value;
     // Ensure a human can still inspect and authorize a signed offer before expiry.
     // A pass with only a dozen remaining blocks must never be advertised as ready.
-    if(BigInt(offer.expiryBlock)-lastBlock<90n)continue;
+    if(BigInt(offer.expiryBlock)-lastBlock<MIN_BLOCKS_AFTER_PROOF)continue;
     verified.push({...offer,remainingBlocksAtCheck:(BigInt(offer.expiryBlock)-lastBlock).toString()});
    }
   }
   return {status:verified.length?'VERIFIED_READ_ONLY':'NONE_VERIFIED',
    offers:verified,examined:candidates.length,observedAt:new Date().toISOString(),
+   minRemainingBlocksForDisplay:MIN_BLOCKS_AFTER_PROOF.toString(),
    headBlock:index.headBlock,source:'verified signed offers and miner proofs',
    statement:'Only preflight verified; no inference/settlement claimed',paymentAttempted:false};
  }finally{try{await api?.disconnect()}catch{}}
