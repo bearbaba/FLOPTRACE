@@ -24,3 +24,5 @@ jobs:
           node-version: '22'
       - run: node --check scripts/flop-direct-probe.mjs
       - run: node --test tests/flop-direct-probe.test.mjs
+      - name: Read-only Testnet live metadata probe (no wallet)
+        run: node scripts/flop-direct-probe.mjs --max-flop 1 --model qwen/qwen3-8b
