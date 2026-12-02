@@ -2,7 +2,7 @@
 const JOURNAL='floptrace:pending-paid-session:v1';
 const GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const $=id=>document.getElementById(id);
-let active=false,socket=null,signRequest=null;
+let active=false,socket=null,signRequest=null,paymentEnabled=false;
 const app=()=>window.FLOPTRACE_CHAT;
 function journal(){try{return JSON.parse(localStorage.getItem(JOURNAL)||'null')}catch{return{unknown:true}}}
 function validOffer(o){return !!o&&/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/.test(o.miner||'')&&
@@ -31,8 +31,8 @@ function readiness(){
  const locked=!!journal();
  const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=5n*10n**18n;
  const button=$('send');
- button.disabled=active||locked||!wallet||!valid||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
- button.textContent=locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':valid?'Chat với miner · Ký SubWallet':'Chọn ví, miner và FLOP';
+ button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
+ button.textContent=!paymentEnabled?'Thanh toán chưa mở · Testnet preview':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':valid?'Chat với miner · Ký SubWallet':'Chọn ví, miner và FLOP';
  if(locked&&!active){
   const saved=journal();
   const id=/^0x[0-9a-f]{64}$/i.test(saved?.channelId||'')?saved.channelId:null;
@@ -43,6 +43,7 @@ function readiness(){
  }else if(!locked&&!active)$('reviewSession').hidden=true;
 }
 async function start(){
+ if(!paymentEnabled)return status('Chế độ thử nghiệm đọc dữ liệu. Thanh toán chưa được mở.',true);
  if(active||journal())return;
  const o=app()?.currentOffer?.(),wallet=app()?.getWallet?.(),ext=app()?.getExtension?.();
  const budget=$('flopAmount').value.trim(),prompt=$('prompt').value.trim();
@@ -139,6 +140,11 @@ async function approve(){
  }finally{signRequest=null;$('approvePay').hidden=true;$('approvePay').disabled=false}
 }
 window.addEventListener('load',()=>{
+ fetch('/api/chat-config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{
+   paymentEnabled=x?.paymentsEnabled===true;
+   if(!paymentEnabled)status('Preflight miner đang hoạt động; chat trả phí chưa được mở cho đến khi xác minh được giao dịch và recovery trên Testnet.',true);
+   readiness();
+ }).catch(()=>{paymentEnabled=false;readiness()});
  $('send').addEventListener('click',start);
  $('approvePay').addEventListener('click',approve);
  for(const id of ['miner','flopAmount','prompt','accounts'])$(id)?.addEventListener('input',readiness);
