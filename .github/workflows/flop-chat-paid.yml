@@ -22,4 +22,7 @@ jobs:
       - run: node --check api/chat-ws.js
       - run: node --check chat/pay.js
       - run: node --test tests/chat-paid.test.mjs
+      - name: Read-only real miner endpoint proof preflight
+        continue-on-error: true
+        run: node tools/sdk-probe/preflight.mjs
       - run: npm audit --omit=dev --audit-level=high
