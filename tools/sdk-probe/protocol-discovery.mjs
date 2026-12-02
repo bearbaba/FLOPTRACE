@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const root=require.resolve('@flop-labs/sdk').split('/dist/')[0];
+for(const part of ['dist/compute-channel/session-info.js','dist/compute-channel/index.js','dist/compute-channel/direct-session.js']){
+ const file=root+'/'+part;
+ try{
+  const text=fs.readFileSync(file,'utf8');
+  for(const term of ['function modelIdentityHash','function verifySessionInfoProof','function fetchSessionInfoProof','async function runDirectSession','function buildModelIdentity']){
+   const pos=text.indexOf(term);
+   if(pos>=0)console.log('CODE',part,term,JSON.stringify(text.slice(pos,pos+2400)));
+  }
+ }catch(e){console.log('FILE_MISSING',part)}
+}
+for(const url of ['https://flopmesh.com/api/session-offers?limit=1','https://flopmesh.com/api/endpoint-ads?limit=1','https://mailbox.testnet.flop.network/api/endpoint-ads?limit=1']){
+ try{
+  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(6000)});
+  const raw=await r.text();
+  let j;try{j=JSON.parse(raw)}catch{}
+  const row=j?.data?.[0];
+  console.log('FEED',new URL(url).host+new URL(url).pathname,JSON.stringify({status:r.status,
+    keys:j?Object.keys(j).slice(0,20):[],rowKeys:row?Object.keys(row):[],
+    offerKeys:row?.offer?Object.keys(row.offer):[],endpointAdKeys:row?.endpointAd?Object.keys(row.endpointAd):[],
+    sample:typeof raw==='string'?raw.slice(0,140):''}));
+ }catch(e){console.log('FEED_ERR',new URL(url).host,String(e?.message||e).slice(0,140))}
+}
