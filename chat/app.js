@@ -11,7 +11,7 @@ function units(input){
  const [whole,part='']=input.split('.');
  return BigInt(whole)*10n**18n+BigInt(part.padEnd(18,'0'));
 }
-function currentOffer(){return offers[Number($('miner').value)]||null}
+function currentOffer(){const index=$('miner').value;return index===''?null:(offers[Number(index)]||null)}
 function cost(){
  const offer=currentOffer(),v=units($('flopAmount').value.trim());
  const el=$('costStatus');
