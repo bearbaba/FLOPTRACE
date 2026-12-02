@@ -18,5 +18,7 @@ jobs:
           node-version: '22'
       - run: npm install --prefix tools/sdk-probe --ignore-scripts --no-audit --no-fund
       - run: node --check tools/sdk-probe/verify.mjs
+      - name: Inspect SDK capabilities and preflight proof helper (NO WALLET)
+        run: node tools/sdk-probe/introspect.mjs
       - name: Inspect signed Testnet offers and finalized nonces (NO WALLET)
         run: node tools/sdk-probe/verify.mjs
