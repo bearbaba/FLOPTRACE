@@ -1,0 +1,29 @@
+name: FLOP Testnet verified offers (no wallet)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/sdk-probe/**'
+      - '.github/workflows/flop-offer-verify.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix tools/sdk-probe --ignore-scripts --no-audit --no-fund
+      - run: node --check tools/sdk-probe/verify.mjs
+      - name: Test self-hostable browser SDK bundle
+        continue-on-error: true
+        run: tools/sdk-probe/node_modules/.bin/esbuild tools/sdk-probe/browser-entry.mjs --bundle --platform=browser --format=esm --target=es2022 --outfile=/tmp/floptrace-browser-test.mjs --log-limit=6 && wc -c /tmp/floptrace-browser-test.mjs
+      - name: Inspect SDK capabilities and preflight proof helper (NO WALLET)
+        run: node tools/sdk-probe/introspect.mjs
+      - name: Inspect published endpoint-ad shapes and model identity helpers
+        run: node tools/sdk-probe/protocol-discovery.mjs
+      - name: Inspect signed Testnet offers and finalized nonces (NO WALLET)
+        run: node tools/sdk-probe/verify.mjs

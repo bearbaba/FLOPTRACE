@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FLOPTRACE · AI Chat Testnet</title>
+<meta name="description" content="FLOPTRACE Testnet wallet and miner offer discovery — community preview without paid transactions.">
+<link rel="stylesheet" href="/chat/style.css">
+<script type="module" src="/chat/app.js"></script>
+<script type="module" src="/chat/pay.js"></script>
+<script type="module" src="/chat/verify.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<div class="shell">
+<aside class="side">
+ <a class="brand" href="/"><span class="logo">✳</span><span>FLOP<span class="accent">TRACE</span><small>TESTNET · COMMUNITY</small></span></a>
+ <div class="side-label">CỘNG ĐỒNG FLOP</div>
+ <nav class="nav">
+  <a href="/">◫ <span>FLOPTRACE Home</span></a>
+  <a href="/?view=identity">◎ <span>Agent DID</span></a>
+  <a href="/?view=community">◈ <span>TechnoCore</span></a>
+  <a class="active" aria-current="page" href="/chat/">✧ <span>AI Chat Testnet</span></a>
+ </nav>
+ <div class="side-bottom"><span class="dot"></span> FLOP TESTNET <p>Độc lập với FLOP Labs. Không có giao dịch tự động.</p>
+ <a href="https://github.com/bearbaba/FLOPTRACE" rel="noopener noreferrer" target="_blank">Source code ↗</a></div>
+</aside>
+<div class="center">
+<header class="top"><div><span class="crumb">FLOPTRACE /</span> <strong>AI Chat</strong><span class="pill">Testnet</span></div><div id="topWallet" class="user-pill">Chưa kết nối ví</div></header>
+<main id="main">
+<section class="intro"><div class="mini">AI COMPUTE · PUBLIC PREVIEW</div><h1>Khám phá miner,<br><em>xác minh trước khi chat.</em></h1>
+<p>Chỉ hiển thị tối đa 3 miner có chữ ký, nonce và endpoint hợp lệ. Đã bổ sung nguồn operator độc lập có giá thông thường từ 3,5 Test FLOP; cần xác minh lại trước khi ký. Chế độ chat trả Test FLOP chỉ cho ví thử nghiệm được cấp phép và phải ký thủ công qua SubWallet. Nếu offer đổi nonce trước lúc ký, phiên sẽ bị từ chối mà không mở channel; chưa có bảo đảm chat hay settlement.</p>
+</section>
+<div class="layout">
+<div class="panel chat">
+<div class="panelhead"><h2>Cuộc trò chuyện</h2><span class="status" id="offerStatus">Đang tìm miner có offer mới…</span></div>
+<div class="conversation">
+<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash. Hệ thống kiểm tra chữ ký, nonce on-chain, model và endpoint trước khi hiển thị. Nếu không có miner đạt, danh sách sẽ trống. Chưa có bằng chứng chat và settlement hoàn tất.</p>
+<div class="steps"><span>1 · Connect Wallet</span><span>2 · Chọn miner</span><span>3 · Chọn FLOP</span><span>4 · Chat sau khi xác minh</span></div></div>
+<div class="composer">
+<label for="prompt">Câu hỏi của bạn <small>(chỉ gửi cho miner sau khi chủ ví phê duyệt phiên thử nghiệm)</small></label>
+<textarea id="prompt" maxlength="1000" rows="3" placeholder="Ask anything about FLOP Network…"></textarea>
+<div class="composer-bottom"><span id="privacy">Ký ví tại SubWallet; prompt sẽ đi qua máy chủ FLOPTRACE rồi đến miner khi bạn xác nhận.</span><button id="send" disabled type="button">Kiểm tra ví và miner…</button></div>
+<div id="paymentStatus" class="payment-status" role="status" aria-live="polite">Chỉ sử dụng ví Testnet riêng và kiểm tra phí mỗi lần ký.</div>
+<button id="approvePay" class="primary" hidden type="button">Kiểm tra & ký bằng SubWallet</button>
+<a id="reviewSession" hidden target="_blank" rel="noopener noreferrer" class="faucet" href="https://testnet.flopscan.io/">Kiểm tra channel chưa xác minh trên Explorer ↗</a>
+</div></div>
+<div class="panel controls">
+<div class="panelhead"><h2>Kết nối & lựa chọn</h2><span class="small-dot"></span></div>
+<div class="control-section">
+ <div class="control-label"><span>01</span><strong>SubWallet Testnet</strong></div>
+ <div id="walletState" class="subtext">Kết nối tài khoản SS58 của riêng bạn. Không nhập seed/private key.</div>
+ <button id="connect" class="primary" type="button">Kết nối SubWallet</button>
+ <select id="accounts" aria-label="Chọn tài khoản SubWallet" hidden></select>
+ <button id="disconnect" type="button" class="secondary" hidden>Ngắt kết nối</button>
+</div>
+<div class="control-section">
+ <div class="control-label"><span>02</span><strong>Miner & model</strong></div>
+ <label class="subtext" for="miner">Chỉ miner có offer, nonce và bằng chứng endpoint xác minh. Preflight không bảo đảm nhận được phản hồi AI.</label>
+ <select id="miner"><option value="">Đang kiểm tra Testnet…</option></select>
+ <button id="refresh" type="button" class="secondary">↻ Làm mới miner</button>
+ <button id="verifyMiner" type="button" class="secondary">Kiểm tra miner đã chọn · miễn phí</button>
+ <div id="minerVerifyResult" class="hint" role="status" aria-live="polite">Chọn miner để xác minh offer mà không cần ký ví.</div>
+ <div id="minerInfo" class="hint">Tối đa 3 miner đủ điều kiện gần đây. Bấm làm mới để kiểm tra lại.</div>
+</div>
+<div class="control-section">
+ <div class="control-label"><span>03</span><strong>Ngân sách FLOP</strong></div>
+ <label class="subtext" for="flopAmount">Mỗi tin nhắn sẽ là một phiên riêng khi được kích hoạt.</label>
+ <div class="amount"><input id="flopAmount" inputmode="decimal" type="text" value="1" maxlength="20" aria-describedby="costStatus"><strong>FLOP</strong></div>
+ <div id="costStatus" class="hint">Chưa chọn miner.</div>
+</div>
+<div class="warning"><strong>Thử nghiệm Testnet tối đa 5 FLOP/phiên · Có rủi ro mất escrow</strong><p>Không tự động ký. Bạn chủ động xác nhận ký quỹ tối đa 5 Test FLOP và phí mạng. Miner có thể nhận prompt, và FLOPTRACE xử lý dữ liệu phiên trong lúc chạy. Nếu WebSocket mất kết nối hoặc settlement chưa rõ, app sẽ khóa trả phí tiếp và yêu cầu kiểm tra trên Explorer. Không dùng ví có tiền thật; tuyệt đối không nhập seed phrase.</p></div>
+<a class="faucet" href="https://faucet.flop.network/" rel="noopener noreferrer" target="_blank">FLOP Faucet chính thức ↗</a>
+</div>
+</div>
+<footer>© FLOPTRACE · Independent community project · <a href="https://docs.flop.network/docs/send-to-specific-miner" target="_blank" rel="noopener noreferrer">Tài liệu direct session ↗</a></footer>
+</main>
+</div>
+</div>
+</body>
+</html>
