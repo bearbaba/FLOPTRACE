@@ -20,5 +20,7 @@ jobs:
       - run: node --check tools/sdk-probe/verify.mjs
       - name: Inspect SDK capabilities and preflight proof helper (NO WALLET)
         run: node tools/sdk-probe/introspect.mjs
+      - name: Inspect published endpoint-ad shapes and model identity helpers
+        run: node tools/sdk-probe/protocol-discovery.mjs
       - name: Inspect signed Testnet offers and finalized nonces (NO WALLET)
         run: node tools/sdk-probe/verify.mjs
