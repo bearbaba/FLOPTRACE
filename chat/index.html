@@ -30,7 +30,7 @@
 <header class="top"><div><span class="crumb">FLOPTRACE /</span> <strong>AI Chat</strong><span class="pill">Testnet</span></div><div id="topWallet" class="user-pill">Chưa kết nối ví</div></header>
 <main id="main">
 <section class="intro"><div class="mini">AI COMPUTE · PUBLIC PREVIEW</div><h1>Khám phá miner,<br><em>xác minh trước khi chat.</em></h1>
-<p>Chỉ hiển thị tối đa 3 miner qua kiểm tra on-chain và endpoint ở thời điểm tải, thay vì hàng chục offer chưa xác minh. Thanh toán Testnet thử nghiệm chỉ mở cho ví được cấp phép; mỗi chữ ký do chủ ví xác nhận. Có rủi ro mất escrow nếu phiên thất bại.</p>
+<p>Chỉ hiển thị tối đa 3 miner có chữ ký, nonce và endpoint hợp lệ. Đã bổ sung nguồn operator độc lập có giá thông thường từ 3,5 Test FLOP; cần xác minh lại trước khi ký. Thanh toán Testnet thử nghiệm chỉ mở cho ví được cấp phép; mỗi chữ ký do chủ ví xác nhận. Có rủi ro mất escrow nếu phiên thất bại.</p>
 </section>
 <div class="layout">
 <div class="panel chat">
@@ -70,7 +70,7 @@
  <div class="amount"><input id="flopAmount" inputmode="decimal" type="text" value="1" maxlength="20" aria-describedby="costStatus"><strong>FLOP</strong></div>
  <div id="costStatus" class="hint">Chưa chọn miner.</div>
 </div>
-<div class="warning"><strong>Thử nghiệm trả phí Testnet · Có rủi ro mất escrow</strong><p>Không tự động ký. Miner có thể nhận prompt, và FLOPTRACE xử lý dữ liệu phiên trong lúc chạy. Nếu WebSocket mất kết nối hoặc settlement chưa rõ, app sẽ khóa trả phí tiếp và yêu cầu kiểm tra trên Explorer. Không dùng ví có tiền thật; tuyệt đối không nhập seed phrase.</p></div>
+<div class="warning"><strong>Thử nghiệm Testnet tối đa 5 FLOP/phiên · Có rủi ro mất escrow</strong><p>Không tự động ký. Bạn chủ động xác nhận ký quỹ tối đa 5 Test FLOP và phí mạng. Miner có thể nhận prompt, và FLOPTRACE xử lý dữ liệu phiên trong lúc chạy. Nếu WebSocket mất kết nối hoặc settlement chưa rõ, app sẽ khóa trả phí tiếp và yêu cầu kiểm tra trên Explorer. Không dùng ví có tiền thật; tuyệt đối không nhập seed phrase.</p></div>
 <a class="faucet" href="https://faucet.flop.network/" rel="noopener noreferrer" target="_blank">FLOP Faucet chính thức ↗</a>
 </div>
 </div>

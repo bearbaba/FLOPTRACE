@@ -8,7 +8,7 @@ const SCALE=10n**18n;
 const HASH=/^0x[0-9a-f]{64}$/i;
 const SIG=/^0x[0-9a-f]{128}$/i;
 const SS58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
-const {hostAllowed}=require('../lib/miner-hosts.cjs');
+const {hostAllowed,reviewedOperatorMiner,OPERATOR_INDEX}=require('../lib/miner-hosts.cjs');
 const MODEL=/^[a-z0-9./_-]{3,100}$/i;
 function decimalUnits(x) {
   if(typeof x!=='string'||!/^(0|[1-9]\d{0,38})$/.test(x))return null;
@@ -100,7 +100,54 @@ async function handler(req,res) {
       paymentEnabled:false,chatEnabled:false});
   }catch{return res.status(503).json({status:'UNAVAILABLE',offers:[],paymentEnabled:false,chatEnabled:false});}
 }
+
+// An independent miner operator publishes signer-supplied offers in a different
+// index format. Never interpret the indexer's assertions as verification.
+function parseOperator(catalog,index,head){
+ if(!Array.isArray(catalog?.data)||!Array.isArray(index?.data)||!Number.isSafeInteger(head))return [];
+ const models=new Map();
+ for(const m of catalog.data.slice(0,120)){
+  const x=m?.['x-flop'];
+  if(MODEL.test(m?.id||'')&&HASH.test(x?.model_hash||'')&&Number.isInteger(x?.precision))
+   models.set(x.model_hash.toLowerCase()+':'+x.precision,m.id);
+ }
+ const out=[],seen=new Set();
+ for(const row of index.data.slice(0,40)){
+  const o=row?.offer;
+  if(!o||!SS58.test(o.miner||'')||!HASH.test(o.modelHash||'')||!HASH.test(o.enclaveKey||'')||
+     !SIG.test(row.minerSignature||'')||!reviewedOperatorMiner(row.endpoint,o.miner))continue;
+  const model=models.get(o.modelHash.toLowerCase()+':'+o.precision);
+  const min=decimalUnits(o.minEscrow),expiry=decimalUnits(o.expiry),nonce=decimalUnits(o.nonce);
+  if(!model||min===null||min<=0n||expiry===null||expiry<=BigInt(head)||nonce===null)continue;
+  const key=o.miner+'|'+o.modelHash+'|'+row.endpoint;
+  if(seen.has(key))continue;seen.add(key);
+  // Starter offers for new wallets may say 0.9 FLOP. Established wallets need >=3.5.
+  const effectiveMin=min>3500000000000000000n?min:3500000000000000000n;
+  out.push({miner:o.miner,model,endpoint:row.endpoint,minimumFlop:decimal(effectiveMin),
+    minEscrowRaw:o.minEscrow,modelHash:o.modelHash,precision:o.precision,
+    enclaveKey:o.enclaveKey,minerSignature:row.minerSignature,offerNonce:String(o.nonce),
+    expiryBlock:expiry.toString(),source:'reviewed-operator',
+    signatureVerified:false,endpointVerified:false,paymentEnabled:false});
+ }
+ return out;
+}
+async function discoverOperator(){
+ const [genesis,header,catalog,index]=await Promise.allSettled([
+  rpc('chain_getBlockHash',[0]),rpc('chain_getHeader',[]),readJson(MODELS),
+  readJson(OPERATOR_INDEX+'/api/session-offers?limit=20')]);
+ if(genesis.status!=='fulfilled'||String(genesis.value).toLowerCase()!==GENESIS)
+  return {status:'GENESIS_UNVERIFIED',offers:[]};
+ const block=header.status==='fulfilled'?header.value?.number:null;
+ const head=typeof block==='string'&&/^0x[0-9a-f]+$/i.test(block)?Number(BigInt(block)):null;
+ if(!Number.isSafeInteger(head)||catalog.status!=='fulfilled'||index.status!=='fulfilled')
+  return {status:'UPSTREAM_UNAVAILABLE',offers:[]};
+ return {status:'READ_ONLY',offers:parseOperator(catalog.value,index.value,head),
+  observedAt:new Date().toISOString(),headBlock:head,source:'reviewed-operator'};
+}
+
 module.exports=handler;
+module.exports.discoverOperator=discoverOperator;
+module.exports.parseOperator=parseOperator;
 module.exports.parse=parse;
 module.exports.discover=discover;
 module.exports.decimalToUnits=decimalToUnits;

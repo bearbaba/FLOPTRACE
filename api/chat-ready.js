@@ -4,7 +4,7 @@
 'use strict';
 const relay=require('./chat-ws.js');
 const discovery=require('./chat-offers.js');
-const MAX_FLOP=3n*10n**18n;
+const MAX_FLOP=5n*10n**18n;
 // Signed Testnet offer lifetimes in the index feed are often only 40–60 blocks.
 const MIN_BLOCKS_BEFORE_PROOF=30n;
 const MIN_BLOCKS_AFTER_PROOF=16n;
@@ -17,11 +17,14 @@ async function findReady(){
  try{
   const p=sdk.getFlopNetworkProfile('testnet');
   api=await sdk.connectFlopApi(p.rpc,undefined,{expectedGenesisHash:p.expectedGenesisHash});
-  const index=await discovery.discover();
-  if(index.status!=='READ_ONLY')throw Error('Offer source unavailable');
-  const affordable=index.offers.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP);
+  const scans=await Promise.allSettled([discovery.discoverOperator(),discovery.discover()]);
+  const sources=scans.filter(x=>x.status==='fulfilled'&&x.value.status==='READ_ONLY').map(x=>x.value);
+  if(!sources.length)throw Error('All offer sources unavailable');
+  const head=Math.max(...sources.map(x=>x.headBlock));
+  const all=sources.flatMap(x=>x.offers.map(o=>({...o,source:o.source||x.source||'flopmesh'})));
+  const affordable=all.filter(o=>discovery.decimalToUnits(o.minimumFlop)<=MAX_FLOP);
   const candidates=affordable.filter(o=>
-   BigInt(o.expiryBlock)-BigInt(index.headBlock)>=MIN_BLOCKS_BEFORE_PROOF).slice(0,8);
+   BigInt(o.expiryBlock)-BigInt(head)>=MIN_BLOCKS_BEFORE_PROOF).slice(0,8);
   const verified=[];
   for(let i=0;i<candidates.length&&verified.length<3;i+=2){
    const result=await Promise.allSettled(candidates.slice(i,i+2).map(async offer=>{
@@ -46,10 +49,10 @@ async function findReady(){
   }
   return {status:verified.length?'VERIFIED_READ_ONLY':'NONE_VERIFIED',
    offers:verified,examined:candidates.length,observedAt:new Date().toISOString(),
-   discovery:{candidateOffers:index.offers.length,underBudget:affordable.length,
+   discovery:{candidateOffers:all.length,underBudget:affordable.length,
       safeExpiryCandidates:candidates.length,verifiedCount:verified.length},
    minRemainingBlocksForDisplay:MIN_BLOCKS_AFTER_PROOF.toString(),
-   headBlock:index.headBlock,source:'verified signed offers and miner proofs',
+   headBlock:head,source:'verified signed offers and miner proofs',
    statement:'Only preflight verified; no inference/settlement claimed',paymentAttempted:false};
  }finally{try{await api?.disconnect()}catch{}}
 }

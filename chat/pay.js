@@ -37,7 +37,7 @@ function readiness(){
  const amount=raw($('flopAmount')?.value.trim());
  const wallet=app()?.getWallet?.();
  const locked=!!journal();
- const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=3n*10n**18n;
+ const valid=validOffer(offer)&&amount!==null&&amount>=raw(offer.minimumFlop)&&amount<=5n*10n**18n;
  const verified=proofMatches(offer,wallet,$('flopAmount').value.trim());
  const button=$('send');
  button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!verified||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
@@ -58,7 +58,7 @@ async function start(){
  const budget=$('flopAmount').value.trim(),prompt=$('prompt').value.trim();
  if(!wallet||!ext||!validOffer(o)||!prompt||prompt.length>1000)return;
  const amount=raw(budget),min=raw(o.minimumFlop);
- if(amount===null||amount<min||amount>3n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn thử nghiệm 3 Test FLOP.',true);
+ if(amount===null||amount<min||amount>5n*10n**18n)return status('Ngân sách không hợp lệ hoặc vượt giới hạn thử nghiệm 5 Test FLOP.',true);
  if(!proofMatches(o,wallet,budget))return status('Hãy bấm kiểm tra miner miễn phí và nhận ĐÃ XÁC MINH trước khi gửi. Kết quả có hiệu lực 60 giây.',true);
  const terms=[
   'Bạn đang thử một phiên AI THẬT trên FLOP TESTNET.',

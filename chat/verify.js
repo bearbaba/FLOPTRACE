@@ -25,7 +25,7 @@ async function check(){
  const amount=$('flopAmount').value.trim();
  if(!wallet)return notice('Kết nối SubWallet trước khi xác minh số dư và miner. Không cần ký.', 'warn');
  if(!selected)return notice('Chọn miner trước khi xác minh.', 'warn');
- if(!/^(0|[1-9]\d{0,2})(?:\.\d{1,18})?$/.test(amount))return notice('Số FLOP không hợp lệ (0–3 FLOP khi thử trả phí).','warn');
+ if(!/^(0|[1-9]\d{0,2})(?:\.\d{1,18})?$/.test(amount))return notice('Số FLOP không hợp lệ (0–5 FLOP khi thử trả phí).','warn');
  if(!/^0x[0-9a-f]{128}$/i.test(selected.minerSignature||''))return notice('Offer thiếu chữ ký để xác minh.','warn');
  const token=++generation;
  checking=true;

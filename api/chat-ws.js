@@ -7,7 +7,7 @@ const {randomBytes}=require('node:crypto');
 const NET_GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const MAX_FLOP=5000000000000000000n, FEE_RESERVE=100000000000000000n;
 const INDEX='https://flopmesh.com',CATALOG='https://gateway.testnet.flop.network/v1/models';
-const {hostAllowed}=require('../lib/miner-hosts.cjs');
+const {hostAllowed,reviewedOperatorMiner,OPERATOR_INDEX}=require('../lib/miner-hosts.cjs');
 const SS58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/,HEX=/^0x[0-9a-f]{64}$/i,SIG=/^0x[0-9a-f]{128}$/i;
 const activeIPs=new Map();
 function fromDecimal(v){
@@ -67,13 +67,17 @@ async function preflight(data,api,sdk,util,options={}){
  const wallet=util.encodeAddress(util.decodeAddress(data.wallet),42);
  const miner=util.encodeAddress(util.decodeAddress(data.miner),42);
  if(wallet!==data.wallet||miner!==data.miner)throw Error('Invalid SS58 checksum/prefix');
- const [feed,catalogue]=await Promise.all([getJson(INDEX+'/api/session-offers'),getJson(CATALOG)]);
+ const operator=reviewedOperatorMiner(data.endpoint,miner);
+ const indexerUrl=operator?OPERATOR_INDEX:INDEX;
+ const [feed,catalogue]=await Promise.all([getJson(indexerUrl+'/api/session-offers'),getJson(CATALOG)]);
  const x=catalogue.data?.find(x=>x.id===data.model)?.['x-flop'];
  if(x?.model_hash?.toLowerCase()!==data.modelHash.toLowerCase()||x.precision!==data.precision)throw Error('Model identity changed in official catalogue');
  const row=(feed.data||[]).find(x=>x?.offer?.miner===miner&&x.endpoint===data.endpoint&&
   x?.offer?.modelHash?.toLowerCase()===data.modelHash.toLowerCase()&&x.offer.precision===data.precision&&
   x.minerSignature?.toLowerCase()===data.minerSignature.toLowerCase()&&String(x.offer.nonce)===String(data.offerNonce));
- if(!row||row.routable!==true||row.capacity_fits!==true||!(row.capacity_free_slots>0)||row.offer.enclaveKey?.toLowerCase()!==data.enclaveKey.toLowerCase())throw Error('Selected offer is absent or no longer available. No payment made');
+ if(!row||row.offer.enclaveKey?.toLowerCase()!==data.enclaveKey.toLowerCase()||
+    (!operator&&(row.routable!==true||row.capacity_fits!==true||!(row.capacity_free_slots>0))))
+  throw Error('Selected offer is absent or no longer available. No payment made');
  const minimum=BigInt(row.offer.minEscrow);
  if(minimum>escrow)throw Error('Escrow below signed minimum; no payment made');
  const head=await api.rpc.chain.getFinalizedHead();
@@ -82,7 +86,7 @@ async function preflight(data,api,sdk,util,options={}){
  const lease=BigInt(at.consts.hwCalibration.calibrationLeaseBlocks.toString());
  const number=BigInt((await api.rpc.chain.getHeader(head)).number.toString());
  if(!slot.isSome||number>=BigInt(slot.unwrap().acceptedAt.toString())+lease)throw Error('Miner calibration is not active at finality');
- const verified=await sdk.listDirectSessionOffers({api:sdk.FlopClient.fromApiReadOnly(api).api,indexerUrl:INDEX,
+ const verified=await sdk.listDirectSessionOffers({api:sdk.FlopClient.fromApiReadOnly(api).api,indexerUrl,
   miner,modelHash:bytes(data.modelHash),precision:data.precision,maxFlop:escrow});
  const chosen=(verified.offers||[]).find(x=>toHex(x.minerSignature)===data.minerSignature.toLowerCase()&&
   BigInt(x.offer.nonce.toString())===BigInt(row.offer.nonce));
@@ -97,7 +101,7 @@ async function preflight(data,api,sdk,util,options={}){
   const balance=(await api.query.system.account(wallet)).data.free.toBigInt();
   if(balance<escrow+FEE_RESERVE)throw Error('Not enough Test FLOP for escrow plus 0.1 FLOP fee buffer');
  }
- return {wallet,miner,escrow,offer:chosen.offer,signature:data.minerSignature.toLowerCase(),identity};
+ return {wallet,miner,escrow,offer:chosen.offer,signature:data.minerSignature.toLowerCase(),identity,indexerUrl,operator};
 }
 function createServer(){
  const server=http.createServer((req,res)=>{res.writeHead(426,{'content-type':'text/plain','cache-control':'no-store'});res.end('WebSocket required')});
@@ -144,7 +148,7 @@ function createServer(){
     const t=await preflight(data,localApi,sdk,util);
     if(process.env.FLOPTRACE_PAID_ENABLED!=='true')throw Error('Paid pilot is not enabled. No channel opened.');
     if(!process.env.FLOPTRACE_ALLOWED_WALLET || t.wallet!==process.env.FLOPTRACE_ALLOWED_WALLET)throw Error('This paid Testnet pilot is restricted to the test wallet owner. No channel opened.');
-    if(t.escrow>3000000000000000000n)throw Error('Pilot escrow cap is 3 Test FLOP. No channel opened.');
+    if(t.escrow>5000000000000000000n)throw Error('Pilot escrow cap is 5 Test FLOP. No channel opened.');
     connectedWallet=t.wallet;
     send(ws,{type:'stage',stage:'ready',message:'Miner offer, calibration and endpoint proof checked. Please review every SubWallet signature.'});
     if(typeof sdk.computeChannel.channelIdV1!=='function')throw Error('SDK cannot persist offer channel intent safely; no payment made');
@@ -167,8 +171,8 @@ function createServer(){
     let predictedChannelId='';
     let verifiedReply='';
     const result=await sdk.runDirectSession({api:localApi,signer,miner:t.miner,model:data.model,
-     endpoint:data.endpoint,indexerUrl:INDEX,via:'offer',maxFlop:t.escrow,
-     maxTokens:64,maxDurationSeconds:120,chat:{version:'flop.chat-turn.v2',model:data.model,
+     endpoint:data.endpoint,indexerUrl:t.indexerUrl,via:'offer',maxFlop:t.escrow,
+     maxTokens:64,maxDurationSeconds:t.operator?1200:120,chat:{version:'flop.chat-turn.v2',model:data.model,
        messages:[{role:'system',content:'Answer concisely and accurately.'},{role:'user',content:data.prompt.trim()}],max_tokens:64},
      beforeOpen:async(method,args)=>{
       if(!['openChannelWithOffer','openChannelWithProfiledOffer'].includes(method)||

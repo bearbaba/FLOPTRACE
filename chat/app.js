@@ -30,12 +30,12 @@ function offerKey(o){return o?o.miner+'|'+o.offerNonce+'|'+o.minerSignature+'|'+
 function scanStatus(data){
  const n=data?.discovery||{};
  if(data?.status==='NONE_VERIFIED'&&n.underBudget>0&&n.safeExpiryCandidates===0){
-  return n.underBudget+' offer dưới 3 FLOP nhưng sắp hết hạn; đang tìm offer mới. Không ký thanh toán.';
+  return n.underBudget+' offer dưới 5 FLOP nhưng sắp hết hạn; đang tìm offer mới. Không ký thanh toán.';
  }
  if(data?.status==='NONE_VERIFIED'&&n.safeExpiryCandidates>0){
   return 'Đã kiểm tra '+n.safeExpiryCandidates+' offer, chưa có miner đạt chữ ký/endpoint/nonce hoặc đủ thời hạn. Không thanh toán.';
  }
- if(data?.status==='NONE_VERIFIED')return 'Chưa có offer hợp lệ ≤3 FLOP; tìm lại khi miner đăng offer mới.';
+ if(data?.status==='NONE_VERIFIED')return 'Chưa có offer hợp lệ ≤5 FLOP; tìm lại khi miner đăng offer mới.';
  return 'Không lấy được bằng chứng live; không hiển thị miner chưa xác minh.';
 }
 function scheduleScan(){

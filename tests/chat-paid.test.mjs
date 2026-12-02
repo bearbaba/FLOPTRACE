@@ -96,13 +96,13 @@ test('public read-only offer preflight is same-origin and never signs a wallet',
  assert.doesNotMatch(js,/\.signPayload|\.signRaw|signAndSend/);
 });
 
-test('paid pilot locked to exact Testnet address and 3 FLOP maximum',async()=>{
+test('paid pilot locked to exact Testnet address and 5 FLOP maximum',async()=>{
  const api=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
  const browser=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
  const config=await readFile(new URL('../api/chat-config.js',import.meta.url),'utf8');
  assert.match(api,/FLOPTRACE_ALLOWED_WALLET/);
- assert.match(api,/3000000000000000000n/);
- assert.match(browser,/amount<=3n\*10n\*\*18n/);
+ assert.match(api,/5000000000000000000n/);
+ assert.match(browser,/amount<=5n\*10n\*\*18n/);
  assert.match(config,/wallet===process.env.FLOPTRACE_ALLOWED_WALLET/);
 });
 
@@ -177,7 +177,7 @@ test('Auto-scanner retries only free read-only discovery; no automatic payment',
  assert.match(js,/if\(document\.hidden\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE\)/);
  assert.match(js,/fetch\('\/api\/chat-ready'/);
  assert.match(js,/scanStatus\(data\)/);
- assert.match(backend,/discovery:\{candidateOffers:index\.offers\.length,underBudget:affordable\.length/);
+ assert.match(backend,/discovery:\{candidateOffers:all\.offers\.length,underBudget:affordable\.length/);
  assert.doesNotMatch(js,/fetch\('\/api\/chat-ws'/);
 });
 
@@ -192,4 +192,27 @@ test('Paid pilot miner selection stays stable during verification or signing and
  assert.doesNotMatch(app,/renderOffers\(\{status:'NONE_VERIFIED',offers:\[\]\}\)/);
  assert.match(pay,/window\.FLOPTRACE_PAYMENT_ACTIVE=true/);
  assert.match(verify,/window\.FLOPTRACE_VERIFY_PENDING=true/);
+});
+
+test('verified alternative operator endpoints are exact account bindings',async()=>{
+ const policy=require('../lib/miner-hosts.cjs'), offers=require('../api/chat-offers.js');
+ const host='https://m2.138-201-203-184.sslip.io/';
+ assert.equal(policy.reviewedOperatorMiner(host,'5GdiJAZLRpB4Ps3N8XsXCALwLgyrsSb5beV9xuZQsKevZmA3'),true);
+ assert.equal(policy.reviewedOperatorMiner(host,'5GHMyjJepG8u31p5GfMTV4sTLtixSFuoRCuPF9XNzeyVtQ1m'),false);
+ for(const url of ['https://m2.138-201-203-184.sslip.io.evil.net/',
+ 'https://evil.138-201-203-184.sslip.io/',
+ 'https://m2.138-201-203-184.sslip.io:3000/',
+ 'http://m2.138-201-203-184.sslip.io/'])
+  assert.equal(policy.hostAllowed(url),false,url);
+ assert.equal(typeof offers.discoverOperator,'function');
+ assert.equal(typeof offers.parseOperator,'function');
+});
+test('operator path uses independently verified signed offers and adequate duration',async()=>{
+ const relay=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
+ const ready=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
+ assert.match(relay,/indexerUrl:t.indexerUrl,via:'offer'/);
+ assert.match(relay,/maxDurationSeconds:t.operator\?1200:120/);
+ assert.match(relay,/fetchSessionInfoEvidence/);
+ assert.match(ready,/discovery\.discoverOperator/);
+ assert.match(ready,/MAX_FLOP=5n\*10n\*\*18n/);
 });
