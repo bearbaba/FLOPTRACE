@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FLOPTRACE · AI Chat Testnet</title>
+<meta name="description" content="FLOPTRACE Testnet wallet and miner offer discovery — community preview without paid transactions.">
+<link rel="stylesheet" href="/chat/style.css">
+<script type="module" src="/chat/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<div class="shell">
+<aside class="side">
+ <a class="brand" href="/"><span class="logo">✳</span><span>FLOP<span class="accent">TRACE</span><small>TESTNET · COMMUNITY</small></span></a>
+ <div class="side-label">CỘNG ĐỒNG FLOP</div>
+ <nav class="nav">
+  <a href="/">◫ <span>FLOPTRACE Home</span></a>
+  <a href="/?view=identity">◎ <span>Agent DID</span></a>
+  <a href="/?view=community">◈ <span>TechnoCore</span></a>
+  <a class="active" aria-current="page" href="/chat/">✧ <span>AI Chat Testnet</span></a>
+ </nav>
+ <div class="side-bottom"><span class="dot"></span> FLOP TESTNET <p>Độc lập với FLOP Labs. Không có giao dịch tự động.</p>
+ <a href="https://github.com/bearbaba/FLOPTRACE" rel="noopener noreferrer" target="_blank">Source code ↗</a></div>
+</aside>
+<div class="center">
+<header class="top"><div><span class="crumb">FLOPTRACE /</span> <strong>AI Chat</strong><span class="pill">Testnet</span></div><div id="topWallet" class="user-pill">Chưa kết nối ví</div></header>
+<main id="main">
+<section class="intro"><div class="mini">AI COMPUTE · PUBLIC PREVIEW</div><h1>Chat với miner,<br><em>ví của bạn tự trả phí.</em></h1>
+<p>Chọn ví SubWallet, xem miner đang công bố và ước tính FLOP. Đây là bản kiểm tra công khai: chưa thực hiện thanh toán hoặc gửi yêu cầu AI.</p>
+</section>
+<div class="layout">
+<div class="panel chat">
+<div class="panelhead"><h2>Cuộc trò chuyện</h2><span class="status" id="offerStatus">Đang tải offers…</span></div>
+<div class="conversation">
+<div class="empty-icon">✧</div><h3>Bắt đầu bằng một câu hỏi</h3><p>Không cần Git Bash hoặc cài Node.js. Mỗi người tự dùng ví của mình. Chức năng gửi trả phí đang được khóa cho đến khi xác minh xong chữ ký miner, trình duyệt và thanh toán Testnet.</p>
+<div class="steps"><span>1 · Connect Wallet</span><span>2 · Chọn miner</span><span>3 · Chọn FLOP</span><span>4 · Chat sau khi xác minh</span></div></div>
+<div class="composer">
+<label for="prompt">Câu hỏi của bạn <small>(chỉ lưu trong tab này, không được gửi lên server)</small></label>
+<textarea id="prompt" maxlength="1000" rows="3" placeholder="Ask anything about FLOP Network…"></textarea>
+<div class="composer-bottom"><span id="privacy">Không chuyển prompt hoặc khóa ví ra ngoài.</span><button id="send" disabled aria-disabled="true" type="button">Chưa bật gửi trả phí</button></div>
+</div></div>
+<div class="panel controls">
+<div class="panelhead"><h2>Kết nối & lựa chọn</h2><span class="small-dot"></span></div>
+<div class="control-section">
+ <div class="control-label"><span>01</span><strong>SubWallet Testnet</strong></div>
+ <div id="walletState" class="subtext">Kết nối tài khoản SS58 của riêng bạn. Không nhập seed/private key.</div>
+ <button id="connect" class="primary" type="button">Kết nối SubWallet</button>
+ <select id="accounts" aria-label="Chọn tài khoản SubWallet" hidden></select>
+ <button id="disconnect" type="button" class="secondary" hidden>Ngắt kết nối</button>
+</div>
+<div class="control-section">
+ <div class="control-label"><span>02</span><strong>Miner & model</strong></div>
+ <label class="subtext" for="miner">Danh sách từ indexer bên thứ ba; chưa xác minh chữ ký và khả năng phục vụ.</label>
+ <select id="miner"><option value="">Đang kiểm tra Testnet…</option></select>
+ <button id="refresh" type="button" class="secondary">↻ Làm mới miner</button>
+ <div id="minerInfo" class="hint">Giá hiển thị là ký quỹ tối thiểu được công bố, chưa bao gồm phí mạng.</div>
+</div>
+<div class="control-section">
+ <div class="control-label"><span>03</span><strong>Ngân sách FLOP</strong></div>
+ <label class="subtext" for="flopAmount">Mỗi tin nhắn sẽ là một phiên riêng khi được kích hoạt.</label>
+ <div class="amount"><input id="flopAmount" inputmode="decimal" type="text" value="1" maxlength="20" aria-describedby="costStatus"><strong>FLOP</strong></div>
+ <div id="costStatus" class="hint">Chưa chọn miner.</div>
+</div>
+<div class="warning"><strong>Thanh toán chưa mở</strong><p>Danh sách chỉ để kiểm tra. FLOPTRACE chưa thực hiện inference, chưa xác nhận settlement hay Agent Voucher. Không chia sẻ mã khôi phục ví.</p></div>
+<a class="faucet" href="https://faucet.flop.network/" rel="noopener noreferrer" target="_blank">FLOP Faucet chính thức ↗</a>
+</div>
+</div>
+<footer>© FLOPTRACE · Independent community project · <a href="https://docs.flop.network/docs/send-to-specific-miner" target="_blank" rel="noopener noreferrer">Tài liệu direct session ↗</a></footer>
+</main>
+</div>
+</div>
+</body>
+</html>
