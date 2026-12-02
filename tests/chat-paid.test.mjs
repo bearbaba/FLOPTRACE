@@ -128,7 +128,7 @@ test('UI requires fresh preflight proof; no speculative chat bubble before a con
  const verify=await readFile(new URL('../chat/verify.js',import.meta.url),'utf8');
  const app=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
  assert.match(pay,/proofMatches\(offer,wallet/);
- assert.match(pay,/Date\.now\(\)-p\.verifiedAt<60000/);
+ assert.match(pay,/Date\.now\(\)-p\.verifiedAt<25000/);
  assert.match(pay,/if\(!proofMatches\(o,wallet,budget\)\)/);
  assert.doesNotMatch(pay,/status\('Đang kết nối phiên Testnet…'\);\s*message\('user',prompt\)/);
  assert.match(pay,/if\(data\.reply\)\{/);
@@ -173,7 +173,7 @@ test('Auto-scanner retries only free read-only discovery; no automatic payment',
  const backend=await readFile(new URL('../api/chat-ready.js',import.meta.url),'utf8');
  assert.match(js,/MAX_EMPTY_SCANS=12,SCAN_INTERVAL_MS=16000/);
  assert.match(js,/if\(scanAttempts>=MAX_EMPTY_SCANS\)/);
- assert.match(js,/if\(scanBusy\)return/);
+ assert.match(js,/if\(scanBusy\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE/);
  assert.match(js,/if\(document\.hidden\|\|window\.FLOPTRACE_VERIFY_PENDING\|\|window\.FLOPTRACE_PAYMENT_ACTIVE\)/);
  assert.match(js,/fetch\('\/api\/chat-ready'/);
  assert.match(js,/scanStatus\(data\)/);
