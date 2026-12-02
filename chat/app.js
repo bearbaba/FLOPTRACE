@@ -48,7 +48,7 @@ function scheduleScan(){
  $('offerStatus').textContent='Đang tìm offer mới · lượt '+scanAttempts+'/'+MAX_EMPTY_SCANS;
  scanTimer=setTimeout(()=>{
   scanTimer=null;
-  if(document.hidden){scheduleScan();return}
+  if(document.hidden||window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE){scheduleScan();return}
   void refreshOffers(true);
  },SCAN_INTERVAL_MS);
 }
@@ -70,7 +70,13 @@ function renderOffers(data){
  const kept=previous?offers.findIndex(x=>x.miner===previous.miner&&
    x.offerNonce===previous.offerNonce&&x.minerSignature===previous.minerSignature&&
    x.endpoint===previous.endpoint):-1;
- select.value=kept>=0?String(kept):'';
+ // A miner may republish a valid offer with a new nonce while the UI is open.
+ const sameMiner=previous?offers.findIndex(x=>x.miner===previous.miner&&
+   x.endpoint===previous.endpoint&&x.modelHash===previous.modelHash):-1;
+ const nextIndex=kept>=0?kept:sameMiner>=0?sameMiner:offers.length?0:-1;
+ select.value=nextIndex>=0?String(nextIndex):'';
+ if(nextIndex>=0&&offerKey(previous)!==offerKey(offers[nextIndex]))
+   $('flopAmount').value=offers[nextIndex].minimumFlop;
  const detail=offers.length
   ?offers.length+' miner vừa đạt xác minh offer/nonce, model và endpoint. Hãy kiểm tra lại trước ký vì offer hết hạn rất nhanh. Chưa chứng minh chat/settlement.'
   :scanStatus(data);
@@ -92,6 +98,10 @@ async function refreshOffers(automatic=false){
    headers:{accept:'application/json'},signal:AbortSignal.timeout(85000)});
   if(!response.ok)throw Error('API '+response.status);
   const data=await response.json();
+  if(window.FLOPTRACE_VERIFY_PENDING||window.FLOPTRACE_PAYMENT_ACTIVE){
+   if(!automatic)$('offerStatus').textContent='Đang xử lý phiên; tạm dừng đổi offer';
+   return;
+  }
   renderOffers(data);
   if(!offers.length&&data.status==='NONE_VERIFIED')scheduleScan();
   else if(offers.length){clearScanTimer();scanAttempts=0}
@@ -146,11 +156,11 @@ window.addEventListener('floptrace:verification-state',cost);
 $('send').disabled=true;
 void refreshOffers(false);
 setInterval(()=>{
- if(lastVerifiedAt&&Date.now()-lastVerifiedAt>15000){
-  renderOffers({status:'NONE_VERIFIED',offers:[]});
-  $('offerStatus').textContent='Offer hết thời gian hiển thị · tìm offer mới';
-  scanAttempts=0;
-  scheduleScan();
+ if(lastVerifiedAt&&Date.now()-lastVerifiedAt>15000&&!scanBusy&&!document.hidden&&
+    !window.FLOPTRACE_VERIFY_PENDING&&!window.FLOPTRACE_PAYMENT_ACTIVE){
+  lastVerifiedAt=0;
+  // Renew offer before clearing UI; never interrupt wallet verification/signing.
+  void refreshOffers(true);
  }
 },5000);
 

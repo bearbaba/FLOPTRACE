@@ -3,6 +3,7 @@ const button=document.getElementById('verifyMiner');
 const info=document.getElementById('minerVerifyResult');
 const $=id=>document.getElementById(id);
 let generation=0,checking=false;
+window.FLOPTRACE_VERIFY_PENDING=false;
 function clearProof(){window.FLOPTRACE_VERIFIED=null;window.dispatchEvent(new Event('floptrace:verification-state'))}
 function notice(text,kind=''){
  info.textContent=text;
@@ -12,6 +13,7 @@ function reset(){
  clearProof();
  generation++;
  checking=false;
+ window.FLOPTRACE_VERIFY_PENDING=false;
  button.disabled=false;
  const o=window.FLOPTRACE_CHAT?.currentOffer?.();
  notice(o?'Chưa xác minh miner này. Bấm kiểm tra để xác thực chữ ký offer, endpoint và số dư Testnet. Không ký, không trừ FLOP.':'Chọn một miner để kiểm tra mà không mất FLOP.');
@@ -27,6 +29,7 @@ async function check(){
  if(!/^0x[0-9a-f]{128}$/i.test(selected.minerSignature||''))return notice('Offer thiếu chữ ký để xác minh.','warn');
  const token=++generation;
  checking=true;
+ window.FLOPTRACE_VERIFY_PENDING=true;
  button.disabled=true;
  notice('Đang đối chiếu offer tại finalized block, calibration, bằng chứng endpoint và số dư ví…');
  try{
@@ -51,7 +54,7 @@ async function check(){
   if(token!==generation)return;
   notice('Không thể hoàn tất xác minh do kết nối hoặc thời gian phản hồi. Chưa có giao dịch nào.','warn');
  }finally{
-  if(token===generation){checking=false;button.disabled=false}
+  if(token===generation){checking=false;window.FLOPTRACE_VERIFY_PENDING=false;button.disabled=false}
  }
 }
 button.addEventListener('click',check);

@@ -3,6 +3,7 @@ const JOURNAL='floptrace:pending-paid-session:v1';
 const GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
 const $=id=>document.getElementById(id);
 let active=false,socket=null,signRequest=null,paymentEnabled=false,lastWallet='',configPending=0;
+window.FLOPTRACE_PAYMENT_ACTIVE=false;
 const app=()=>window.FLOPTRACE_CHAT;
 function journal(){try{return JSON.parse(localStorage.getItem(JOURNAL)||'null')}catch{return{unknown:true}}}
 function validOffer(o){return !!o&&/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/.test(o.miner||'')&&
@@ -66,7 +67,7 @@ async function start(){
   'Miner và backend FLOPTRACE sẽ nhận nội dung câu hỏi. Chỉ Testnet, không dùng ví có tiền thật.',
   'Mọi chữ ký đều cần bạn xác nhận riêng trong SubWallet. Tiếp tục?'].join('\n');
  if(!window.confirm(terms))return;
- active=true;readiness();
+ active=true;window.FLOPTRACE_PAYMENT_ACTIVE=true;readiness();
  status('Đang kết nối và xác minh phiên Testnet. Chưa gửi prompt hoặc thanh toán.');
  let displayed=false;
  try{
@@ -112,23 +113,23 @@ async function start(){
       if(saved&&saved.channelId===data.channelId)localStorage.removeItem(JOURNAL);
       status('Đã xác minh sự kiện Settled tại finalized block. '+(data.settleTx||'')); 
     }else status('SDK có kết quả nhưng chưa tìm được sự kiện settlement finalized. Giữ khóa phiên để tránh trả phí trùng.',true);
-    active=false;readiness();socket?.close();
+    active=false;window.FLOPTRACE_PAYMENT_ACTIVE=false;readiness();socket?.close();
    }
    if(data.type==='error'){
     $('approvePay').hidden=true;signRequest=null;
     if(data.channelId&&journal()&&journal().channelId===data.channelId)status('Phiên chưa rõ kết quả: '+data.error+' · Kiểm tra channel trên Explorer.',true);
     else status('Không thực hiện hoặc chưa xác minh được phiên: '+String(data.error||'unknown').slice(0,200),true);
-    active=false;readiness();socket?.close();
+    active=false;window.FLOPTRACE_PAYMENT_ACTIVE=false;readiness();socket?.close();
    }
   });
   socket.addEventListener('close',()=>{
    clearTimeout(timeout);
    $('approvePay').hidden=true;signRequest=null;
-   if(active){status('Mất kết nối phiên. Không gửi lại khi chưa xác minh channel trên chain.',true);active=false}
+   if(active){status('Mất kết nối phiên. Không gửi lại khi chưa xác minh channel trên chain.',true);active=false;window.FLOPTRACE_PAYMENT_ACTIVE=false}
    readiness();
   });
   socket.addEventListener('error',()=>{status('WebSocket không kết nối được. Kiểm tra Vercel/extension. Chưa tự gửi lại.',true)});
- }catch(e){active=false;status('Không mở được phiên: '+e.message,true);readiness()}
+ }catch(e){active=false;window.FLOPTRACE_PAYMENT_ACTIVE=false;status('Không mở được phiên: '+e.message,true);readiness()}
 }
 async function approve(){
  const msg=signRequest,ext=app()?.getExtension?.(),wallet=app()?.getWallet?.();

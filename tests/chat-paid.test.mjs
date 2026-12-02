@@ -180,3 +180,16 @@ test('Auto-scanner retries only free read-only discovery; no automatic payment',
  assert.match(backend,/discovery:\{candidateOffers:index\.offers\.length,underBudget:affordable\.length/);
  assert.doesNotMatch(js,/fetch\('\/api\/chat-ws'/);
 });
+
+test('Paid pilot miner selection stays stable during verification or signing and follows nonce refresh',async()=>{
+ const app=await readFile(new URL('../chat/app.js',import.meta.url),'utf8');
+ const pay=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
+ const verify=await readFile(new URL('../chat/verify.js',import.meta.url),'utf8');
+ assert.match(app,/sameMiner=previous\?offers\.findIndex/);
+ assert.match(app,/const nextIndex=kept>=0/);
+ assert.match(app,/!window\.FLOPTRACE_VERIFY_PENDING&&!window\.FLOPTRACE_PAYMENT_ACTIVE/);
+ assert.match(app,/void refreshOffers\(true\)/);
+ assert.doesNotMatch(app,/renderOffers\(\{status:'NONE_VERIFIED',offers:\[\]\}\)/);
+ assert.match(pay,/window\.FLOPTRACE_PAYMENT_ACTIVE=true/);
+ assert.match(verify,/window\.FLOPTRACE_VERIFY_PENDING=true/);
+});
