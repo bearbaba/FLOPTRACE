@@ -121,7 +121,7 @@ function createServer(){
    const id=randomBytes(12).toString('hex');
    return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{if(pending?.id===id){pending=null;reject(Error('SubWallet signature timeout'))}},120000);
-    pending={id,resolve,reject,timer};send(ws,{type:'sign-request',id,kind,payload});
+    pending={id,kind,payload,resolve,reject,timer};send(ws,{type:'sign-request',id,kind,payload});
    });
   }
   function requirePersisted(intent){
@@ -159,6 +159,7 @@ function createServer(){
       return ask('raw',payload);
      }
     }};
+    let verifiedReply='';
     const result=await sdk.runDirectSession({api:localApi,signer,miner:t.miner,model:data.model,
      endpoint:data.endpoint,indexerUrl:INDEX,via:'offer',maxFlop:t.escrow,
      maxTokens:64,chat:{version:'flop.chat-turn.v2',model:data.model,
@@ -171,12 +172,17 @@ function createServer(){
       await requirePersisted({channelId,wallet:t.wallet,miner:t.miner,model:data.model,
         escrowFlop:data.flop,offerNonce:t.offer.nonce.toString(),offerSignature:t.signature,genesis:NET_GENESIS});
      },
-     onVerified:async receipt=>send(ws,{type:'stage',stage:'inference-verified',message:'Response receipt verified; awaiting settlement…'})
+     onVerified:async receipt=>{
+      try{const raw=new TextDecoder().decode(receipt.output),obj=JSON.parse(raw.slice(raw.indexOf('{')));
+        verifiedReply=String(obj?.content??obj?.message?.content??obj?.choices?.[0]?.message?.content??'').slice(0,10000);
+      }catch{verifiedReply='Miner output was cryptographically verified; raw text unavailable.'}
+      send(ws,{type:'stage',stage:'inference-verified',message:'Response receipt verified; awaiting settlement…'});
+     }
     });
     send(ws,{type:'stage',stage:'settlement-reported',message:'SDK reported settlement. Checking finalized chain…'});
     const id=toHex(result.channelId);
     const final=await confirmSettlement(localApi,id,result.settleTx||result.settlement?.txHash);
-    send(ws,{type:'result',finalized:final,channelId:id,reply:String(result.reply||'').slice(0,10000),
+    send(ws,{type:'result',finalized:final,channelId:id,reply:String(result.reply||verifiedReply||'').slice(0,10000),
       settleTx:String(result.settleTx||result.settlement?.txHash||''),
       message:final?'Finalized Settled event verified':'SDK returned a result but finalized settlement not independently found. Keep journal locked.'});
    }catch(e){
@@ -190,7 +196,7 @@ function createServer(){
     const x=pending;pending=null;clearTimeout(x.timer);
     if(p.error){x.reject(Error('Wallet rejected the request'));return}
     if(!/^0x[0-9a-f]{128,260}$/i.test(p.signature||'')){x.reject(Error('Invalid wallet signature'));return}
-    x.resolve({id:p.id,signature:p.signature,...(typeof p.signedTransaction==='string'?{signedTransaction:p.signedTransaction}:{})});
+    x.resolve({id:Number.isSafeInteger(p.signerId)?p.signerId:(Number.isSafeInteger(x.payload?.id)?x.payload.id:0),signature:p.signature,...(typeof p.signedTransaction==='string'?{signedTransaction:p.signedTransaction}:{})});
    }else if(p.type==='intent-persisted'&&confirmIntent&&p.id===confirmIntent.id){
     const x=confirmIntent;confirmIntent=null;clearTimeout(x.timer);
     p.ok===true?x.resolve():x.reject(Error('Browser could not persist recovery journal'));

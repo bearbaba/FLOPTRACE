@@ -1,0 +1,25 @@
+name: FLOPTRACE Testnet paid chat security checks
+on:
+  pull_request:
+    paths:
+      - 'api/chat-ws.js'
+      - 'chat/**'
+      - 'package.json'
+      - 'tests/chat-paid.test.mjs'
+      - '.github/workflows/flop-chat-paid.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --check api/chat-ws.js
+      - run: node --check chat/pay.js
+      - run: node --test tests/chat-paid.test.mjs
+      - run: npm audit --omit=dev --audit-level=high
