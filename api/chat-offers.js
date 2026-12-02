@@ -60,6 +60,8 @@ function parse(catalog,index,head){
     const key=o.miner+'|'+o.modelHash+'|'+row.endpoint;
     if(seen.has(key))continue;seen.add(key);
     results.push({miner:o.miner,model,endpoint:row.endpoint,minimumFlop:decimal(escrow),
+      minEscrowRaw:o.minEscrow,modelHash:o.modelHash,precision:o.precision,
+      enclaveKey:o.enclaveKey,minerSignature:row.minerSignature,offerNonce:String(o.nonce),
       expiryBlock:expiry.toString(),capacityFreeSlots:Math.min(999,Math.floor(row.capacity_free_slots)),
       signatureVerified:false,endpointVerified:false,paymentEnabled:false});
   }
