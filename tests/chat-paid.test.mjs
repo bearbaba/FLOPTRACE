@@ -234,3 +234,11 @@ test('server checks payment gate BEFORE RPC/network preflight or wallet signatur
  const p=code.indexOf("const t=await preflight(data,localApi,sdk,util);",g);
  assert.ok(g>0&&g<i&&i<p);
 });
+
+test('read-only pause is explicit in UI, not a misleading paid sign button',async()=>{
+ const code=await readFile(new URL('../chat/pay.js',import.meta.url),'utf8');
+ const html=await readFile(new URL('../chat/index.html',import.meta.url),'utf8');
+ assert.match(code,/Tạm khóa thanh toán · Chỉ kiểm tra miễn phí/);
+ assert.match(code,/Thanh toán đang tạm khóa vì offer ký/);
+ assert.match(html,/Thanh toán Testnet đang tạm khóa/);
+});

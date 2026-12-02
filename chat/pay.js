@@ -41,7 +41,7 @@ function readiness(){
  const verified=proofMatches(offer,wallet,$('flopAmount').value.trim());
  const button=$('send');
  button.disabled=!paymentEnabled||active||locked||!wallet||!valid||!verified||!$('prompt').value.trim()||$('prompt').value.trim().length>1000;
- button.textContent=!paymentEnabled?'Chat thử chỉ dành cho ví được cấp phép':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':!valid?'Chọn ví, miner và FLOP':!verified?'Kiểm tra miner miễn phí trước khi gửi':'Chat với miner · Ký SubWallet';
+ button.textContent=!paymentEnabled?'Tạm khóa thanh toán · Chỉ kiểm tra miễn phí':locked?'Phiên trước chưa xác minh':active?'Phiên đang chạy…':!valid?'Chọn ví, miner và FLOP':!verified?'Kiểm tra miner miễn phí trước khi gửi':'Chat với miner · Ký SubWallet';
  if(locked&&!active){
   const saved=journal();
   const id=/^0x[0-9a-f]{64}$/i.test(saved?.channelId||'')?saved.channelId:null;
@@ -168,7 +168,7 @@ window.addEventListener('load',()=>{
     const info=res.ok?await res.json():null;
     if(n!==configPending)return;
     paymentEnabled=info?.paymentsEnabled===true&&info.network==='testnet'&&info.pilotOnly===true;
-    status(paymentEnabled?'Chế độ thử nghiệm 1 ví đã mở. Test FLOP có thể bị khóa hoặc mất nếu phiên lỗi; ký từng giao dịch bằng SubWallet.':'Chỉ cho phép ví thử nghiệm đã cấp phép. Chưa có giao dịch.');
+    status(paymentEnabled?'Chế độ thử nghiệm 1 ví đã mở. Test FLOP có thể bị khóa hoặc mất nếu phiên lỗi; ký từng giao dịch bằng SubWallet.':'Thanh toán đang tạm khóa vì offer ký có thể đổi trước khi SubWallet được yêu cầu ký. Bạn vẫn có thể kiểm tra miner miễn phí.');
     readiness();
   }catch{
     if(n===configPending){paymentEnabled=false;readiness()}
