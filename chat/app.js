@@ -1,0 +1,98 @@
+// FLOPTRACE Testnet portal — wallet permissions and public miner metadata ONLY.
+// No calls to signPayload, signRaw, transfer, session open, or inference.
+const $=id=>document.getElementById(id);
+let offers=[],accounts=[],connected='';
+const B58=/^5[1-9A-HJ-NP-Za-km-z]{45,50}$/;
+function short(s){return s?s.slice(0,8)+'…'+s.slice(-7):'—'}
+function ui(text,kind=''){const el=$('minerInfo');el.textContent=text;el.className='hint'+(kind?' '+kind:'')}
+function msg(text){$('walletState').textContent=text}
+function units(input){
+ if(typeof input!=='string'||!/^(0|[1-9]\d{0,4})(?:\.\d{1,18})?$/.test(input))return null;
+ const [whole,part='']=input.split('.');
+ return BigInt(whole)*10n**18n+BigInt(part.padEnd(18,'0'));
+}
+function currentOffer(){return offers[Number($('miner').value)]||null}
+function cost(){
+ const offer=currentOffer(),v=units($('flopAmount').value.trim());
+ const el=$('costStatus');
+ if(!offer){el.textContent='Chưa có miner được chọn.';el.className='hint';return}
+ if(v===null||v<=0n){el.textContent='Số FLOP không hợp lệ.';el.className='hint warn';return}
+ const enough=v>=units(offer.minimumFlop);
+ el.textContent=(enough?'Đủ mức ký quỹ được công bố.':'Dưới mức ký quỹ tối thiểu ('+offer.minimumFlop+' FLOP).')+
+   ' Chưa xác minh offer/chữ ký/settlement; chưa thể thanh toán.';
+ el.className='hint'+(enough?' good':' warn');
+}
+function renderOffers(data){
+ offers=data.status==='READ_ONLY'&&Array.isArray(data.offers)?data.offers:[];
+ const select=$('miner');
+ const old=select.value,options=[];
+ for(let i=0;i<offers.length;i++){
+   const o=offers[i];
+   const option=document.createElement('option');option.value=String(i);
+   option.textContent=o.model.replace(/^qwen\//,'')+' · '+o.minimumFlop+' FLOP · '+short(o.miner);
+   options.push(option);
+ }
+ select.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Chọn miner / model';select.append(placeholder,...options);
+ if(old!==''&&Number(old)<offers.length)select.value=old;
+ if(!offers.length)select.value='';
+ const detail=offers.length
+  ?offers.length+' offers phù hợp cấu trúc · chưa xác minh chữ ký, endpoint hoặc khả năng thanh toán.'
+  :data.status==='READ_ONLY'?'Chưa tìm thấy offer phù hợp. Hãy thử làm mới sau.':'Chưa xác minh được Testnet hoặc nguồn dữ liệu đang lỗi.';
+ $('offerStatus').textContent=data.status==='READ_ONLY'?(offers.length+' offers · chưa xác minh'):'Testnet data unavailable';
+ ui(detail,offers.length?'':'warn');
+ cost();
+}
+async function refreshOffers(){
+ $('refresh').disabled=true;$('offerStatus').textContent='Đang kiểm tra Testnet…';
+ try{
+  const response=await fetch('/api/chat-offers',{cache:'no-store',headers:{accept:'application/json'},signal:AbortSignal.timeout(14000)});
+  if(!response.ok)throw Error('API '+response.status);
+  const body=await response.json();
+  renderOffers(body);
+ }catch{
+  renderOffers({status:'UPSTREAM_UNAVAILABLE',offers:[]});
+ }finally{$('refresh').disabled=false}
+}
+async function connect(){
+ const btn=$('connect');btn.disabled=true;
+ try{
+  const provider=window.injectedWeb3?.['subwallet-js'];
+  if(!provider)throw Error('Không tìm thấy tiện ích SubWallet. Hãy cài SubWallet và mở lại trang.');
+  const ext=await provider.enable('FLOPTRACE Testnet');
+  const visible=await ext.accounts.get();
+  accounts=Array.isArray(visible)?visible.filter(x=>B58.test(x?.address||'')&&x.type!=='ethereum'):[];
+  if(!accounts.length)throw Error('SubWallet chưa cấp tài khoản SS58. Hãy chọn ví Substrate Testnet.');
+  const dropdown=$('accounts');dropdown.replaceChildren();
+  for(const item of accounts){
+   const o=document.createElement('option');o.value=item.address;
+   o.textContent=(item.name||'SubWallet')+' · '+short(item.address);dropdown.append(o);
+  }
+  connected=accounts[0].address;
+  dropdown.hidden=accounts.length===1;
+  $('topWallet').textContent=short(connected);
+  $('connect').hidden=true;$('disconnect').hidden=false;
+  msg('Đã kết nối · '+short(connected)+'. Chỉ đọc địa chỉ công khai, không yêu cầu chữ ký.');
+ }catch(e){connected='';msg(String(e?.message||e))}
+ finally{btn.disabled=false}
+}
+function disconnect(){
+ connected='';accounts=[];$('accounts').replaceChildren();$('accounts').hidden=true;
+ $('connect').hidden=false;$('disconnect').hidden=true;$('topWallet').textContent='Chưa kết nối ví';
+ msg('Đã ngắt trong FLOPTRACE. Muốn thu hồi quyền truy cập, vào Manage website access trong SubWallet.');
+}
+$('connect').addEventListener('click',connect);
+$('disconnect').addEventListener('click',disconnect);
+$('accounts').addEventListener('change',()=>{
+ const value=$('accounts').value;
+ if(accounts.some(x=>x.address===value)){connected=value;$('topWallet').textContent=short(connected);msg('Đã chọn '+short(connected))}
+});
+$('refresh').addEventListener('click',refreshOffers);
+$('miner').addEventListener('change',()=>{
+ const offer=currentOffer();
+ if(offer){$('flopAmount').value=offer.minimumFlop;ui('Offer từ nguồn độc lập · '+short(offer.miner)+' · '+offer.endpoint+' · chưa xác minh.', 'warn')}
+ cost();
+});
+$('flopAmount').addEventListener('input',cost);
+$('send').disabled=true;
+refreshOffers();
