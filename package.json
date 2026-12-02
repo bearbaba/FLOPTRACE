@@ -9,6 +9,6 @@
   "dependencies": {
     "@flop-labs/sdk": "0.14.1",
     "@polkadot/util-crypto": "14.0.3",
-    "ws": "8.18.3"
+    "ws": "8.23.1"
   }
 }

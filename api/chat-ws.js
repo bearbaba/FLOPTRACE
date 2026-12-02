@@ -235,3 +235,5 @@ module.exports=server;
 module.exports.createServer=createServer;
 module.exports.fromDecimal=fromDecimal;
 module.exports.hostAllowed=hostAllowed;
+
+module.exports.preflight=preflight;

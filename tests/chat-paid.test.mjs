@@ -39,7 +39,7 @@ test('socket server module exports a Node HTTP server',()=>{
 test('no production secret wallet or central payment is ever configured',async()=>{
  const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
  assert.equal(pkg.dependencies['@flop-labs/sdk'],'0.14.1');
- assert.equal(pkg.dependencies.ws,'8.18.3');
+ assert.equal(pkg.dependencies.ws,'8.23.1');
  const js=await readFile(new URL('../api/chat-ws.js',import.meta.url),'utf8');
  assert.doesNotMatch(js,/addFromUri|addFromSeed|privateKey:|mnemonic:|new Keyring/);
 });

@@ -27,3 +27,5 @@ console.log('BROWSER_RUNTIME',JSON.stringify({
   hasConnect:typeof mod.connectFlopApi==='function',
 }));
 console.log('PROOF_VERIFY_FUNC',String(sdk.computeChannel.verifySessionInfoEvidence).slice(0,6500));
+
+console.log('CHANNEL_ID_API',JSON.stringify({inNamespace:typeof sdk.computeChannel?.channelIdV1,topLevel:typeof sdk.channelIdV1}));
