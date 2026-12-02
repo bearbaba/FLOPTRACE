@@ -23,6 +23,7 @@ function cost(){
  el.className='hint'+(enough?' good':' warn');
 }
 let lastVerifiedAt=0;
+let oneAutomaticRetry=false;
 function renderOffers(data){
  const previous=currentOffer();
  offers=data.status==='VERIFIED_READ_ONLY'&&Array.isArray(data.offers)?data.offers.filter(o=>o.signatureVerified===true&&o.endpointVerified===true):[];
@@ -56,6 +57,13 @@ async function refreshOffers(){
   if(!response.ok)throw Error('API '+response.status);
   const body=await response.json();
   renderOffers(body);
+  // Offers refresh rapidly. On one empty signed-offer scan, retry once after
+  // the indexer can publish a fresh batch. Never retry payments or signatures.
+  if(body.status==='NONE_VERIFIED'&&!oneAutomaticRetry){
+   oneAutomaticRetry=true;
+   $('offerStatus').textContent='Chưa có offer hợp lệ · tự quét lại 1 lần';
+   setTimeout(()=>{if(!document.hidden&&!lastVerifiedAt)void refreshOffers()},12000);
+  }
  }catch{
   renderOffers({status:'UPSTREAM_UNAVAILABLE',offers:[]});
  }finally{$('refresh').disabled=false}
