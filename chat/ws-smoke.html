@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLOPTRACE read-only WebSocket smoke test</title></head>
+<body style="font:16px system-ui;background:#111827;color:#f1f5f9;padding:3rem">
+<h1>FLOPTRACE read-only WS smoke</h1>
+<p>Only tests connection to the session relay. No wallet, signature, prompt, channel or FLOP spend.</p>
+<output id="status" style="font-weight:bold">CONNECTING</output>
+<script>
+const out=document.getElementById('status');let ws;const timeout=setTimeout(()=>{out.textContent='TIMEOUT: WS did not connect';ws?.close()},8000);
+try {
+ ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/chat-ws');
+ ws.addEventListener('open',()=>{clearTimeout(timeout);out.textContent='WEBSOCKET_CONNECTED_NO_SESSION';ws.close(1000,'read-only smoke test')},{once:true});
+ ws.addEventListener('error',()=>{clearTimeout(timeout);out.textContent='WEBSOCKET_ERROR'},{once:true});
+ ws.addEventListener('close',e=>{clearTimeout(timeout);if(out.textContent==='CONNECTING')out.textContent='WEBSOCKET_CLOSED_CODE_'+e.code},{once:true});
+}catch(e){clearTimeout(timeout);out.textContent='WEBSOCKET_CONSTRUCTOR_ERROR';}
+</script></body></html>
