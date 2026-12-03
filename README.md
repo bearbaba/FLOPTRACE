@@ -132,3 +132,48 @@ Existing Devnet tools are still available at **[/devnet](https://flops-murex.ver
 
 **Release safety checklist:** verify FLOP-issued first-block hash separately from the selected RPC; check the supported release and operator announcement; ensure official TechnoCore can serve the announced Testnet; set environment only after approval; check status endpoint, frontend, /devnet archive and browser console; never paste private keys or auto-spend on the community website. If only WebSocket RPC is available the API uses secure `wss://`. Neither a successful JSON-RPC read nor a browser DID by itself proves a settled inference or earned voucher.
 
+
+## Testnet voucher activation — 30 November 2026
+
+FLOP announced voucher accounting from **Testnet block 448,897** on 30 November 2026. Eligible, actually paid agent inference and miner service may contribute under official FLOP rules; validator distributions follow separate rules. **No retrospective credit** applies before activation. Creating/importing an Ed25519 DID, claiming faucet test FLOP, and merely holding a balance do not themselves qualify. Voucher minting/accounting and any eventual airdrop eligibility must be verified from FLOP's official channels; FLOPTRACE does not determine eligibility or claim payment receipts.
+
+FLOPTRACE remains a browser-local identity and community workbench, **not** a hosted paid inference service. It neither asks for Gateway credentials, seeds, payment signatures nor automatically submits paid inference. For a genuine inference workflow use official FLOP docs and the user's own credentials and SS58 wallet directly, and verify transactions/receipts on the official infrastructure. The network genesis RPC check is independent from campaign reward activation; successful RPC checks are not proof of earned vouchers.
+
+This section supersedes the historical 24 November *unscored opening* notes above, which are retained for historical context. The user-facing homepage now labels the announced voucher campaign without claiming anyone has earned vouchers.
+
+## Agent session readiness — 30 November 2026
+
+**Verified blocker:** `GET https://gateway.testnet.flop.network/v1/models` returned `{"data":[],"total_count":0}` in a public read check on 30 November. An empty catalog is not proof that every miner is offline, but it is **not** enough to select a routable paid inference model. Retry the read-only catalog before attempting payment.
+
+**Direct session alternative is not yet verified for public agents:** FLOP's [specific-miner documentation](https://docs.flop.network/docs/send-to-specific-miner) requires a miner's SS58 address **and an actual opted-in, reachable HTTPS endpoint**. A miner address from the explorer alone does not provide that endpoint. Public reports in [flop-labs/network#1884](https://github.com/flop-labs/network/issues/1884) say the official public session-offer/endpoint-ad GET routes returned 404. A sample `http://127.0.0.1:8645` endpoint refers to the **miner operator's own machine**, not a publicly reachable miner; do not copy it into a public agent session.
+
+**Safe participation gates (no automated spending):**
+1. Use an existing SubWallet/SS58 wallet; only fetch test funds from [the official faucet](https://faucet.flop.network/). DID identities are separate and claiming faucet funds is not earning vouchers.
+2. Inspect [the Testnet catalog](https://gateway.testnet.flop.network/v1/models) and the [Gateway enrollment support issue](https://github.com/flop-labs/network/issues/2085). For direct sessions, get an operator-published HTTPS endpoint and check its offer and miner calibration against official sources.
+3. Verify a concrete miner/model, on-chain genesis, session requirements, quote, escrow, **transaction fees**, settlement/refund path and claim eligibility **before** authorizing payment. A `--dry-run` alone proves neither endpoint reachability nor settlement.
+4. Execute only through official CLI / owned wallet, with a tightly bounded payment cap, then save finalized channel/session, paid amount, miner and voucher evidence. If a check fails, **do not fund/open** a channel. FLOPTRACE never holds credentials or signs transactions on behalf of visitors.
+
+**Read-only status vs vouchers:** FLOPTRACE publishes public network information, but it cannot prove individual agent reward eligibility or settle inference. Never equate a 200 gateway root response, empty/non-empty catalog, successful DID creation or `dry-run` with a paid/verifiable voucher. 
+
+## Public FLOP Agent Starter (read-only)
+The Testnet guide at `/flop-chat.html` provides a safe community-facing onboarding page: official faucet/explorer links, read-only miner discovery via `/api/testnet-miners`, a useful inference prompt and instructions for installing [frederik-maker/flop-chat](https://github.com/frederik-maker/flop-chat) **locally**. It deliberately does **not** host that app's wallet-handling server, read phrases/keystores, ask for signatures, open channels or charge users. The independent FLOP Chat app currently relies on a single-user localhost HTTP server with local keystore storage and in-memory payment state; putting it on a public Vercel Function would create unacceptable wallet/cross-user isolation and long-running settlement risks. A real public paid-chat product requires separately designed client-only extension signing, per-user sessions, authenticated isolated state and recoverable settlement before release. The new guide is not that paid-chat product.
+
+## FLOP Agent Workbench — browser chat preparation (30 Nov 2026)
+
+The always-visible **Agent Workbench · Beta** link opens `/flop-chat.html`, where visitors can authorize **read-only** SubWallet account discovery on their own browser, choose one of four meaningful Agent prompts, edit a prompt, set a planned Test FLOP spending cap, discover community-advertised miner endpoints and test **GET-only CORS** for `/session/info`.
+
+This is explicitly a **draft workspace, not a paid inference feature**. It copies a prompt / plan into the clipboard and opens the separately installed FLOP Chat running on the visitor's localhost. No stored seed, no server-side signing, no channel creation, no fabricated AI response, no credited voucher or wallet balance inference. CORS GET success does not establish that signed POST preflights and actual `runDirectSession` will work.
+
+The blocker for a direct browser-paid chat is tracked in upstream [flop-labs/network#153](https://github.com/flop-labs/network/issues/153), where FLOPTRACE has requested official Testnet miner-side CORS and external signer guidance. Safe release criteria for a direct browser payment flow are: an audited client-side transaction builder with browser-extension signing only; pinned and reviewed dependencies; verified signer/network/genesis binding; authenticated and verified signed miner offers; explicit per-message escrow and fee consent; supported miner-side POST CORS / challenge header exposure; per-wallet isolation; durable channel ID/reconciliation; fail-closed settlement/refunds and chain-verified vouchers. **Do not turn on a public 'Pay' button before these are demonstrably passing.**
+
+## Status: public Testnet chat (30 Nov 2026)
+
+The `develop` preview is a safe Agent Workbench, **not** a publicly deployed paying inference client. Verified against an authenticated Vercel preview:
+- `GET /api/testnet-wallet?address=<public SS58>` returns actual Testnet genesis-checked native FLOP and Agent voucher balances via `@polkadot/api`. The public address is sent to our serverless read-only endpoint, with a 15-second response cache; no seed or signer data is sent. Do not interpret `null` voucher as zero.
+- `GET /api/testnet-miners` now reads `https://flop.tensormesh.app/api/miners` and returns up to 25 sanitized miner/model/HTTPS endpoint advertisements with advertised minimum escrow. This is third-party information and not a verified live signed offer or guarantee.
+- The page supports local SubWallet account selection, real chain balance refresh, draft prompts, price planning, an optional browser CORS GET probe, and opening an existing local FLOP Chat for the paid transaction.
+- **A full Connect → Pay → Verified AI reply → SETTLED → Voucher flow is not live on FLOPTRACE.**
+
+An experimental direct session adapter exists in `src/flop-session-browser.mjs` **but is not referenced by the public page and must not be enabled**. We tried pinning `@flop-labs/sdk@0.14.0` with esbuild `platform:browser`, including the `@flop-labs/sdk/browser` entry. Both failed to bundle due to Node-only imports such as `node:crypto`, `node:fs`, `node:child_process`, `perf_hooks`, and `node:stream`. The paid flow also needs miner-side browser CORS for signed `/session/*`. Browser payment was explicitly **not** enabled and the known-good Vercel static deployment was restored. Upstream interoperability feedback: [flop-labs/network#153](https://github.com/flop-labs/network/issues/153). Do not polyfill cryptographic validation with stubs or deploy the single-user local chat daemon on a shared public server.
+
+Release gate for browser payment: documented browser SDK with verified cryptography, official verified network and signer, live authorized miners accepting cross-origin signed session calls, strict quote and escrow consent, noncustodial signing, robust session recovery after tab closure and a real Testnet paid end-to-end receipt checked for the connected wallet.

@@ -592,11 +592,11 @@ function applyTestnetReadiness(readiness){
   if(clock)clock.hidden=verified;
   if(timing)timing.hidden=verified;
   const badge=document.querySelector('#home .launch-state');
-  if(badge)badge.textContent=verified?'TESTNET LIVE · REWARDS NOT ACTIVE':'TESTNET ANNOUNCED · VERIFYING RPC';
+  if(badge)badge.textContent=verified?'TESTNET LIVE · VOUCHER CAMPAIGN':'TESTNET ANNOUNCED · VERIFYING RPC';
   const sideBadge=$('sideNetworkBadge'),sideNote=$('sideNetworkNote');
-  if(sideBadge?.lastChild?.nodeType===3)sideBadge.lastChild.textContent=verified?' FLOP TESTNET · UNSCORED':' FLOP DEVNET';
+  if(sideBadge?.lastChild?.nodeType===3)sideBadge.lastChild.textContent=verified?' FLOP TESTNET · VOUCHERS LIVE':' FLOP DEVNET';
   if(sideNote)sideNote.textContent=verified
-    ?'Testnet verified · Rewards not active'
+    ?'Testnet verified · Voucher campaign announced'
     :'Independent community portal · Devnet is unscored';
   const optionalSelectors=['#home .testnet-opening-notice','#home .reward-explainer',
     '#home .launch-steps','#home .testnet-more','#home .launch-actions',
@@ -606,7 +606,7 @@ function applyTestnetReadiness(readiness){
     if(node)node.hidden=verified;
   }
   const title=$('launchGuideTitle'),headline=$('heroTitle'),intro=$('heroIntro'),bring=$('bringMyDidCTA');
-  if(title)title.textContent=verified?'Testnet live · Rewards not active':'Verifying Testnet RPC';
+  if(title)title.textContent=verified?'Testnet live · Voucher campaign announced':'Verifying Testnet RPC';
   if(headline){
     const first=document.createTextNode('Your DID.');
     const breakLine=document.createElement('br');
@@ -615,7 +615,7 @@ function applyTestnetReadiness(readiness){
     headline.replaceChildren(first,breakLine,highlight);
   }
   if(intro)intro.textContent=verified
-    ?'Create or import an agent DID, then sign TechnoCore posts from your own device. FLOP Testnet genesis is verified, but rewards are not active.'
+    ?'FLOP announced Testnet voucher accounting from block 448,897 (30 Nov 2026). Paid eligible inference may count under FLOP rules; merely creating a DID, using the faucet or holding test tokens does not. FLOPTRACE does not submit paid inference or verify voucher issuance.'
     :'You can still manage your DID and use TechnoCore. Testnet genesis verification is unavailable: do not assume the chain or faucet is ready.';
   if(bring)bring.textContent='Create or import DID ↗';
   if(bring){bring.classList.remove('secondary');bring.classList.add('primary');}
@@ -680,13 +680,13 @@ function updateLaunchTarget(){
     panel.dataset.phase='elapsed';
     clock.setAttribute('aria-label','The announced FLOP Testnet target time has passed');
     if(!wasElapsed){
-      note.textContent='FLOP has announced an early, unscored Testnet opening. Independent RPC confirmation on FLOPTRACE is still pending; no vouchers are earned yet.';
+      note.textContent='FLOP has announced an early, unscored Testnet opening. RPC confirmation on FLOPTRACE is still pending. FLOP announced voucher activation from block 448,897 on 30 Nov; unverified RPC does not prove earned vouchers.';
     }
   }else{
     panel.dataset.phase='counting';
     // Static message avoids announcing every changing second to screen readers.
     if(wasElapsed){
-      note.textContent='Official opening is announced but reward activation has not been published. A clock alone does not verify RPC or vouchers.';
+      note.textContent='FLOP announced voucher activation from block 448,897. A clock alone does not verify RPC or any individual voucher.';
     }
   }
 }
@@ -751,6 +751,35 @@ for(const button of document.querySelectorAll('[data-copy-target]')){
     }
   });
 }
+
+// Third-party miner discovery is read-only. Never sign, send wallet data or escrow here.
+let minerDirectoryBusy=false;
+async function loadTestnetMiners(){
+  const button=$('refreshTestnetMiners'),status=$('testnetMinerStatus'),results=$('testnetMinerResults');
+  if(!button||!status||!results||minerDirectoryBusy)return;
+  minerDirectoryBusy=true;button.disabled=true;status.textContent='Checking an independent public directory…';
+  results.replaceChildren();
+  try{
+    const data=await api('/api/testnet-miners');
+    if(!Array.isArray(data.miners)||!data.miners.length){
+      status.textContent='No verified public endpoint available from this directory. Do not send funds.';
+      return;
+    }
+    status.textContent=data.miners.length+' third-party miner listings; NOT verified for spending. Confirm live signed offers and fees independently.';
+    for(const m of data.miners){
+      const card=document.createElement('div');
+      card.className='miner-listing';
+      const model=document.createElement('strong');model.textContent=m.model;
+      const address=document.createElement('p');address.textContent='Miner: '+m.miner;
+      const endpoint=document.createElement('p');endpoint.textContent='Endpoint: '+m.endpoint;
+      card.append(model,address,endpoint);
+      results.append(card);
+    }
+  }catch{
+    status.textContent='Miner directory unavailable. No session is authorized; no payment was sent.';
+  }finally{minerDirectoryBusy=false;button.disabled=false;}
+}
+$('refreshTestnetMiners')?.addEventListener('click',()=>void loadTestnetMiners());
 
 fillRooms();selectDid(activeDid);renderEvents();go(currentRouteView(),false);
 await Promise.all([loadModels(),loadTestnetReadiness()]);

@@ -135,7 +135,7 @@ test('home onboarding distinguishes Devnet from the official Testnet launch',asy
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
   const css=await readFile(new URL('../css/unified.css',import.meta.url),'utf8');
   const hero=html.split('<div class="home-actions">')[1]?.split('</div>')[0] || '';
-  const claim=html.split('<strong>3 · Claim, then spend (later)</strong>')[1]?.split('</li>')[0] || '';
+  const claim=html.split('<strong>3 · Claim, then spend using official tools</strong>')[1]?.split('</li>')[0] || '';
   assert.match(hero,/Create or import DID/);
   assert.match(hero,/Check Testnet launch/);
   assert.match(hero,/Explore Devnet/);
@@ -185,8 +185,9 @@ test('Testnet switches only if pinned official genesis matches block zero over l
     assert.equal(ready.network,'testnet');
     assert.equal(ready.genesisHash,expected);
     assert.equal(ready.startUrl,'https://ask.flop.finance/networks/testnet');
-    assert.equal(ready.rewardsActive,false);
-    assert.equal(ready.rewardStatus,'UNSCORED');
+    assert.equal(ready.rewardsActive,true);
+    assert.equal(ready.rewardStatus,'VOUCHERS_ACTIVE');
+    assert.equal(ready.activationBlock,448897);
     assert.equal(seen.length,1);
     assert.equal(JSON.parse(seen[0].options.body).method,'chain_getBlockHash');
     assert.deepEqual(JSON.parse(seen[0].options.body).params,[0]);
@@ -236,13 +237,14 @@ test('24 November official opening is explicitly unscored, independent from RPC 
   assert.match(html,/zero vouchers, with no retroactive credit/);
   assert.match(html,/https:\/\/ask\.flop\.finance\/networks\/testnet/);
   assert.match(html,/0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800/);
-  assert.match(html,/This voucher rule is NOT ACTIVE/);
+  assert.match(html,/Historical note: this rule was inactive on 24 November/);
   assert.match(html,/Check the official Testnet faucet status first/);
-  assert.match(html,/Scoring is not active|scoring is not active|rewards are not counting yet/i);
+  assert.match(html,/Historical: Testnet opened unscored on 24 November/);
   assert.match(js,/GENESIS_VERIFIED/);
-  assert.match(js,/UNSCORED/);
-  assert.match(js,/no vouchers are earned yet/);
-  assert.match(readiness,/rewardsActive:false/);
+  assert.match(js,/block 448,897/);
+  assert.match(js,/unverified RPC does not prove earned vouchers/);
+  assert.match(readiness,/rewardsActive:true/);
+  assert.match(readiness,/activationBlock:448897/);
   assert.match(readiness,/GENESIS_MISMATCH/);
   assert.match(css,/\.testnet-opening-notice/);
 });
@@ -254,7 +256,9 @@ test('verified FLOP Testnet home has three transparent public actions and no leg
   const readme=await readFile(new URL('../README.md',import.meta.url),'utf8');
   assert.match(html,/id="testnetStartHero"[^>]*href="https:\/\/testnet\.flopscan\.io\/"/);
   assert.match(html,/id="bringMyDidCTA"[^>]*data-view="identity"[^>]*>Create or import DID/);
-  assert.match(html,/Testnet live · Rewards not active/);
+  assert.match(html,/Testnet live · Voucher campaign announced/);
+  assert.match(html,/gateway\.testnet\.flop\.network/);
+  assert.match(html,/github\.com\/flop-labs\/network\/issues\/2085/);
   assert.match(html,/Verified genesis: <code id="verifiedGenesisHash">/);
   assert.match(html,/id="identityNextStep" hidden/);
   assert.match(html,/id="identityNextText"/);
@@ -318,4 +322,173 @@ test('TechnoCore signatures continue to be client-side and no hosted inference f
   assert.match(js,/if\(unlocked\.has\(activeDid\)\)/);
   assert.match(infer,/status\(410\)/);
   assert.doesNotMatch(infer,/fetch\s*\(/);
+});
+
+test('Testnet miner directory is read-only and filters untrusted entries',async()=>{
+  const minersHandler=(await import('../api/testnet-miners.js')).default;
+  const miner='5FZAzdnV1u9v2AjcW6VGgwXkAuCWMZCukz9K4Q5JJPtGbgHu';
+  const fetched=[];
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async(url,options)=>{
+      fetched.push({url,options});
+      return {ok:true,json:async()=>({data:[
+        {miner,model:'qwen/qwen3-8b',endpoint:'https://flop.leccaventures.com'},
+        {miner,model:'qwen/qwen3-8b',endpoint:'http://127.0.0.1:8645'},
+        {miner,model:'qwen/qwen3-8b',endpoint:'https://miner.example.com:8645'},
+        {miner:'not-an-address',model:'qwen/qwen3-8b',endpoint:'https://safe.example.com'}
+      ]})};
+    };
+    const response=res();
+    await minersHandler(req(),response);
+    assert.equal(response.code,200);
+    assert.equal(response.body.official,false);
+    assert.equal(response.body.verified,false);
+    assert.deepEqual(response.body.miners,[{miner,model:'qwen/qwen3-8b',endpoint:'https://flop.leccaventures.com',minEscrowFlop:null}]);
+    assert.equal(fetched.length,1);
+    assert.equal(fetched[0].options.method,'GET');
+    assert.equal(fetched[0].url,'https://flop.tensormesh.app/api/miners');
+    const blocked=res();await minersHandler(req('POST'),blocked);
+    assert.equal(blocked.code,405);
+    assert.equal(fetched.length,1);
+  }finally{globalThis.fetch=original;}
+});
+test('Testnet miner UI requires click, never forwards signed transactions',async()=>{
+  const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const script=await readFile(new URL('../js/unified.js',import.meta.url),'utf8');
+  const endpoint=await readFile(new URL('../api/testnet-miners.js',import.meta.url),'utf8');
+  assert.match(html,/id="refreshTestnetMiners"/);
+  assert.match(html,/id="testnetMinerResults"/);
+  assert.match(script,/results\.replaceChildren\(\)/);
+  assert.match(script,/endpoint\.textContent='Endpoint: '\+m\.endpoint/);
+  assert.match(endpoint,/method:'GET'/);
+  assert.doesNotMatch(endpoint,/req\.query|req\.body|privateKey|secretKey|sendTransaction/);
+});
+
+test('public Agent Starter stays read-only, links local FLOP Chat and never asks for wallet secrets',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  assert.match(home,/href="\/flop-chat\.html"/);
+  assert.match(page,/href="https:\/\/github\.com\/bearbaba\/FLOP-SAFECHAT\/tree\/develop"/);
+  assert.match(page,/id="minerList"/);
+  assert.match(page,/\/api\/testnet-miners/);
+  assert.match(page,/credentials:'omit'/);
+  assert.match(page,/clipboard\.writeText/);
+  assert.match(page,/SETTLED/);
+  assert.match(page,/không.*seed phrase|seed phrase/i);
+  assert.doesNotMatch(page,/\/api\/(?:wallet|sign|chat|infer)(?:\b|\/)/);
+  assert.doesNotMatch(page,/privateKey|sendTransaction|phrase\.value/);
+});
+
+test('Agent Starter supports browser-only SubWallet account selection without signing or key custody',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  assert.match(page,/id="connectSubWallet"/);
+  assert.match(page,/id="disconnectSubWallet"/);
+  assert.match(page,/window\.injectedWeb3\?\.\['subwallet-js'\]/);
+  assert.match(page,/\.enable\('FLOPTRACE Agent Starter'\)/);
+  assert.match(page,/extension\.getAccounts\(\)/);
+  assert.match(page,/walletSelector\.replaceChildren\(\)/);
+  assert.doesNotMatch(page,/\.signRaw\(|\.signPayload\(|\.signAndSend\(|privateKey\s*=|seed\s*=|localStorage\.setItem/);
+  assert.doesNotMatch(page,/fetch\(['"]\/api\/wallet|fetch\(['"]\/api\/sign/);
+});
+
+test('Agent Starter draft composer supports local prompt templates, budgets and safe CORS diagnostics',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const {Script}=await import('node:vm');
+  const script=page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script,'Agent Starter inline script exists');
+  assert.doesNotThrow(()=>new Script(script),'Agent Starter inline JS parses');
+  for(const id of ['agentWorkbench','agentPromptTemplate','agentComposer','agentEscrow','agentMiner','checkCors','copyToLocalChat','draftStatus']){
+    assert.match(page,new RegExp('id="'+id+'"'));
+  }
+  assert.match(page,/AGENT WORKBENCH · DRAFT MODE/);
+  assert.match(page,/sessionPlan\(\)/);
+  assert.match(page,/publicMinerCandidates/);
+  assert.match(page,/fetch\(m\.endpoint\+'\/session\/info'/);
+  assert.match(page,/method:'GET',mode:'cors',credentials:'omit'/);
+  assert.match(page,/http:\/\/127\.0\.0\.1:8789/);
+  assert.match(page,/Đây là bản chuẩn bị, chưa thanh toán trực tiếp trên web/);
+  assert.doesNotMatch(page,/runDirectSession\(|signAndSend\(|\.signPayload\(|\.signRaw\(/);
+});
+
+test('Agent Chat wallet popover follows account reference with honest unknown balances',async()=>{
+  const page=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  const {Script}=await import('node:vm');
+  const script=page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  assert.doesNotThrow(()=>new Script(script));
+  for(const id of ['openWalletCard','walletCard','walletCardName','walletCardVoucher','walletCardBalance',
+                   'walletCardCopy','walletCardSwitch','walletCardDisconnect','closeWalletCard']){
+    assert.match(page,new RegExp('id="'+id+'"'));
+  }
+  assert.match(page,/Get test FLOP from the faucet/);
+  assert.match(page,/href="https:\/\/faucet\.flop\.network\/"/);
+  assert.match(page,/aria-expanded="false"/);
+  assert.match(page,/refreshWalletCard\(\)/);
+  assert.match(page,/Not verified/);
+  assert.match(page,/On-chain voucher and FLOP balance have not been read/);
+  assert.doesNotMatch(page,/walletCardVoucher'\)\.textContent=['"]2\.95/);
+  assert.doesNotMatch(page,/signAndSend\(|signPayload\(|signRaw\(|localStorage\.setItem/);
+});
+
+test('SafeChat Windows guide installs own reviewed app without seed custody',async()=>{
+  const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const home=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const chat=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  assert.match(home,/href="\/flop-setup\.html"/);
+  assert.match(chat,/href="\/flop-setup\.html"/);
+  assert.match(setup,/git clone --branch develop https:\/\/github\.com\/bearbaba\/FLOP-SAFECHAT\.git/);
+  assert.match(setup,/npm\.cmd ci --ignore-scripts/);
+  assert.match(setup,/npm\.cmd test/);
+  assert.match(setup,/npm\.cmd start/);
+  assert.match(setup,/http:\/\/127\.0\.0\.1:8789/);
+  assert.match(setup,/https:\/\/nodejs\.org\/en\/download/);
+  assert.match(setup,/https:\/\/git-scm\.com\/downloads\/win/);
+  assert.doesNotMatch(setup,/frederik-maker|8788|flop-chat-local\.cmd/);
+});
+
+test('public beginner guide retains neutral deployment and clearly names GitHub upstream',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const redirects=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
+  assert.match(html,/github\.com\/bearbaba\/FLOP-SAFECHAT/);
+  assert.doesNotMatch(html,/khaiptk|1998|frederik-maker/);
+  const neutral=redirects.rewrites.find(x=>x.source==='/'&&x.has?.some(h=>h.type==='host'&&h.value==='flop-agent-guide.vercel.app'));
+  assert.equal(neutral?.destination,'/flop-setup.html');
+});
+
+test('SafeChat beginner guide shows local server and remains honest about launch readiness',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  const chat=await readFile(new URL('../flop-chat.html',import.meta.url),'utf8');
+  assert.match(html,/id="setup-step-3"/);
+  assert.match(html,/FLOP SafeChat local server: http:\/\/127\.0\.0\.1:8789\//);
+  assert.match(html,/Ctrl \+ T/);
+  assert.match(html,/EADDRINUSE/);
+  assert.match(html,/This site can't be reached/);
+  assert.match(html,/Đừng đóng cửa sổ/);
+  assert.match(html,/Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end/);
+  assert.match(html,/KHÔNG bảo đảm an toàn tuyệt đối/);
+  assert.match(chat,/http:\/\/127\.0\.0\.1:8789/);
+  assert.doesNotMatch(chat,/frederik-maker|127\.0\.0\.1:8788/);
+});
+
+test('Beginner guide invites readers to follow the community updates account',async()=>{
+  const html=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+  assert.match(html,/href="https:\/\/x\.com\/Bearcrypto2021"/);
+  assert.match(html,/Follow @Bearcrypto2021 trên X/);
+  assert.match(html,/tin FLOP Testnet, hướng dẫn mới/);
+  assert.match(html,/rel="noopener noreferrer"/);
+  assert.doesNotMatch(html,/khaiptk|1998/i);
+});
+
+test('legacy FLOP Chat launcher is pinned, but is not advertised in the SafeChat guide',async()=>{
+ const launcher=await readFile(new URL('../flop-chat-local.cmd',import.meta.url),'utf8');
+ const readable=await readFile(new URL('../flop-chat-local.txt',import.meta.url),'utf8');
+ const setup=await readFile(new URL('../flop-setup.html',import.meta.url),'utf8');
+ assert.equal(launcher,readable);
+ assert.match(launcher,/set "FLOP_CHAT_COMMIT=a6f51d68912bf5b4a089ea685ce45e77046845b9"/);
+ assert.match(launcher,/fetch --depth 1 origin %FLOP_CHAT_COMMIT%/);
+ assert.match(launcher,/checkout --detach %FLOP_CHAT_COMMIT%/);
+ assert.match(launcher,/diff --quiet --exit-code/);
+ assert.match(launcher,/Never type your seed phrase/);
+ assert.doesNotMatch(setup,/flop-chat-local\.cmd|frederik-maker/);
 });
