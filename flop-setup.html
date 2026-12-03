@@ -17,6 +17,7 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 .small{font-size:13px;color:#728198}nav{display:flex;justify-content:space-between;gap:12px}nav a{text-decoration:none;font-weight:700;font-size:14px}
 @media(max-width:750px){.grid{grid-template-columns:1fr}.card{padding:17px}}
 .subhead{font-size:15px;margin:22px 0 8px;color:#203757}.card ol{padding-left:22px}.card li{margin:7px 0}.success{background:#edf9f1;border-left:3px solid #2d9360;border-radius:7px;padding:13px;color:#21583b;font-size:13px;margin:13px 0}.card code{overflow-wrap:anywhere}
+.quick-links{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 20px}.quick-links a{background:#e8eff8;color:#22466e;border:1px solid #cfdded;padding:7px 11px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700}.quick-links a:hover{background:#dceaf8}
 .follow-updates{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:16px 20px;border-radius:13px;border:1px solid #cbdce9;background:#eaf2fa}.follow-updates strong{color:#17395b}.follow-updates p{font-size:13px;line-height:1.5;color:#415c79;margin:5px 0 0}.follow-action{flex:0 0 auto;margin:0;background:#10233f}.follow-action:hover{background:#214c78}@media(max-width:750px){.follow-updates{flex-direction:column;align-items:stretch}.follow-action{text-align:center}}
 </style>
 </head>
@@ -25,17 +26,20 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 <nav><a href="/flop-chat.html">← FLOPTRACE</a><span class="small">FLOP TESTNET · WINDOWS · EXPERIMENTAL</span></nav>
 <h1>FLOP SafeChat — cài từ repo của Gấu.</h1>
 <p class="intro">FLOP SafeChat là công cụ mã nguồn mở chạy <strong>trên chính máy tính của bạn</strong>, chỉ kết nối ví qua SubWallet. Mã nguồn do cộng đồng quản lý tại GitHub và <strong>không phải phần mềm chính thức của FLOP Labs</strong>.</p>
+<div class="quick-links" aria-label="Đi tới hướng dẫn"><a href="#setup-step-1">Cài mới</a><a href="#already-installed">Đã cài sẵn</a><a href="#setup-faucet">Faucet</a><a href="#miner-pricing-20261203">Miner / Model</a><a href="#troubleshooting">Xử lý lỗi</a></div>
 <div class="note"><strong>Thông báo an toàn:</strong> Chưa được kiểm toán bảo mật độc lập, chưa kiểm thử thanh toán end-to-end trên phiên bản SafeChat. <strong>KHÔNG bảo đảm an toàn tuyệt đối.</strong> Ứng dụng tìm danh sách miner đang quảng bá qua danh bạ cộng đồng cố định (không chính thức). Có thể mở phiên trả phí Testnet, nhưng SDK và người dùng phải kiểm chứng giao dịch trước khi ký. Chưa kiểm thử end-to-end bằng ví thật trên phiên bản này. Chỉ thử bằng ví Testnet riêng, không chứa tài sản thật. Không nhập seed phrase/private key vào bất kỳ website hoặc app nào.</div>
 
 <section class="card" id="miner-pricing-20261203">
-<h2>Thông báo: Vì sao SafeChat không có model?</h2>
-<p><strong>Tại 07:46 ngày 03/12/2026 (giờ Việt Nam)</strong>, danh bạ <a href="https://flop.tensormesh.app/api/miners" target="_blank" rel="noopener noreferrer">TensorMesh</a> báo 40 miner sẵn sàng nhưng đều yêu cầu tối thiểu <strong>9,5 Test FLOP</strong>. Danh bạ Tayadesu độc lập báo 13 miner, tối thiểu <strong>3,5 FLOP</strong>. Đây chỉ là ảnh chụp trạng thái, <strong>không phải giá cố định</strong>.</p>
-<p>SafeChat hiện dùng riêng nguồn TensorMesh (không tự chuyển sang Tayadesu). Nhánh <code>develop</code> giới hạn 0,95 FLOP/phiên, còn <code>main</code> giới hạn 5 FLOP/phiên. Vì vậy, <strong>cả hai nhánh có thể không hiển thị model khi giá danh bạ vượt giới hạn</strong>. Chuyển nhánh không tự giải quyết lỗi model trống; không tăng escrow, đổi indexer hoặc tự động gửi lại giao dịch chỉ để thử.</p>
-<p>Kiểm tra danh bạ (PowerShell, chỉ đọc, không kết nối ví):</p>
+<h2>Không có model? Kiểm tra giá và khả năng nhận phiên</h2>
+<p><strong>Ảnh chụp lúc 08:11–08:12 ngày 03/12/2026 (giờ Việt Nam, không tự cập nhật):</strong> <a href="https://flop.tensormesh.app/api/miners" target="_blank" rel="noopener noreferrer">TensorMesh</a> báo 40 miner <code>ready=true</code>, đều yêu cầu escrow ít nhất <strong>10 Test FLOP</strong> nhưng <code>acceptingNow=false</code> với cả 40. <a href="https://live.138-201-203-184.sslip.io/api/miners" target="_blank" rel="noopener noreferrer">Tayadesu</a> báo 13 miner ready với mức 3,5 FLOP, nhưng chưa đủ bằng chứng có signed offer còn hiệu lực. <strong>Ready không đồng nghĩa đang nhận phiên mới.</strong></p>
+<p>SafeChat hiện lấy miner từ TensorMesh (nguồn cộng đồng, không chính thức), <strong>không tự chuyển sang nguồn khác</strong>. Nhánh <code>develop</code> giới hạn escrow 0,95 FLOP/phiên, <code>main</code> giới hạn 5 FLOP/phiên. Vì vậy <strong>cả hai nhánh có thể không hiện model</strong> khi giá tối thiểu cao hơn. Đừng đổi nhánh, đổi danh bạ hay nâng giới hạn để cố gửi khi chưa xác minh được offer và trạng thái phiên.</p>
+<p>Đọc trạng thái mới nhất, không cần kết nối ví (PowerShell):</p>
 <pre>$offers = Invoke-RestMethod "https://flop.tensormesh.app/api/miners"
-$offers.data | Select-Object -First 10 model, minEscrowFlop, ready</pre>
-<p>Quy trình <code>git clone --branch develop</code> ở bên dưới <strong>được giữ nguyên để khớp video cộng đồng</strong>. <a href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/main" target="_blank" rel="noopener noreferrer">Nhánh main</a> có giới hạn cao hơn nhưng <strong>không bảo đảm tìm được miner</strong>. Không đổi nhánh khi phiên thanh toán còn treo. Giá escrow là mức ký quỹ, không nhất thiết bằng tiền miner thực nhận.</p>
-<p><a href="https://docs.flop.network/docs/send-to-specific-miner" target="_blank" rel="noopener noreferrer">Tài liệu chính thức: xác minh signed offers</a>. Thông báo FLOP Labs về giá cố định và chính sách chọn miner chỉ là kế hoạch cho đến khi được triển khai, không nên tự coi đã có hiệu lực.</p>
+"Cap nhat UTC: $($offers.updatedAt)"
+$offers.data | Group-Object minEscrowFlop | Select-Object Name, Count
+$offers.data | Select-Object -First 10 model, minEscrowFlop, ready, acceptingNow</pre>
+<p>Giá niêm yết có thể đổi bất kỳ lúc nào. <strong>Chỉ ký khi offer hợp lệ đã được kiểm tra ở finalized head, mức escrow do chính bạn chấp nhận và cửa sổ SubWallet hiển thị đúng giao dịch.</strong> Escrow có thể bị trừ toàn bộ; việc quảng bá model không bảo đảm miner trả lời. Xem <a href="https://docs.flop.network/docs/send-to-specific-miner" target="_blank" rel="noopener noreferrer">tài liệu signed offers chính thức</a>.</p>
+<p><strong>Giữ đúng video cộng đồng:</strong> lệnh cài <code>develop</code> phía dưới không thay đổi. <a href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/main" target="_blank" rel="noopener noreferrer">Nhánh main</a> cho phép escrow cao hơn nhưng không bảo đảm sẽ có model. Quy tắc FLOP Labs về giá cố định/tự chọn miner chỉ được áp dụng khi đã phát hành và kiểm chứng, không dựa vào thông báo kế hoạch.</p>
 </section>
 <section class="follow-updates" aria-label="Theo dõi tin tức FLOP">
   <div><strong>🐻 Theo dõi Gấu để nhận cập nhật mới!</strong>
@@ -70,6 +74,17 @@ npm.cmd start</pre>
 <a class="button alt" href="https://github.com/bearbaba/FLOP-SAFECHAT/blob/develop/README_VI.md" target="_blank" rel="noopener noreferrer">Đọc hướng dẫn &amp; cảnh báo tiếng Việt ↗</a>
 <div class="note">Đây là repo do Gấu quản lý, <strong>không phải chứng nhận an toàn</strong>. Hãy chỉ tải qua đúng URL GitHub này; kiểm tra commit và không chạy file lạ tải từ bình luận, tin nhắn hay website khác.</div>
 </section>
+<section class="card" id="already-installed">
+<h2>Đã cài SafeChat trên máy? Không clone lại</h2>
+<p>Nếu đã có thư mục <code>FLOP-SAFECHAT</code>, <strong>không chạy lại lệnh clone</strong>. Mở PowerShell tại máy đã cài, kiểm tra mà không sửa file:</p>
+<pre>cd "$HOME\FLOP-SAFECHAT"
+git branch --show-current
+git rev-parse --short HEAD
+git status --short
+npm.cmd test</pre>
+<p>Nếu ứng dụng đang chạy thì dùng cửa sổ hiện tại, không mở thêm server trên cổng 8789. Nếu chưa chạy và kiểm thử PASS, mới dùng <code>npm.cmd start</code>. <strong>Không chạy</strong> <code>git reset --hard</code>, <code>git clean</code>, <code>npm install</code> hay chuyển nhánh chỉ vì model trống. Giữ nguyên <code>package-lock.json</code> đang sửa và nhật ký phiên. Nếu có phiên chưa rõ trạng thái, hãy đối chiếu receipt trước mọi thay đổi.</p>
+<p>Chỉ nâng cấp phiên bản sau khi đã sao lưu thay đổi cục bộ và xác nhận không có phiên thanh toán đang xử lý. Không cần nhập seed hoặc khóa bí mật để kiểm tra.</p>
+</section>
 <section class="card" id="setup-step-3">
 <h2><span class="step">3</span>Mở giao diện FLOP SafeChat trên máy</h2>
 <p>PowerShell sẽ hiển thị dòng:</p>
@@ -92,8 +107,8 @@ Invoke-RestMethod "https://faucet.flop.network/limits" | ConvertTo-Json -Depth 1
 <p>Trước khi yêu cầu, xác nhận <code>network=testnet</code> và genesis là <code>0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800</code>. Đọc <code>status</code>, <code>pendingGrants</code> và <code>cooldownSeconds</code>; không dựa vào một số tiền cấp phát cố định trong hướng dẫn.</p>
 <h3 class="subhead">B. Nhận bằng website (dễ nhất, không cần CLI)</h3>
 <ol>
-<li>Mở <a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet</a>, xem tùy chọn nhận theo địa chỉ ví đang mở.</li>
-<li>Dán <strong>địa chỉ công khai SS58</strong> của ví FLOP Testnet, làm các bước xác minh hợp lệ nếu faucet yêu cầu.</li>
+<li>Mở <a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet</a>, kiểm tra trạng thái claim, cooldown và hạn mức; không coi mục <em>operator bonds</em> là faucet nhận FLOP để chat.</li>
+<li>Chọn <strong>Connect wallet</strong> bằng ví Testnet sở hữu địa chỉ SS58 nhận, nhập/kiểm tra đúng địa chỉ và <strong>tự xác nhận chữ ký claim</strong> theo giao diện. Chỉ riêng việc dán địa chỉ không đủ để gửi agent claim; không nhập seed phrase.</li>
 <li>Chỉ coi là nhận thành công khi faucet báo giao dịch xác nhận và số dư ví hoặc <a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOPScan</a> phản ánh đúng. Nếu faucet báo cooldown/503, đừng gửi liên tục.</li>
 </ol>
 <h3 class="subhead">C. Lệnh Faucet CLI có chữ ký (nâng cao)</h3>
@@ -116,20 +131,20 @@ try {
   [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
 }</pre>
 <p class="note">CLI chính thức đã phát hành phiên bản 0.10.8 ngày 02/12/2026. Lệnh phía trên vẫn ghim 0.10.5 theo hướng dẫn đã sử dụng, không tự nâng cấp CLI/SDK của SafeChat khi chưa kiểm thử. <a href="https://github.com/flop-labs/network/releases/tag/cli/v0.10.8" target="_blank" rel="noopener noreferrer">Release CLI 0.10.8 ↗</a>.</p>
-<p class="note">Nếu <code>Test-Path $wallet</code> trả về <code>False</code>, hãy dừng lại; đừng đoán đường dẫn và đừng nhập file keystore của định dạng khác. Lệnh ký yêu cầu faucet, <strong>không phải lệnh nhận miễn phí nhiều lần</strong>. Bản CLI và quy định có thể thay đổi; luôn kiểm tra <a href="https://www.npmjs.com/package/@flop-labs/cli" target="_blank" rel="noopener noreferrer">tài liệu @flop-labs/cli</a> trước khi chạy.</p>
+<p class="note">Nếu <code>Test-Path $wallet</code> trả về <code>False</code>, hãy dừng lại; đừng đoán đường dẫn. File xuất từ SubWallet có <code>encoding.content=batch-pkcs8</code> chứa nhiều tài khoản <strong>không dùng trực tiếp như keystore CLI sr25519</strong>. Không xuất seed/private key của ví chính để ép nhận faucet. Lệnh ký yêu cầu faucet, <strong>không phải lệnh nhận miễn phí nhiều lần</strong>. Bản CLI và quy định có thể thay đổi; luôn kiểm tra <a href="https://www.npmjs.com/package/@flop-labs/cli" target="_blank" rel="noopener noreferrer">tài liệu @flop-labs/cli</a> trước khi chạy.</p>
 <h3 class="subhead">D. Dùng Git Bash (nếu đã có keystore CLI)</h3>
 <pre>cd "$HOME/FLOP-FAUCET" || exit 1
 test -f wallet/flop-cli.json || { echo "Chua co keystore CLI hop le"; exit 1; }
 curl -fsS https://faucet.flop.network/chain
 curl -fsS https://faucet.flop.network/limits
 
-read -rsp "Keystore password: " FLOP_PW; echo
-export FLOP_PW
-npx --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore wallet/flop-cli.json --password-env FLOP_PW faucet request
-status=$?
-unset FLOP_PW
-if [ "$status" -ne 0 ]; then echo "Claim chua xac nhan; kiem tra trang thai truoc khi thu lai."; fi</pre>
-<p><strong>Hạn mức Testnet:</strong> Faucet công bố grant đầu cho agent, các grant kế tiếp, giới hạn 24 giờ và điều kiện đã trả phí inference tại <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a>. Không nhầm cấp phát bằng trang web theo địa chỉ với <strong>signed agent claim</strong>. Có thể gặp <code>503 faucet_busy</code>, <code>429</code> hoặc cooldown; không vòng lặp claim, không tạo ví hàng loạt để né giới hạn. Không xóa session journal của SafeChat để sửa lỗi Faucet.</p>
+( read -rsp "Keystore password: " FLOP_PW || exit 1
+  echo
+  export FLOP_PW
+  npx --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore wallet/flop-cli.json --password-env FLOP_PW faucet request
+)
+# Mat khau chi ton tai trong subshell, khong giu lai trong shell hien tai</pre>
+<p><strong>Hạn mức Testnet (kiểm tra 03/12):</strong> signed agent claim lần đầu 1 FLOP, các refill đủ điều kiện 10 FLOP; yêu cầu lịch sử thanh toán inference đã finalized ít nhất 0,5 FLOP, cooldown 24 giờ và cap 10 FLOP/24 giờ theo ví. Luôn đối chiếu thông số hiện tại tại <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a>. Không nhầm cấp phát bằng trang web theo địa chỉ với <strong>signed agent claim</strong>. Có thể gặp <code>503 faucet_busy</code>, <code>429</code> hoặc cooldown; không vòng lặp claim, không tạo ví hàng loạt để né giới hạn. Không xóa session journal của SafeChat để sửa lỗi Faucet.</p>
 </section>
 <section class="card" id="setup-step-4">
 <h2><span class="step">4</span>Lần sau mở lại</h2>
@@ -137,7 +152,7 @@ if [ "$status" -ne 0 ]; then echo "Claim chua xac nhan; kiem tra trang thai truo
 npm.cmd start</pre>
 <p>Khi muốn dừng: quay lại cửa sổ PowerShell và nhấn <code>Ctrl+C</code>.</p>
 </section>
-<section class="card">
+<section class="card" id="troubleshooting">
 <h2>Xử lý lỗi thường gặp</h2>
 <ol>
 <li><strong>Không thấy giao diện:</strong> kiểm tra PowerShell có dòng <code>FLOP SafeChat local server</code> chưa; không nhập địa chỉ localhost vào PowerShell.</li>
@@ -145,7 +160,7 @@ npm.cmd start</pre>
 <li><strong>This site can't be reached:</strong> có thể PowerShell đã đóng, ứng dụng chưa khởi động hoặc trình duyệt ở máy khác.</li>
 <li><strong>EADDRINUSE / cổng 8789:</strong> có thể ứng dụng đã chạy ở cửa sổ khác. Không mở nhiều máy chủ cùng lúc.</li>
 <li><strong>Tests không PASS:</strong> dừng lại; không kết nối ví hoặc gửi thanh toán.</li>
-<li><strong>Không có model:</strong> xem mục giá miner phía trên và kiểm tra danh bạ bằng lệnh chỉ đọc; không tự đổi nhánh/đổi nguồn miner/nâng escrow.</li>
+<li><strong>Không có model:</strong> kiểm tra <code>ready</code>, <code>acceptingNow</code>, <code>minEscrowFlop</code> và phiên bản đang chạy. Kể cả miner ready, chưa chắc có signed offer còn hiệu lực. Không tự đổi nhánh/nguồn miner/nâng escrow.</li>
 <li><strong>Faucet 503, pending hoặc cooldown:</strong> kiểm tra <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a> và trạng thái ví; không claim liên tục bằng nonce mới.</li>
 <li><strong>Giao dịch đang treo:</strong> không gửi lại prompt; chạy <code>npm.cmd run recovery</code>, kiểm tra channel trên FLOP Explorer. Việc xóa khóa local không hoàn FLOP hay hủy thanh toán on-chain.</li>
 </ol>
@@ -171,7 +186,7 @@ npm.cmd start</pre>
 <p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></p>
 <p><a href="#miner-pricing-20261203">Cập nhật giá miner &amp; model trống ↗</a></p>
 <p><a href="https://docs.flop.network/docs/agent-onboarding" target="_blank" rel="noopener noreferrer">Agent onboarding FAQ ↗</a></p>
-<p class="small">Trang hướng dẫn này là tài liệu dành cho nhà phát triển và thử nghiệm. Không phải khuyến nghị gửi thanh toán hoặc bảo đảm bảo mật.</p>
+<p class="small">Tài liệu cập nhật 03/12/2026. Giá miner và hạn mức Faucet thay đổi liên tục; hãy xem API gốc trước khi ký. Đây là hướng dẫn cộng đồng, không thuộc FLOP Labs, không bảo đảm thanh toán hay Voucher.</p>
 </section>
 </aside>
 </div>
