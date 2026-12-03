@@ -26,6 +26,17 @@ pre{padding:15px;background:#101a31;color:#eaf2ff;border-radius:9px;overflow-x:a
 <h1>FLOP SafeChat — cài từ repo của Gấu.</h1>
 <p class="intro">FLOP SafeChat là công cụ mã nguồn mở chạy <strong>trên chính máy tính của bạn</strong>, chỉ kết nối ví qua SubWallet. Mã nguồn do cộng đồng quản lý tại GitHub và <strong>không phải phần mềm chính thức của FLOP Labs</strong>.</p>
 <div class="note"><strong>Thông báo an toàn:</strong> Chưa được kiểm toán bảo mật độc lập, chưa kiểm thử thanh toán end-to-end trên phiên bản SafeChat. <strong>KHÔNG bảo đảm an toàn tuyệt đối.</strong> Ứng dụng tìm danh sách miner đang quảng bá qua danh bạ cộng đồng cố định (không chính thức). Có thể mở phiên trả phí Testnet, nhưng SDK và người dùng phải kiểm chứng giao dịch trước khi ký. Chưa kiểm thử end-to-end bằng ví thật trên phiên bản này. Chỉ thử bằng ví Testnet riêng, không chứa tài sản thật. Không nhập seed phrase/private key vào bất kỳ website hoặc app nào.</div>
+
+<section class="card" id="miner-pricing-20261203">
+<h2>Thông báo: Vì sao SafeChat không có model?</h2>
+<p><strong>Tại 07:46 ngày 03/12/2026 (giờ Việt Nam)</strong>, danh bạ <a href="https://flop.tensormesh.app/api/miners" target="_blank" rel="noopener noreferrer">TensorMesh</a> báo 40 miner sẵn sàng nhưng đều yêu cầu tối thiểu <strong>9,5 Test FLOP</strong>. Danh bạ Tayadesu độc lập báo 13 miner, tối thiểu <strong>3,5 FLOP</strong>. Đây chỉ là ảnh chụp trạng thái, <strong>không phải giá cố định</strong>.</p>
+<p>SafeChat hiện dùng riêng nguồn TensorMesh (không tự chuyển sang Tayadesu). Nhánh <code>develop</code> giới hạn 0,95 FLOP/phiên, còn <code>main</code> giới hạn 5 FLOP/phiên. Vì vậy, <strong>cả hai nhánh có thể không hiển thị model khi giá danh bạ vượt giới hạn</strong>. Chuyển nhánh không tự giải quyết lỗi model trống; không tăng escrow, đổi indexer hoặc tự động gửi lại giao dịch chỉ để thử.</p>
+<p>Kiểm tra danh bạ (PowerShell, chỉ đọc, không kết nối ví):</p>
+<pre>$offers = Invoke-RestMethod "https://flop.tensormesh.app/api/miners"
+$offers.data | Select-Object -First 10 model, minEscrowFlop, ready</pre>
+<p>Quy trình <code>git clone --branch develop</code> ở bên dưới <strong>được giữ nguyên để khớp video cộng đồng</strong>. <a href="https://github.com/bearbaba/FLOP-SAFECHAT/tree/main" target="_blank" rel="noopener noreferrer">Nhánh main</a> có giới hạn cao hơn nhưng <strong>không bảo đảm tìm được miner</strong>. Không đổi nhánh khi phiên thanh toán còn treo. Giá escrow là mức ký quỹ, không nhất thiết bằng tiền miner thực nhận.</p>
+<p><a href="https://docs.flop.network/docs/send-to-specific-miner" target="_blank" rel="noopener noreferrer">Tài liệu chính thức: xác minh signed offers</a>. Thông báo FLOP Labs về giá cố định và chính sách chọn miner chỉ là kế hoạch cho đến khi được triển khai, không nên tự coi đã có hiệu lực.</p>
+</section>
 <section class="follow-updates" aria-label="Theo dõi tin tức FLOP">
   <div><strong>🐻 Theo dõi Gấu để nhận cập nhật mới!</strong>
   <p>Follow <strong>@Bearcrypto2021</strong> trên X để xem tin FLOP Testnet, hướng dẫn mới và chia sẻ cách tham gia từ cộng đồng.</p></div>
@@ -69,7 +80,7 @@ npm.cmd start</pre>
 <a class="button" href="http://127.0.0.1:8789/" target="_blank" rel="noopener noreferrer">Mở SafeChat trên máy này ↗</a>
 <p><strong>Cách kết nối ví mới:</strong> Trên thanh đầu trang, nhấn <strong>Connect Wallet</strong> để bật popup SubWallet. Mở khóa extension, cho phép trang <code>http://127.0.0.1:8789/</code> truy cập địa chỉ công khai. Nếu chỉ chia sẻ một tài khoản SS58 thì ứng dụng tự kết nối; nếu có nhiều tài khoản, chọn ví Testnet trong bảng bên phải rồi nhấn <strong>Connect selected</strong>. Khi popup không xuất hiện, kiểm tra <strong>SubWallet → Settings → Manage website access</strong>, tải lại trang hoặc thử <code>http://localhost:8789/</code>. Không nhập recovery phrase.</p>
 <p><strong>Ngôn ngữ:</strong> Các hướng dẫn sử dụng giao diện bằng tiếng Việt; bốn câu hỏi gợi ý chat bằng tiếng Anh. Toàn bộ bảng <strong>Wallet / Agent Voucher</strong> và thông báo kết nối ví bằng tiếng Anh.</p>
-<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện mới sử dụng <strong>sidebar bên trái</strong> với nút New chat và các hội thoại riêng biệt, <strong>khung chat chính ở giữa</strong>, và <strong>bảng ví/Voucher bên phải</strong> (trên điện thoại có thể mở bằng nút menu/ví). Các hội thoại chỉ được lưu trong RAM của ứng dụng local, không lưu vĩnh viễn. Giao diện truy vấn miner đang quảng bá mức tối thiểu không vượt quá 0,95 Test FLOP, nếu có. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
+<p>Kết nối <strong>SubWallet với ví Testnet riêng</strong>. Không có mục nhập seed/keystore. Giao diện mới sử dụng <strong>sidebar bên trái</strong> với nút New chat và các hội thoại riêng biệt, <strong>khung chat chính ở giữa</strong>, và <strong>bảng ví/Voucher bên phải</strong> (trên điện thoại có thể mở bằng nút menu/ví). Các hội thoại chỉ được lưu trong RAM của ứng dụng local, không lưu vĩnh viễn. Riêng nhánh <code>develop</code> chỉ xét miner có mức tối thiểu không vượt quá 0,95 Test FLOP; danh sách có thể trống dù miner vẫn sẵn sàng nếu báo giá cao hơn. Xem thông báo giá ở đầu trang. Xem kỹ địa chỉ miner, endpoint, giá và cửa sổ ký SubWallet trước khi trả phí.</p>
 <div class="note"><strong>Luồng chat trả phí đã được tích hợp nhưng chưa xác minh end-to-end bằng giao dịch thật:</strong> nếu chọn một miner còn sẵn, mỗi prompt sẽ mở một phiên Direct Session có thể thanh toán Test FLOP. Sau khi SDK trả về settlement, SafeChat hiển thị receipt và so sánh số dư Agent Voucher <em>on-chain</em> trước và sau phiên. Chỉ kết luận Voucher tăng khi chính blockchain thể hiện số dư tăng. Không coi CI PASS là bằng chứng mint Voucher thành công ngoài đời.</div>
 </section>
 <section class="card" id="setup-faucet">
@@ -96,12 +107,15 @@ Test-Path $wallet
 # Nhập mật khẩu không hiện trên màn hình
 $secret = Read-Host "Mat khau keystore CLI" -AsSecureString
 $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
-try { $env:FLOP_PW = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
-finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
-
-npx.cmd --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore $wallet --password-env FLOP_PW faucet request
-
-Remove-Item Env:\FLOP_PW -ErrorAction SilentlyContinue</pre>
+try {
+  $env:FLOP_PW = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+  if (-not (Test-Path $wallet)) { throw "Khong tim thay keystore CLI" }
+  npx.cmd --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore $wallet --password-env FLOP_PW faucet request
+} finally {
+  Remove-Item Env:\FLOP_PW -ErrorAction SilentlyContinue
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+}</pre>
+<p class="note">CLI chính thức đã phát hành phiên bản 0.10.8 ngày 02/12/2026. Lệnh phía trên vẫn ghim 0.10.5 theo hướng dẫn đã sử dụng, không tự nâng cấp CLI/SDK của SafeChat khi chưa kiểm thử. <a href="https://github.com/flop-labs/network/releases/tag/cli/v0.10.8" target="_blank" rel="noopener noreferrer">Release CLI 0.10.8 ↗</a>.</p>
 <p class="note">Nếu <code>Test-Path $wallet</code> trả về <code>False</code>, hãy dừng lại; đừng đoán đường dẫn và đừng nhập file keystore của định dạng khác. Lệnh ký yêu cầu faucet, <strong>không phải lệnh nhận miễn phí nhiều lần</strong>. Bản CLI và quy định có thể thay đổi; luôn kiểm tra <a href="https://www.npmjs.com/package/@flop-labs/cli" target="_blank" rel="noopener noreferrer">tài liệu @flop-labs/cli</a> trước khi chạy.</p>
 <h3 class="subhead">D. Dùng Git Bash (nếu đã có keystore CLI)</h3>
 <pre>cd "$HOME/FLOP-FAUCET" || exit 1
@@ -112,7 +126,9 @@ curl -fsS https://faucet.flop.network/limits
 read -rsp "Keystore password: " FLOP_PW; echo
 export FLOP_PW
 npx --yes --package @flop-labs/cli@0.10.5 flop --network testnet --keystore wallet/flop-cli.json --password-env FLOP_PW faucet request
-unset FLOP_PW</pre>
+status=$?
+unset FLOP_PW
+if [ "$status" -ne 0 ]; then echo "Claim chua xac nhan; kiem tra trang thai truoc khi thu lai."; fi</pre>
 <p><strong>Hạn mức Testnet:</strong> Faucet công bố grant đầu cho agent, các grant kế tiếp, giới hạn 24 giờ và điều kiện đã trả phí inference tại <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a>. Không nhầm cấp phát bằng trang web theo địa chỉ với <strong>signed agent claim</strong>. Có thể gặp <code>503 faucet_busy</code>, <code>429</code> hoặc cooldown; không vòng lặp claim, không tạo ví hàng loạt để né giới hạn. Không xóa session journal của SafeChat để sửa lỗi Faucet.</p>
 </section>
 <section class="card" id="setup-step-4">
@@ -129,6 +145,8 @@ npm.cmd start</pre>
 <li><strong>This site can't be reached:</strong> có thể PowerShell đã đóng, ứng dụng chưa khởi động hoặc trình duyệt ở máy khác.</li>
 <li><strong>EADDRINUSE / cổng 8789:</strong> có thể ứng dụng đã chạy ở cửa sổ khác. Không mở nhiều máy chủ cùng lúc.</li>
 <li><strong>Tests không PASS:</strong> dừng lại; không kết nối ví hoặc gửi thanh toán.</li>
+<li><strong>Không có model:</strong> xem mục giá miner phía trên và kiểm tra danh bạ bằng lệnh chỉ đọc; không tự đổi nhánh/đổi nguồn miner/nâng escrow.</li>
+<li><strong>Faucet 503, pending hoặc cooldown:</strong> kiểm tra <a href="https://faucet.flop.network/limits" target="_blank" rel="noopener noreferrer">/limits</a> và trạng thái ví; không claim liên tục bằng nonce mới.</li>
 <li><strong>Giao dịch đang treo:</strong> không gửi lại prompt; chạy <code>npm.cmd run recovery</code>, kiểm tra channel trên FLOP Explorer. Việc xóa khóa local không hoàn FLOP hay hủy thanh toán on-chain.</li>
 </ol>
 </section>
@@ -139,7 +157,7 @@ npm.cmd start</pre>
 <ol>
 <li>Không nhập private key, recovery phrase hoặc keystore vào bất kỳ ứng dụng nào.</li>
 <li>Dùng ví <strong>chỉ dành cho Testnet, không có tài sản thật</strong>. Người dùng vẫn phải duyệt và hiểu chữ ký trong SubWallet.</li>
-<li>Khoản escrow tối đa 0,95 Test FLOP mỗi phiên; không bảo đảm sẽ được hoàn.</li>
+<li>Giới hạn escrow: <code>develop</code> tối đa 0,95 FLOP/phiên, <code>main</code> tối đa 5 FLOP/phiên; đây là mức của SafeChat, không phải mức tối thiểu miner. Không bảo đảm sẽ được hoàn tiền.</li>
 <li>FLOP SDK, thư viện npm, miner và tiện ích ví là các phụ thuộc riêng, chưa kiểm toán đầy đủ.</li>
 <li>Miner có thể đọc prompt; không nhập API key hoặc dữ liệu cá nhân.</li>
 <li>Testnet Voucher không bảo đảm phần thưởng Mainnet.</li>
@@ -151,6 +169,8 @@ npm.cmd start</pre>
 <p><a href="https://faucet.flop.network/" target="_blank" rel="noopener noreferrer">FLOP Testnet Faucet ↗</a></p>
 <p><a href="#setup-faucet">Hướng dẫn lệnh Faucet &amp; CLI ↗</a></p>
 <p><a href="https://testnet.flopscan.io/" target="_blank" rel="noopener noreferrer">FLOP Testnet Explorer ↗</a></p>
+<p><a href="#miner-pricing-20261203">Cập nhật giá miner &amp; model trống ↗</a></p>
+<p><a href="https://docs.flop.network/docs/agent-onboarding" target="_blank" rel="noopener noreferrer">Agent onboarding FAQ ↗</a></p>
 <p class="small">Trang hướng dẫn này là tài liệu dành cho nhà phát triển và thử nghiệm. Không phải khuyến nghị gửi thanh toán hoặc bảo đảm bảo mật.</p>
 </section>
 </aside>
