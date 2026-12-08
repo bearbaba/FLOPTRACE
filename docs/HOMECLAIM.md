@@ -1,0 +1,4 @@
+# HomeClaim readiness (experimental)
+This is a read-only browser diagnostic, not a claim client. It checks GET /limits, /health, /chain from the user's own browser without a relay. CORS may block these reads; if so report UNKNOWN, never add a bypass. No wallet address or key is sent. Public service readiness is not wallet eligibility. Follow official Faucet and explorer links only after independently verifying finalized prior grant and qualifying independent-recipient spend since that grant, cooldown and rate limits. Unknown previous submission must be reconciled before retry. No signatures, POST, claim retry loop or Windows scheduler. 
+Sources: https://faucet.flop.network/limits and https://docs.flop.network/docs/agent-onboarding .
+Release gate: CI, browser CORS behavior, finalized wallet evidence. A future signed-claim client requires documented protocol compatibility with SubWallet, user approval and safe nonce persistence; intentionally not implemented here.

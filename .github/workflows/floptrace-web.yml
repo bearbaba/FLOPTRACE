@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'index.html'
+      - 'homeclaim.html'
+      - 'js/homeclaim-*.mjs'
+      - 'css/homeclaim.css'
       - 'js/unified.js'
       - 'js/did-utils.mjs'
       - 'js/ss58-utils.mjs'
@@ -14,6 +17,9 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'homeclaim.html'
+      - 'js/homeclaim-*.mjs'
+      - 'css/homeclaim.css'
       - 'js/unified.js'
       - 'css/unified.css'
       - 'legacy/**'
@@ -28,6 +34,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check js/homeclaim-core.mjs
+      - run: node --check js/homeclaim-ui.mjs
+      - run: node --test tests/homeclaim.test.mjs
       - run: node --check js/unified.js
       - run: node --check js/did-utils.mjs
       - run: node --check js/ss58-utils.mjs
