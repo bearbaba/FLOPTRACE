@@ -13,7 +13,7 @@ async function run(){
   if(rows.some(r=>r.kind==='RATE_LIMITED'||r.kind==='SERVICE_UNAVAILABLE'||r.kind==='NETWORK_OR_CORS'))blockedUntil=Math.max(blockedUntil,Date.now()+60000);
   try{localStorage.setItem('floptrace:public-faucet-read-after',String(blockedUntil))}catch{}
   show('state',s.serviceReady?'Public service looks ready — wallet eligibility UNKNOWN':'Public service not verified — do not assume claim readiness');
-  show('asof',s.asOf);show('genesis',s.genesisVerified?'Matched both official endpoints':'Not verified');show('pool',s.remaining);show('pending',s.pending);show('minimum',s.minimum);show('refill',s.refill);show('cooldown',s.cooldown==null?null:s.cooldown/3600+' hours');
+  show('rpc',s.rpc?.verified?'Finalized block '+s.rpc.block:s.rpc?.reason);show('claimpath',s.claimPathVerified?'Official path matched':'Not verified');show('asof',s.asOf);show('genesis',s.genesisVerified?'Matched both official endpoints':'Not verified');show('pool',s.remaining);show('pending',s.pending);show('minimum',s.minimum);show('refill',s.refill);show('cooldown',s.cooldown==null?null:s.cooldown/3600+' hours');
   const list=$('endpoints');list.replaceChildren();
   for(const r of rows){const li=document.createElement('li');li.textContent=r.path+' · '+(r.status??'no HTTP status')+' · '+r.kind;list.append(li)}
  }catch{show('state','Diagnostics unavailable. No claim was sent.');blockedUntil=Math.max(blockedUntil,Date.now()+60000)}

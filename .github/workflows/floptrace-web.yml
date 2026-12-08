@@ -36,7 +36,8 @@ jobs:
           node-version: '22'
       - run: node --check js/homeclaim-core.mjs
       - run: node --check js/homeclaim-ui.mjs
-      - run: node --test tests/homeclaim.test.mjs
+      - run: node --check js/homeclaim-rpc.mjs
+      - run: node --test tests/homeclaim.test.mjs tests/homeclaim-rpc.test.mjs
       - run: node --check js/unified.js
       - run: node --check js/did-utils.mjs
       - run: node --check js/ss58-utils.mjs

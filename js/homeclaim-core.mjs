@@ -1,3 +1,4 @@
+import {inspectFinalizedChain} from './homeclaim-rpc.mjs';
 // Browser-only public diagnostics. No wallet access, claim POST, or automatic retry.
 export const BASE='https://faucet.flop.network';
 export const GENESIS='0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800';
@@ -34,6 +35,10 @@ export function summarize(rows,now=Date.now()){
  return {genesisVerified:!!genesisVerified,fresh:!!fresh,serviceReady,asOf:l?.asOf??null,remaining:a?.pools?.refill?.remainingFlop??null,pending:f?.pendingGrants??null,minimum:a?.minimumRefillSpendFlop??null,refill:a?.refillFlop??null,cooldown:a?.cooldownSeconds??null,retryAt:Math.max(0,...rows.map(x=>x.retryAt||0)),eligibility:'UNKNOWN',grantFinality:'UNKNOWN',spendFinality:'UNKNOWN'};
 }
 export async function checkPublic(options={}){
- const rows=await Promise.all(paths.map(path=>readPublic(path,options)));
- return {rows:rows.map(({data,...r})=>r),summary:summarize(rows,options.now??Date.now())};
+ const [rows,chain]=await Promise.all([Promise.all(paths.map(path=>readPublic(path,options))),inspectFinalizedChain({fetchImpl:options.rpcFetchImpl??options.fetchImpl,expectedGenesis:GENESIS})]);
+ const summary=summarize(rows,options.now??Date.now());
+ const limits=rows.find(x=>x.path==='/limits')?.data;
+ const health=rows.find(x=>x.path==='/health');
+ const claimPathVerified=limits?.faucet?.agent?.claimPath==='/v1/testnet/agent-claims';
+ return {rows:rows.map(({data,...r})=>r),summary:{...summary,claimPathVerified,serviceReady:summary.serviceReady&&chain.verified&&claimPathVerified&&health?.kind==='JSON_OK',rpc:chain}};
 }
